@@ -13,6 +13,20 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<!-- GA4 익명 이용 통계 (개인식별정보 미전송) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LR60K0FHC4"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag("js", new Date());
+  gtag("config", "G-LR60K0FHC4");
+  // 익명 이벤트 전송 — 차단·오프라인 환경에서도 앱 오류 0건
+  function ipsujeonTrack(name, params) {
+    try {
+      if (typeof gtag === "function") gtag("event", name, Object.assign({ transport_type: "beacon" }, params || {}));
+    } catch (e) {}
+  }
+</script>
 <style>
   /*
     Look exploration (own-look.md):
@@ -2935,9 +2949,11 @@
       if (!btn.dataset.bound) {
         btn.dataset.bound = "1";
         btn.addEventListener("click", () => {
+          const prevSport = currentSport;
           currentSport = btn.dataset.mode;
           sessionStorage.setItem("badaro_mode", currentSport);
           logActivity("mode", `종목 전환 · ${SPORT_LABEL[currentSport] || currentSport}`);
+          if (currentSport !== prevSport) ipsujeonTrack("ipsujeon_sport_switch", { sport: currentSport });
           renderAll();
         });
       }
@@ -3717,6 +3733,7 @@
         savedAt: new Date().toISOString()
       };
       saveMyProfile(p);
+      ipsujeonTrack("ipsujeon_signup", { sport: sport, region: p.homeBeach });
       if (currentSport !== sport) {
         currentSport = sport;
         sessionStorage.setItem("badaro_mode", currentSport);
@@ -3921,6 +3938,21 @@
     }
   } catch {}
 })();
+</script>
+<script>
+// GA4 익명 이벤트 — 앱 설치 완료 · 쿠팡 제휴 링크 클릭(구역 라벨만)
+window.addEventListener("appinstalled", function () {
+  ipsujeonTrack("ipsujeon_install", {});
+});
+document.addEventListener("click", function (ev) {
+  try {
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[href*="link.coupang.com"]') : null;
+    if (!a) return;
+    var panel = a.closest(".tab-panel");
+    var zone = panel && panel.id ? panel.id.replace("panel-", "") : "other";
+    ipsujeonTrack("ipsujeon_affiliate_click", { zone: zone });
+  } catch (e) {}
+}, true);
 </script>
 <script>
 // PWA 서비스 워커 등록
