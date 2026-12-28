@@ -3558,8 +3558,8 @@
   // 모든 저장은 사용자 탭/액션 시점에만 수행한다(페이지 로드 시 자동 쓰기 금지 — 미니앱 localStorage 리로드 방지).
   const MY_PROFILE_KEY = "badaro_demo_profile"; // 기존 키 이름 유지(호환용)
   const MY_PROFILE_LS_KEY = "ipsujeon_profile_v1"; // 내 프로필(기기 저장)
-  const ACTIVITY_LOG_KEY = "ipsujeon_activity_log_v1"; // 활동 로그(최대 100건 롤링)
-  const ACTIVITY_LOG_MAX = 100;
+  const ACTIVITY_LOG_KEY = "ipsujeon_activity_log_v1"; // 활동 로그(최대 1,000건 보존)
+  const ACTIVITY_LOG_MAX = 1000;
   const SPORT_LABEL = { swim: "바다수영", surf: "서핑", sup: "SUP" };
 
   function loadMyProfile() {
