@@ -1,0 +1,99 @@
+/* 입수전 - 바다수영·서핑·SUP · 최소 서비스 워커 (2026-12-28)
+ * - HTML/문서: 네트워크 우선 → 실패 시 캐시 폴백 (매일 갱신되는 실측 데이터가 바로 반영되도록)
+ * - 같은 출처 이미지·아이콘: 캐시 우선 → 없으면 네트워크 후 캐시 저장
+ * - 외부 출처(쿠팡·지도·OpenStreetMap 등) 요청은 가로채지 않음
+ */
+const CACHE_NAME = "ipsujeon-shell-v1";
+
+const SHELL = [
+  "index.html",
+  "privacy.html",
+  "terms.html",
+  "delete-account.html",
+  "manifest.json",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "icons/icon-512-maskable.png",
+  "icons/apple-touch-icon.png",
+  "icons/favicon-32.png",
+  "assets/mascot.png",
+  "assets/backdrops/e3.jpg",
+  "assets/gear/gloves.png",
+  "assets/gear/smartphone.png",
+  "assets/gear/striped-t-shirt.png",
+  "assets/gear/sunglasses.png",
+  "assets/gear/surfboard.png",
+  "assets/gear/towels.png",
+  "assets/gear/water-bottle.png",
+  "local-festival.jpg",
+  "local-gov24.jpg",
+  "local-gukbap.jpg",
+  "local-hotel-king.jpg",
+  "local-mealkit.jpg",
+  "local-oceanview.jpg",
+  "local-park.jpg",
+  "local-sauna.jpg",
+  "local-stay.jpg",
+  "local-travel.jpg",
+  "overseas-cebu.jpg",
+  "overseas-danang.jpg",
+  "overseas-esim.jpg",
+  "overseas-okinawa.jpg",
+  "overseas-tsushima.jpg",
+  "timeline-mermaid.jpg",
+  "watch-apple.jpg",
+  "watch-galaxy.jpg",
+  "watch-garmin.jpg"
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(SHELL))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return; // 외부 서비스는 브라우저 기본 처리
+
+  // 문서(HTML): 네트워크 우선 → 오프라인일 때만 캐시
+  if (req.mode === "navigate" || (req.headers.get("accept") || "").includes("text/html")) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          return res;
+        })
+        .catch(() => caches.match(req).then((hit) => hit || caches.match("index.html")))
+    );
+    return;
+  }
+
+  // 이미지·아이콘 등: 캐시 우선(stale-while-revalidate 느낌으로 백그라운드 갱신은 생략)
+  event.respondWith(
+    caches.match(req).then((hit) => {
+      if (hit) return hit;
+      return fetch(req).then((res) => {
+        if (res && res.ok && res.type === "basic") {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+        }
+        return res;
+      });
+    })
+  );
+});

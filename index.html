@@ -1,0 +1,3850 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>입수전 - 바다수영·서핑·SUP</title>
+<!--
+  [Netlify 배포본 자동 변환 안내 — 2026-12-28]
+  · 원본: mini-apps/busan-sea-swim/index.html (Pickle 미니앱 '입수전 - 바다수영·서핑·SUP' 소스)
+  · 배포본 전용 변경:
+    ① Pickle 전용 이미지 경로 8개 파일 → assets/* 로 교체·생성 (404 방지)
+    ② Pickle 전용 지도 임베드 iframe → OpenStreetMap embed 로 교체
+    ③ Pickle 전용 prompt 링크 제거 → privacy.html / terms.html / delete-account.html 링크로 교체
+    ④ PWA manifest.json · sw.js 등록, 원본 마스코트 파일명 → assets/mascot.png
+  · 데이터 출처 (2026-12-28 갱신): 파고·바람·기온은 기상청 초단기실황·단기예보 API,
+    수온·조위는 국립해양조사원 API — 모두 공공데이터포털(공공누리 제1유형: 출처표시).
+    값은 sync_badaro_live.py 가 매일 아침(06:30 자동) 두 기관 API로 갱신해 구워 넣습니다.
+    (외부 기상 API 런타임 호출 없음 · 페이지 안 fetch/URL 0건)
+-->
+<meta name="description" content="입수 전 3초! 전국 15개 해변 실측 수온·물때·파고·바람 — 바다수영·서핑·SUP" />
+<meta name="theme-color" content="#0A2530" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="입수전" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<style>
+  /*
+    Look exploration (own-look.md):
+    1. Wooden beach lifeguard board (sun-bleached cedar, chalky white numbers)
+    2. Steel pool lane locker panel (cool slate gray, embossed badges)
+    3. Ocean buoy & tide telemetry board (deep sea teal-blue ground, bright buoy coral/amber alerts, crisp white sonar numerals)
+    -> Chosen: #3 Ocean buoy & tide telemetry board — fits Busan sea-swimming/open-water directly.
+       Ground: clear deep sea blue (#0B5D7E light / #071F2C dark) with wave backdrop `e3` on the hero temp card.
+       Everything sits on high-contrast matte sea-glass panels with 44px+ tap targets and DSEG7/Barlow Condensed numerals.
+  */
+  :root {
+    --bg: #F3F6F8;
+    --bg-top: #072A38;
+    --surface: #FFFFFF;
+    --surface-soft: #F7FAFB;
+    --deep: #0A2530;
+    --line: rgba(10, 37, 48, 0.09);
+    --ink: #0A2530;
+    --ink-muted: #556E78;
+    --accent: #007C91;
+    --accent-strong: #065B6B;
+    --buoy: #E85D2A;
+    --buoy-soft: #FFF1EC;
+    --ok: #0D9488;
+    --ok-soft: #E6F8F5;
+    --warn: #C97A00;
+    --warn-soft: #FFF6E0;
+    --radius: 22px;
+    --shadow: 0 10px 30px rgba(7, 36, 48, 0.055), 0 1px 2px rgba(7, 36, 48, 0.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #07141C;
+      --bg-top: #041E2B;
+      --surface: #0D202A;
+      --surface-soft: #122B38;
+      --deep: #E8F6FA;
+      --line: rgba(148, 210, 232, 0.12);
+      --ink: #EEF8FB;
+      --ink-muted: #93B4C0;
+      --accent: #38BDF8;
+      --accent-strong: #0EA5E9;
+      --buoy: #FF8254;
+      --buoy-soft: rgba(255, 130, 84, 0.16);
+      --ok: #2DD4BF;
+      --ok-soft: rgba(45, 212, 191, 0.14);
+      --warn: #FBBF24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  body {
+    min-height: 100vh;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px 16px 24px;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-title {
+    font-family: "Pretendard", sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    margin: 0;
+    color: var(--ink);
+  }
+  .proto-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: var(--warn-soft);
+    color: var(--warn);
+    white-space: nowrap;
+    border: 1px solid rgba(184, 101, 0, 0.25);
+  }
+
+  /* Notice banner */
+  .notice {
+    font-size: 12.5px;
+    line-height: 1.45;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink-muted);
+    margin-bottom: 14px;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .notice strong { color: var(--ink); }
+
+  /* Beach selector strip */
+  .mode-switch {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    background: rgba(10, 37, 48, 0.06); border: 1px solid var(--line);
+    border-radius: 999px; padding: 4px; margin: 0 0 12px;
+  }
+  .mode-btn {
+    border: 0; background: transparent; color: var(--ink-muted);
+    font-family: inherit; font-size: 13px; font-weight: 800; letter-spacing: -0.01em;
+    padding: 9px 6px; border-radius: 999px; cursor: pointer;
+    transition: transform .12s, background .18s, color .18s, box-shadow .18s;
+  }
+  .mode-btn:active { transform: scale(0.97); }
+  .mode-btn.active {
+    background: #0A2530;
+    color: #FFFFFF;
+    box-shadow: 0 4px 14px rgba(10, 37, 48, 0.24);
+  }
+  @media (prefers-color-scheme: dark) {
+    .mode-switch { background: rgba(255, 255, 255, 0.06); }
+    .mode-btn.active { background: #38BDF8; color: #051822; }
+  }
+  .sport-tip {
+    margin-top: 12px; padding: 9px 11px; border-radius: 11px;
+    background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);
+    font-size: 12.5px; line-height: 1.45; color: #FFFFFF; font-weight: 600;
+  }
+  .sport-tip strong { color: #FFE16A; }
+  .region-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 0 0 8px;
+    scrollbar-width: none;
+  }
+  .region-strip::-webkit-scrollbar { display: none; }
+  .region-chip {
+    flex: 0 0 auto;
+    border: 1px solid rgba(11,44,59,0.14);
+    background: rgba(255,255,255,0.72);
+    color: var(--ink-muted);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    min-height: 30px;
+  }
+  .region-chip.active {
+    background: #0b2c3b;
+    color: #fff;
+    border-color: #0b2c3b;
+  }
+  .beach-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 14px;
+    scrollbar-width: none;
+    min-width: 0;
+  }
+  .beach-strip::-webkit-scrollbar { display: none; }
+  .beach-btn {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+  }
+  .beach-btn:active { transform: scale(0.96); }
+  .beach-btn.active {
+    background: var(--accent-strong);
+    color: #FFFFFF;
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(6, 77, 107, 0.25);
+  }
+
+  /* Responsive grid on wide screens */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 780px) {
+    .grid {
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: start;
+    }
+    .span-2 { grid-column: 1 / -1; }
+  }
+
+  /* Hero temperature card */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 26px;
+    padding: 22px;
+    color: #FFFFFF;
+    background: #072A38 url(assets/backdrops/e3.jpg) center / cover;
+    box-shadow: 0 18px 42px rgba(7, 42, 56, 0.24);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(145deg, rgba(6, 36, 50, 0.72) 0%, rgba(7, 74, 92, 0.56) 55%, rgba(4, 24, 34, 0.80) 100%);
+    pointer-events: none;
+  }
+  .hero-inner { position: relative; z-index: 1; }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .hero-beach {
+    font-family: "Pretendard", sans-serif;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    margin: 0 0 4px;
+    line-height: 1.15;
+  }
+  .hero-sub {
+    font-size: 13px;
+    opacity: 0.9;
+  }
+  .grade-pill {
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 7px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .grade-cool { background: rgba(255, 184, 77, 0.24); color: #FFE1A6; border: 1px solid rgba(255, 200, 110, 0.5); }
+  .grade-cold { background: rgba(232, 93, 42, 0.34); color: #FFD7C8; border: 1px solid rgba(255, 140, 100, 0.6); }
+  .grade-ok   { background: rgba(61, 214, 174, 0.24); color: #C9FFF0; border: 1px solid rgba(61, 214, 174, 0.5); }
+
+  .temp-row {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin: 18px 0 14px;
+    flex-wrap: wrap;
+  }
+  .temp-main {
+    font-family: "Barlow Condensed", "Pretendard", sans-serif;
+    font-size: 68px;
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: -1px;
+  }
+  .temp-unit {
+    font-size: 26px;
+    font-weight: 600;
+    margin-left: 2px;
+    opacity: 0.9;
+  }
+  .temp-compare {
+    font-size: 13px;
+    line-height: 1.4;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    padding: 7px 11px;
+    border-radius: 12px;
+  }
+
+  .hero-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .metric-k { font-size: 11.5px; opacity: 0.8; margin-bottom: 3px; }
+  .metric-v { font-size: 15.5px; font-weight: 700; }
+
+  /* Card shell */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-family: "Pretendard", sans-serif;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    margin: 0 0 3px;
+    color: var(--ink);
+  }
+  .card-sub {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    margin: 0 0 14px;
+  }
+
+  /* 3-day forecast SVG chart */
+  .forecast-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .fc-item {
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .fc-day { font-size: 12px; color: var(--ink-muted); font-weight: 600; }
+  .fc-temp {
+    font-family: "Barlow Condensed", "Pretendard", sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--accent-strong);
+    margin: 2px 0;
+  }
+  @media (prefers-color-scheme: dark) {
+    .fc-temp { color: var(--accent); }
+  }
+  .fc-wave { font-size: 12px; color: var(--ink-muted); }
+
+  /* Tide pills */
+  .tide-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .tide-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+    font-size: 13.5px;
+  }
+  .tide-type { font-weight: 700; }
+  .tide-high { color: var(--accent-strong); }
+  .tide-low { color: var(--buoy); }
+  @media (prefers-color-scheme: dark) { .tide-high { color: var(--accent); } }
+
+  /* Timer panel */
+  .timer-display {
+    text-align: center;
+    background: #061A25;
+    color: #5CF2C8;
+    border-radius: 14px;
+    padding: 18px 12px;
+    margin-bottom: 12px;
+    border: 1px solid rgba(92, 242, 200, 0.25);
+  }
+  .timer-digits {
+    font-family: "DSEG7 Classic", "JetBrains Mono", monospace;
+    font-size: 46px;
+    line-height: 1.05;
+    letter-spacing: 2px;
+  }
+  .timer-display.over {
+    color: #FF8C61;
+    border-color: rgba(255, 140, 97, 0.5);
+  }
+  .timer-status {
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: #B4E5F5;
+  }
+  .preset-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .preset-btn {
+    min-height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface-soft);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .preset-btn.active {
+    background: var(--accent);
+    color: #FFFFFF;
+    border-color: transparent;
+  }
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 8px;
+  }
+  .action-btn {
+    min-height: 48px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface-soft);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .action-btn:active { transform: scale(0.97); }
+  .action-btn.primary {
+    background: var(--buoy);
+    color: #FFFFFF;
+    border-color: transparent;
+  }
+  .action-btn.save {
+    background: var(--ok);
+    color: #FFFFFF;
+    border-color: transparent;
+  }
+
+  .save-toast {
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--ok-soft);
+    color: var(--ok);
+    display: none;
+  }
+  .save-toast.show { display: block; }
+
+  /* Gear recommendation (Coupang Partners context tab) */
+  .ad-note {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    background: var(--surface-soft);
+    border: 1px dashed var(--line);
+    padding: 8px 10px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+  }
+  .gear-tier {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--buoy);
+    background: var(--buoy-soft);
+    padding: 5px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .gear-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 620px) {
+    .gear-list { grid-template-columns: repeat(2, 1fr); }
+  }
+  .gear-item {
+    border: 1px solid var(--line);
+    background: var(--surface-soft);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .gear-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .gear-thumb {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 5px;
+    object-fit: contain;
+  }
+  .gear-name { font-size: 15px; font-weight: 700; color: var(--ink); }
+  .gear-why { font-size: 12.5px; color: var(--ink-muted); line-height: 1.4; }
+  .gear-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+  }
+  .gear-price { font-weight: 700; color: var(--accent-strong); }
+  @media (prefers-color-scheme: dark) { .gear-price { color: var(--accent); } }
+  .gear-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: var(--accent-strong);
+    color: #FFFFFF;
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  /* Swim log */
+  .log-summary {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .sum-pill {
+    flex: 1;
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .sum-k { font-size: 11.5px; color: var(--ink-muted); }
+  .sum-v { font-size: 20px; font-weight: 800; color: var(--ink); margin-top: 2px; }
+  .log-list { display: flex; flex-direction: column; gap: 8px; }
+  .log-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+  }
+  .log-info { min-width: 0; }
+  .log-main { font-size: 14px; font-weight: 700; }
+  .log-meta { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+  .del-btn {
+    min-height: 38px;
+    min-width: 56px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .del-btn.confirm {
+    background: var(--buoy);
+    color: #FFFFFF;
+    border-color: transparent;
+  }
+  .empty {
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    padding: 14px;
+    text-align: center;
+    background: var(--surface-soft);
+    border-radius: 12px;
+  }
+
+  /* Floating glass bottom tab bar */
+  .tabs {
+    position: fixed;
+    left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, 0.86);
+    -webkit-backdrop-filter: blur(22px);
+    backdrop-filter: blur(22px);
+    border: 1px solid rgba(10, 37, 48, 0.09);
+    border-radius: 22px;
+    padding: 6px 8px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2px;
+    z-index: 20;
+    box-shadow: 0 12px 32px rgba(7, 36, 48, 0.14);
+  }
+  @media (prefers-color-scheme: dark) {
+    .tabs {
+      background: rgba(11, 29, 38, 0.86);
+      border-color: rgba(148, 210, 232, 0.16);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+    }
+  }
+  .map-box {
+    width: 100%;
+    height: 220px;
+    border: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--surface-soft);
+    display: block;
+    margin-bottom: 10px;
+  }
+  .link-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .watch-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+  .watch-form input, .watch-form select {
+    min-height: 42px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--surface-soft); color: var(--ink); padding: 0 10px;
+    font-family: inherit; font-size: 13.5px; font-weight: 600; width: 100%;
+  }
+  .info-item {
+    border: 1px solid var(--line); border-radius: 13px; background: var(--surface-soft);
+    padding: 12px; margin-bottom: 9px;
+  }
+  .info-head {
+    display: flex; align-items: center; gap: 11px; margin-bottom: 6px;
+  }
+  .info-thumb-link {
+    display: inline-flex; flex-shrink: 0; border-radius: 11px; text-decoration: none;
+  }
+  .static-beach-link { display: none !important; }
+  .static-beach-link.active { display: inline-flex !important; }
+  .info-title-link {
+    color: inherit; text-decoration: none; display: inline-flex; align-items: center;
+    flex: 1; min-height: 44px; font-weight: 800;
+  }
+  .info-thumb {
+    width: 48px; height: 48px; flex-shrink: 0; border-radius: 11px;
+    object-fit: cover; border: 1px solid var(--line); background: var(--surface);
+  }
+  .info-item h4 { margin: 0; font-size: 14.5px; color: var(--ink); line-height: 1.3; }
+  .info-item p { margin: 0 0 8px; font-size: 12.5px; color: var(--ink-muted); line-height: 1.45; }
+  .lockin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
+  .lockin-stat { background: var(--surface-soft); border: 1px solid var(--line); border-radius: 12px; padding: 10px 8px; text-align: center; }
+  .lockin-stat .lv { font-size: 17px; font-weight: 900; color: var(--deep); }
+  .lockin-stat .lk { font-size: 11px; color: var(--ink-muted); font-weight: 700; margin-top: 2px; }
+  .backup-row { display: flex; gap: 8px; margin-top: 10px; }
+  .backup-row button { flex: 1; min-height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--deep); font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+  /* Clean pro marine editorial tone — warm beach sand ground + vibrant turquoise + sunset coral */
+  .bukhang-hero, .bukhang-overlay, .bukhang-dot { display: none !important; }
+  .hook-line {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px 5px;
+    margin-top: 5px;
+    padding: 4px 10px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, rgba(8,145,178,0.09), rgba(242,106,54,0.10));
+    border: 1px solid rgba(8,145,178,0.16);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.03em;
+    color: #0b2c3b;
+  }
+  .hook-line .hook-accent {
+    font-family: "Do Hyeon", "Pretendard", sans-serif;
+    font-size: 15.5px;
+    color: #d94e1f;
+    background: rgba(242,106,54,0.14);
+    padding: 0 6px;
+    border-radius: 5px;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+  .hook-line .hook-q {
+    font-family: "Do Hyeon", "Pretendard", sans-serif;
+    font-size: 15.5px;
+    color: #0369a1;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    text-decoration: underline;
+    text-decoration-color: rgba(242,106,54,0.72);
+    text-decoration-thickness: 2.5px;
+    text-underline-offset: 3px;
+  }
+  .nearby-photo {
+    width: 100%;
+    height: 156px;
+    object-fit: cover;
+    border-radius: 12px;
+    display: block;
+    margin: 2px 0 12px;
+    border: 1px solid rgba(8,145,178,0.16);
+    box-shadow: 0 4px 14px rgba(11,44,59,0.08);
+  }
+  /* 24h Vertical Tide & Sun Timeline (benchmarked from 물때와날씨, modernized warm-beach tone) */
+  .tide-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 18px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .tide-day-seg {
+    display: inline-flex;
+    background: rgba(8,145,178,0.09);
+    border: 1px solid rgba(8,145,178,0.18);
+    border-radius: 999px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .tide-day-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    min-height: 32px;
+  }
+  .tide-day-btn.active {
+    background: #0891b2;
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(8,145,178,0.28);
+  }
+  .tide-meta-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, rgba(8,145,178,0.07), rgba(242,106,54,0.06));
+    border: 1px solid rgba(8,145,178,0.14);
+    margin-bottom: 10px;
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+  .tide-mul-label {
+    font-weight: 800;
+    color: #0b2c3b;
+  }
+  .tide-current-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+  .tide-current-bar {
+    display: inline-block;
+    width: 78px;
+    height: 9px;
+    border-radius: 999px;
+    background: rgba(11,44,59,0.12);
+    overflow: hidden;
+    vertical-align: middle;
+  }
+  .tide-current-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #0ea5e9, #f59e0b);
+    transition: width 0.25s ease;
+  }
+  .tl-wrap {
+    position: relative;
+    height: 368px;
+    border-radius: 16px;
+    border: 1px solid rgba(8,145,178,0.22);
+    background: #0d3a4b url("timeline-mermaid.jpg") center 38% / cover no-repeat;
+    overflow: hidden;
+    padding: 8px 0;
+    box-shadow: 0 8px 22px rgba(11,44,59,0.16);
+  }
+  .tl-wrap::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(9,35,48,0.52) 0%, rgba(16,78,100,0.14) 30%, rgba(16,78,100,0.10) 68%, rgba(9,35,48,0.54) 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .tl-spine {
+    position: absolute;
+    left: 50%;
+    top: 6px;
+    bottom: 6px;
+    width: 44px;
+    transform: translateX(-50%);
+    pointer-events: none;
+    z-index: 1;
+    filter: drop-shadow(0 2px 6px rgba(4,47,46,0.45));
+  }
+  .tl-spine svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .tl-hour {
+    position: absolute;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #ecfdf5;
+    font-size: 10.5px;
+    font-weight: 900;
+    text-shadow: 0 1px 4px rgba(4,47,46,0.85);
+    letter-spacing: -0.02em;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .tl-now {
+    position: absolute;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #f26a36;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 2px 6px;
+    border-radius: 999px;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 8px rgba(242,106,54,0.45);
+    z-index: 4;
+    white-space: nowrap;
+  }
+  .tl-item-left {
+    position: absolute;
+    right: calc(50% + 18px);
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border-radius: 9px;
+    font-size: 11.5px;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(11,44,59,0.12);
+    z-index: 2;
+  }
+  .tl-high { background: #be123c; color: #fff; }
+  .tl-low  { background: #0369a1; color: #fff; }
+  .tl-item-right {
+    position: absolute;
+    left: calc(50% + 18px);
+    transform: translateY(-50%);
+    padding: 4px 9px;
+    border-radius: 9px;
+    background: rgba(11,44,59,0.86);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(11,44,59,0.12);
+    z-index: 2;
+  }
+  .tl-sun-rise { border-left: 3px solid #fbbf24; }
+  .tl-sun-set  { border-left: 3px solid #f97316; }
+  .course-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  .course-card {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface-soft);
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.08s ease;
+  }
+  .course-card:active { transform: scale(0.99); }
+  .course-card.active {
+    border-color: var(--accent-strong);
+    box-shadow: 0 0 0 2px rgba(11, 110, 153, 0.18);
+  }
+  .course-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .course-name { font-size: 15px; font-weight: 800; color: var(--ink); }
+  .course-dist { font-size: 12px; font-weight: 800; color: var(--accent-strong); background: var(--surface); border: 1px solid var(--line); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .course-meta { font-size: 12.5px; color: var(--ink-muted); line-height: 1.45; }
+  .course-pros { color: var(--ok); font-weight: 600; }
+  .course-cons { color: var(--buoy); font-weight: 600; }
+  .sim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .sim-field { display: flex; flex-direction: column; gap: 4px; }
+  .sim-field label { font-size: 12px; font-weight: 700; color: var(--ink-muted); }
+  .sim-field input, .sim-field select {
+    min-height: 44px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface-soft);
+    color: var(--ink);
+    padding: 0 10px;
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    width: 100%;
+  }
+  .sim-result {
+    background: #061A25;
+    color: #EDF7FC;
+    border-radius: 14px;
+    padding: 15px;
+    text-align: center;
+    border: 1px solid rgba(92, 242, 200, 0.25);
+  }
+  .sim-time {
+    font-family: "Barlow Condensed", "Pretendard", sans-serif;
+    font-size: 46px;
+    font-weight: 700;
+    color: #5CF2C8;
+    line-height: 1;
+  }
+  .sim-detail { font-size: 12.5px; color: #B4E5F5; margin-top: 6px; line-height: 1.45; }
+  .sim-warn { font-size: 11.5px; color: #FFB84D; margin-top: 6px; font-weight: 700; }
+  .tab-btn {
+    min-height: 48px;
+    border: 0;
+    background: transparent;
+    border-radius: 12px;
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--surface-soft);
+    color: var(--accent-strong);
+  }
+  @media (prefers-color-scheme: dark) {
+    .tab-btn.active { color: var(--accent); }
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .glyph { width: 18px; height: 18px; flex-shrink: 0; }
+
+  .footer-cta {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  .ask-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 12.5px;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .ask-link:active { transform: scale(0.96); }
+  /* My Page button & sheet */
+  .top-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .my-btn {
+    border: 1px solid rgba(8,145,178,0.28);
+    background: #fff;
+    color: #0b2c3b;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(11,44,59,0.08);
+    white-space: nowrap;
+  }
+  .my-btn.signed {
+    background: #0891b2;
+    border-color: #0891b2;
+    color: #fff;
+  }
+  .my-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(11,44,59,0.48);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 90;
+  }
+  .my-backdrop.open { display: flex; }
+  .my-sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: #fffdf8;
+    border-radius: 22px 22px 0 0;
+    padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+    box-shadow: 0 -10px 30px rgba(11,44,59,0.22);
+  }
+  .my-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .my-sheet-title {
+    margin: 0;
+    font-family: "Do Hyeon", "Pretendard", sans-serif;
+    font-size: 21px;
+    color: #0b2c3b;
+  }
+  .my-close {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink-muted);
+    border-radius: 999px;
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .my-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .my-stat-box {
+    background: rgba(8,145,178,0.07);
+    border: 1px solid rgba(8,145,178,0.14);
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .my-stat-val {
+    font-size: 17px;
+    font-weight: 900;
+    color: #0b2c3b;
+  }
+  .my-stat-lbl {
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+    font-weight: 700;
+  }
+  .my-notice {
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: #0369a1;
+    background: rgba(8,145,178,0.07);
+    border: 1px solid rgba(8,145,178,0.16);
+    border-radius: 10px;
+    padding: 9px 11px;
+    margin-bottom: 12px;
+  }
+  .my-goal-bar {
+    width: 100%;
+    height: 9px;
+    border-radius: 999px;
+    background: rgba(11,44,59,0.10);
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .my-goal-fill {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #0891b2, #f26a36);
+    border-radius: 999px;
+  }
+  .my-oauth-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .my-oauth-btn {
+    flex: 1;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px dashed rgba(11,44,59,0.22);
+    background: rgba(255,255,255,0.7);
+    color: var(--ink-muted);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  /* My Profile data & activity log (기기 저장) */
+  .my-data-box {
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.72);
+    border-radius: 12px;
+    padding: 11px 12px;
+    margin-top: 12px;
+  }
+  .my-data-box.danger { border-color: rgba(232, 93, 42, 0.28); background: rgba(255, 241, 236, 0.6); }
+  .my-data-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .my-data-title { font-size: 12.5px; font-weight: 800; color: #0b2c3b; }
+  .my-data-sub { margin: 0 0 8px; font-size: 11px; line-height: 1.5; color: var(--ink-muted); }
+  .my-activity-list {
+    max-height: 132px;
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface-soft);
+    padding: 4px 8px;
+    margin-bottom: 8px;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  .my-activity-row { padding: 4px 0; border-bottom: 1px dashed var(--line); display: flex; gap: 6px; }
+  .my-activity-row:last-child { border-bottom: 0; }
+  .my-activity-date { color: var(--ink-muted); font-weight: 700; white-space: nowrap; }
+  .my-activity-empty { padding: 8px 0; color: var(--ink-muted); text-align: center; }
+  .my-data-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .my-data-btn {
+    flex: 1; min-height: 40px; padding: 6px 10px;
+    border-radius: 9px; border: 1px solid rgba(8,145,178,0.28);
+    background: #fff; color: #0b5c7a;
+    font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+  }
+  .my-mini-btn {
+    min-height: 34px; padding: 4px 9px;
+    border-radius: 999px; border: 1px solid rgba(11,44,59,0.16);
+    background: #fff; color: var(--ink-muted);
+    font-family: inherit; font-size: 10.5px; font-weight: 800; cursor: pointer;
+  }
+  .my-mini-btn.confirm { background: var(--buoy); border-color: transparent; color: #fff; }
+  .my-danger-btn {
+    width: 100%; min-height: 42px; padding: 6px 10px;
+    border-radius: 9px; border: 1px solid rgba(232, 93, 42, 0.4);
+    background: #fff; color: #b03a12;
+    font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+  .my-delete-confirm {
+    margin-top: 8px; padding: 9px 10px; border-radius: 9px;
+    border: 1px solid rgba(232, 93, 42, 0.4);
+    background: #fff7f3; color: #7a2a0e;
+    font-size: 11.5px; font-weight: 700; line-height: 1.45;
+  }
+  .my-legal { border-top: 1px dashed var(--line); margin-top: 14px; padding-top: 12px; }
+  .my-legal-title { font-size: 12px; font-weight: 800; color: #0b2c3b; }
+  .my-legal p { font-size: 11px; color: var(--ink-muted); margin: 6px 0 0; line-height: 1.5; }
+  .my-legal-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .my-legal-links a {
+    display: inline-flex; align-items: center; min-height: 36px; padding: 5px 11px;
+    border-radius: 999px; border: 1px solid var(--line);
+    background: #fff; color: #0b5c7a; font-size: 11px; font-weight: 800; text-decoration: none;
+  }
+
+  /* Opening Splash Popup: 입수전 - 3초 브리핑 (Unique Ocean Glass) */
+  .splash-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px calc(20px + env(safe-area-inset-bottom));
+    background: rgba(3, 16, 24, 0.76);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+  .splash-backdrop.hidden { display: none; }
+  .splash-sheet {
+    width: 100%;
+    max-width: 396px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 28px;
+    background: #ffffff;
+    color: #0a2530;
+    box-shadow: 0 28px 70px rgba(0, 10, 18, 0.5);
+    padding: 16px 16px 16px;
+  }
+  .splash-head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 22px;
+    background:
+      radial-gradient(circle at 22% 45%, rgba(56, 189, 248, 0.42), transparent 56%),
+      linear-gradient(135deg, #041d29 0%, #006f85 100%);
+    color: #ffffff;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .mascot-full {
+    height: 96px;
+    width: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .mascot-full img {
+    height: 96px;
+    width: auto;
+    display: block;
+    filter: drop-shadow(0 8px 16px rgba(0, 12, 20, 0.35));
+  }
+  .splash-head-copy {
+    min-width: 0;
+    flex: 1;
+  }
+  .splash-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    color: #e0f7fa;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    margin-bottom: 6px;
+  }
+  .splash-live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #38bdf8;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.3);
+  }
+  .splash-title {
+    margin: 0;
+    font-family: "Pretendard", sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+    color: #ffffff;
+  }
+  .splash-sub {
+    margin: 5px 0 0;
+    font-size: 12px;
+    color: rgba(232, 246, 250, 0.88);
+    font-weight: 600;
+  }
+  .splash-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .splash-card {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    border-radius: 18px;
+    padding: 13px 14px;
+    border: 1px solid rgba(10, 37, 48, 0.08);
+    background: #f5f9fb;
+  }
+  .splash-card.weather {
+    background: linear-gradient(135deg, #f0f9fc 0%, #e5f5fa 100%);
+    border-color: rgba(0, 124, 145, 0.22);
+  }
+  .splash-card.safety {
+    background: linear-gradient(135deg, #fff7f3 0%, #feeee6 100%);
+    border-color: rgba(232, 93, 42, 0.22);
+  }
+  .splash-card.campaign {
+    background: linear-gradient(135deg, #f1fbf7 0%, #e4f7ef 100%);
+    border-color: rgba(14, 124, 89, 0.22);
+  }
+  .splash-card-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .splash-card-title {
+    font-size: 13.5px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: #0a2530;
+  }
+  .splash-card-kpi {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .splash-card.weather .splash-card-kpi { background: rgba(0, 124, 145, 0.14); color: #006678; }
+  .splash-card.safety .splash-card-kpi { background: rgba(232, 93, 42, 0.16); color: #b84214; }
+  .splash-card.campaign .splash-card-kpi { background: rgba(14, 124, 89, 0.15); color: #0b6649; }
+  .splash-card-body {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #274452;
+    font-weight: 600;
+  }
+  .splash-chips {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .splash-chip {
+    text-align: center;
+    padding: 6px 4px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(14, 124, 89, 0.22);
+    color: #0b6649;
+    font-size: 11.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .splash-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 2px;
+  }
+  .splash-hide {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #4f6773;
+    cursor: pointer;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  .splash-start {
+    flex: 1;
+    min-height: 48px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #007c91 0%, #0a2530 100%);
+    color: #ffffff;
+    font-size: 14.5px;
+    font-weight: 800;
+    cursor: pointer;
+    letter-spacing: -0.01em;
+    box-shadow: 0 8px 20px rgba(0, 124, 145, 0.28);
+  }
+  .splash-start:active { transform: scale(0.97); }
+  @media (prefers-color-scheme: dark) {
+    .splash-sheet { background: #0c1f29; color: #eef7fa; }
+    .splash-card.weather { background: rgba(56, 189, 248, 0.11); border-color: rgba(56, 189, 248, 0.28); }
+    .splash-card.safety { background: rgba(251, 146, 60, 0.11); border-color: rgba(251, 146, 60, 0.28); }
+    .splash-card.campaign { background: rgba(52, 211, 153, 0.11); border-color: rgba(52, 211, 153, 0.28); }
+    .splash-card-title { color: #f0f9ff; }
+    .splash-card-body { color: #cde2ec; }
+    .splash-card.weather .splash-card-kpi { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; }
+    .splash-card.safety .splash-card-kpi { background: rgba(251, 146, 60, 0.24); color: #fdba74; }
+    .splash-card.campaign .splash-card-kpi { background: rgba(52, 211, 153, 0.22); color: #6ee7b7; }
+    .splash-chip { background: rgba(12, 31, 41, 0.72); border-color: rgba(52, 211, 153, 0.3); color: #6ee7b7; }
+    .splash-hide { color: #9ec0d0; }
+  }
+</style>
+</head>
+<body>
+<div class="splash-backdrop" id="splashModal" role="dialog" aria-modal="true" aria-labelledby="splashTitle">
+  <div class="splash-sheet">
+    <div class="splash-head">
+      <span class="mascot-full">
+        <img src="assets/mascot.png" alt="입수전 아기 상어 마스코트">
+      </span>
+      <div class="splash-head-copy">
+        <span class="splash-live-pill"><span class="splash-live-dot"></span>3초 안전 브리핑</span>
+        <h2 class="splash-title" id="splashTitle">입수전 - 3초 브리핑</h2>
+        <p class="splash-sub">오늘 바다, 안전하게 다녀와요</p>
+      </div>
+    </div>
+    <div class="splash-cards">
+      <div class="splash-card weather">
+        <div class="splash-card-row">
+          <span class="splash-card-title">🌦️ 기상 이슈</span>
+          <span class="splash-card-kpi" id="splashWeatherBadge">실측 연동</span>
+        </div>
+        <div class="splash-card-body" id="splashWeatherText">실측 수온 불러오는 중 · 입수 전 파고·특보 확인</div>
+      </div>
+      <div class="splash-card safety">
+        <div class="splash-card-row">
+          <span class="splash-card-title">🛟 안전 이슈</span>
+          <span class="splash-card-kpi">해경 122</span>
+        </div>
+        <div class="splash-card-body">겨울 저체온증·너울·이안류 주의 · 단독 입수 금지 &amp; 부표 필수</div>
+      </div>
+      <div class="splash-card campaign">
+        <div class="splash-card-row">
+          <span class="splash-card-title">🌱 캠페인</span>
+          <span class="splash-card-kpi">함께 실천</span>
+        </div>
+        <div class="splash-chips">
+          <span class="splash-chip">안전</span>
+          <span class="splash-chip">자연보호</span>
+          <span class="splash-chip">탄소중립</span>
+        </div>
+        <div class="splash-card-body">동반 입수 · 쓰레기 되가져가기 · 다회용 텀블러</div>
+      </div>
+    </div>
+    <div class="splash-foot">
+      <label class="splash-hide">
+        <input type="checkbox" id="splashHideToday" style="width:17px;height:17px;accent-color:#007c91;">
+        오늘 그만 보기
+      </label>
+      <button type="button" class="splash-start" id="splashStartBtn">입수전 시작하기 →</button>
+    </div>
+  </div>
+</div>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div>
+        <h1 class="brand-title">입수전</h1>
+        <div class="hook-line">바다수영·서핑·SUP · <span class="hook-q">들어가도 될까요?</span></div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="my-btn" id="myOpenBtn" title="내 프로필 (기기 저장)">내 프로필</button>
+      <span class="proto-badge">실측 12/28 12:15</span>
+    </div>
+  </div>
+
+  <div class="notice" style="padding:7px 11px;font-size:11.5px;align-items:center;">
+    <span>🛡️</span>
+    <div>실측 수온·조위·기상 API 연동 · <strong>입수 전 공식 기상 확인</strong></div>
+  </div>
+
+  <div class="mode-switch" id="modeSwitch" role="group" aria-label="종목 선택">
+    <button type="button" class="mode-btn active" data-mode="swim">🏊 바다수영</button>
+    <button type="button" class="mode-btn" data-mode="surf">🏄 서핑</button>
+    <button type="button" class="mode-btn" data-mode="sup">🛶 SUP</button>
+  </div>
+  <div class="region-strip" id="regionStrip" role="group" aria-label="권역 선택"></div>
+  <div class="beach-strip" id="beachStrip" role="tablist" aria-label="해수욕장 선택"></div>
+
+  <!-- TAB 1: 수온·물때 -->
+  <section class="tab-panel active" id="panel-sea">
+    <div class="grid">
+      <div class="hero">
+        <div class="hero-inner">
+          <div class="hero-top">
+            <div>
+              <h2 class="hero-beach" id="heroBeach">해운대 해수욕장</h2>
+              <div class="hero-sub" id="heroSub">동백섬 연안 부이 기준 (샘플) · 업데이트 14:00</div>
+            </div>
+            <span class="grade-pill grade-cold" id="heroGrade">겨울수영 주의</span>
+          </div>
+
+          <div class="temp-row">
+            <div class="temp-main"><span id="heroTemp">11.4</span><span class="temp-unit">℃</span></div>
+            <div class="temp-compare" id="heroCompare">연안 실측 수온 · <strong>기온 대비 +8.5℃</strong></div>
+          </div>
+
+          <div class="hero-metrics">
+            <div>
+              <div class="metric-k">🌊 파고</div>
+              <div class="metric-v" id="heroWave">0.6m</div>
+            </div>
+            <div>
+              <div class="metric-k">💨 바람</div>
+              <div class="metric-v" id="heroWind">북서 3.8m/s</div>
+            </div>
+            <div>
+              <div class="metric-k">🌡️ 기온 / 체감</div>
+              <div class="metric-v" id="heroAir">6℃ / 3℃</div>
+            </div>
+          </div>
+          <div class="sport-tip" id="heroSportTip"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">🌡️ 3일 기온·파고 예보</h3>
+        <p class="card-sub">기상청 단기예보(낮 12시 기온 · 일 최대 파고) · 수온은 실측</p>
+        <div id="forecastChart"></div>
+        <div class="forecast-grid" id="forecastGrid"></div>
+
+        <div class="tide-head-row">
+          <h3 class="card-title" style="margin:0;">🌊 24시간 물때 · 일출/일몰</h3>
+          <div class="tide-day-seg" role="group" aria-label="날짜 선택">
+            <button type="button" class="tide-day-btn" data-tday="-1">-1일</button>
+            <button type="button" class="tide-day-btn active" data-tday="0">오늘</button>
+            <button type="button" class="tide-day-btn" data-tday="1">+1일</button>
+          </div>
+        </div>
+        <div class="tide-meta-bar" id="tideMetaBar"></div>
+        <div class="tl-wrap" id="tideTimeline"></div>
+        <p class="card-sub" style="margin-top:6px;">📡 국립해양조사원 조위 연동 · 조류·±1일 참고용</p>
+
+        <h3 class="card-title" style="margin-top:18px;">🗺️ 현장 지도 · 위성</h3>
+        <p class="card-sub" id="mapSub" style="margin-bottom:8px;">핀 위치 · 확대/이동</p>
+        <iframe id="beachMapFrame" class="map-box" src="https://www.openstreetmap.org/export/embed.html?bbox=129.126384,35.136698,129.194384,35.180698&amp;layer=mapnik&amp;marker=35.158698,129.160384" title="해수욕장 위치 지도" loading="lazy" referrerpolicy="no-referrer"></iframe>
+        <div class="link-row">
+          <a class="ask-link static-beach-link active" data-cat="sky" data-beach="haeundae" href="https://map.kakao.com/?map_type=TYPE_SKYVIEW&q=%ED%95%B4%EC%9A%B4%EB%8C%80%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5">🛰️ 카카오 위성</a>
+          <a class="ask-link static-beach-link" data-cat="sky" data-beach="gwangan" href="https://map.kakao.com/?map_type=TYPE_SKYVIEW&q=%EA%B4%91%EC%95%88%EB%A6%AC%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5">🛰️ 카카오 위성</a>
+          <a class="ask-link static-beach-link" data-cat="sky" data-beach="songjeong" href="https://map.kakao.com/?map_type=TYPE_SKYVIEW&q=%EC%86%A1%EC%A0%95%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5">🛰️ 카카오 위성</a>
+          <a class="ask-link static-beach-link" data-cat="sky" data-beach="dadaepo" href="https://map.kakao.com/?map_type=TYPE_SKYVIEW&q=%EB%8B%A4%EB%8C%80%ED%8F%AC%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5">🛰️ 카카오 위성</a>
+          <a class="ask-link static-beach-link" data-cat="sky" data-beach="ilgwang" href="https://map.kakao.com/?map_type=TYPE_SKYVIEW&q=%EC%9D%BC%EA%B4%91%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5">🛰️ 카카오 위성</a>
+          <a class="ask-link static-beach-link" data-cat="sky" data-beach="imnang" href="https://map.kakao.com/?map_type=TYPE_SKYVIEW&q=%EC%9E%84%EB%9E%91%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5">🛰️ 카카오 위성</a>
+          <a class="ask-link static-beach-link" data-cat="sky" data-beach="jinha" href="https://map.kakao.com/?map_type=TYPE_SKYVIEW&q=%EC%A7%84%ED%95%98%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%28%EC%9A%B8%EC%82%B0%29">🛰️ 카카오 위성</a>
+          <a class="ask-link static-beach-link" data-cat="sky" data-beach="gyeongpo" href="https://map.kakao.com/?map_type=TYPE_SKYVIEW&q=%EA%B0%95%EC%9B%90%20%EA%B0%95%EB%A6%89%20%EA%B2%BD%ED%8F%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5">🛰️ 카카오 위성</a>
+          <a class="ask-link static-beach-link" data-cat="sky" data-beach="sokcho" href="https://map.kakao.com/?map_type=TYPE_SKYVIEW&q=%EA%B0%95%EC%9B%90%20%EC%86%8D%EC%B4%88%20%EC%86%8D%EC%B4%88%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5">🛰️ 카카오 위성</a>
+          <a class="ask-link static-beach-link" data-cat="sky" data-beach="sangju" href="https://map.kakao.com/?map_type=TYPE_SKYVIEW&q=%EA%B2%BD%EB%82%A8%20%EB%82%A8%ED%95%B4%20%EC%83%81%EC%A3%BC%EC%9D%80%EB%AA%A8%EB%9E%98%EB%B9%84%EC%B9%98">🛰️ 카카오 위성</a>
+          <a class="ask-link static-beach-link" data-cat="sky" data-beach="yeosu" href="https://map.kakao.com/?map_type=TYPE_SKYVIEW&q=%EC%A0%84%EB%82%A8%20%EC%97%AC%EC%88%98%20%EB%A7%8C%EC%84%B1%EB%A6%AC%EA%B2%80%EC%9D%80%EB%AA%A8%EB%9E%98%ED%95%B4%EB%B3%80">🛰️ 카카오 위성</a>
+          <a class="ask-link static-beach-link" data-cat="sky" data-beach="daecheon" href="https://map.kakao.com/?map_type=TYPE_SKYVIEW&q=%EC%B6%A9%EB%82%A8%20%EB%B3%B4%EB%A0%B9%20%EB%8C%80%EC%B2%9C%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5">🛰️ 카카오 위성</a>
+          <a class="ask-link static-beach-link" data-cat="sky" data-beach="eulwangni" href="https://map.kakao.com/?map_type=TYPE_SKYVIEW&q=%EC%9D%B8%EC%B2%9C%20%EC%A4%91%EA%B5%AC%20%EC%9D%84%EC%99%95%EB%A6%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5">🛰️ 카카오 위성</a>
+          <a class="ask-link static-beach-link" data-cat="sky" data-beach="hamdeok" href="https://map.kakao.com/?map_type=TYPE_SKYVIEW&q=%EC%A0%9C%EC%A3%BC%20%EC%A1%B0%EC%B2%9C%20%ED%95%A8%EB%8D%95%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5">🛰️ 카카오 위성</a>
+          <a class="ask-link static-beach-link" data-cat="sky" data-beach="hyeopjae" href="https://map.kakao.com/?map_type=TYPE_SKYVIEW&q=%EC%A0%9C%EC%A3%BC%20%ED%95%9C%EB%A6%BC%20%ED%98%91%EC%9E%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5">🛰️ 카카오 위성</a>
+          <a class="ask-link static-beach-link active" data-cat="gmap" data-beach="haeundae" href="https://www.google.com/maps/@35.158698,129.160384,16z/data=!3m1!1e3">🌍 Google 위성</a>
+          <a class="ask-link static-beach-link" data-cat="gmap" data-beach="gwangan" href="https://www.google.com/maps/@35.153170,129.118666,16z/data=!3m1!1e3">🌍 Google 위성</a>
+          <a class="ask-link static-beach-link" data-cat="gmap" data-beach="songjeong" href="https://www.google.com/maps/@35.182230,129.204015,16z/data=!3m1!1e3">🌍 Google 위성</a>
+          <a class="ask-link static-beach-link" data-cat="gmap" data-beach="dadaepo" href="https://www.google.com/maps/@35.048635,128.964119,16z/data=!3m1!1e3">🌍 Google 위성</a>
+          <a class="ask-link static-beach-link" data-cat="gmap" data-beach="ilgwang" href="https://www.google.com/maps/@35.262520,129.233736,16z/data=!3m1!1e3">🌍 Google 위성</a>
+          <a class="ask-link static-beach-link" data-cat="gmap" data-beach="imnang" href="https://www.google.com/maps/@35.316341,129.262347,16z/data=!3m1!1e3">🌍 Google 위성</a>
+          <a class="ask-link static-beach-link" data-cat="gmap" data-beach="jinha" href="https://www.google.com/maps/@35.383397,129.346083,16z/data=!3m1!1e3">🌍 Google 위성</a>
+          <a class="ask-link static-beach-link" data-cat="gmap" data-beach="gyeongpo" href="https://www.google.com/maps/@37.805600,128.907800,16z/data=!3m1!1e3">🌍 Google 위성</a>
+          <a class="ask-link static-beach-link" data-cat="gmap" data-beach="sokcho" href="https://www.google.com/maps/@38.190400,128.603000,16z/data=!3m1!1e3">🌍 Google 위성</a>
+          <a class="ask-link static-beach-link" data-cat="gmap" data-beach="sangju" href="https://www.google.com/maps/@34.724400,127.989600,16z/data=!3m1!1e3">🌍 Google 위성</a>
+          <a class="ask-link static-beach-link" data-cat="gmap" data-beach="yeosu" href="https://www.google.com/maps/@34.777600,127.744500,16z/data=!3m1!1e3">🌍 Google 위성</a>
+          <a class="ask-link static-beach-link" data-cat="gmap" data-beach="daecheon" href="https://www.google.com/maps/@36.306900,126.515000,16z/data=!3m1!1e3">🌍 Google 위성</a>
+          <a class="ask-link static-beach-link" data-cat="gmap" data-beach="eulwangni" href="https://www.google.com/maps/@37.447800,126.372800,16z/data=!3m1!1e3">🌍 Google 위성</a>
+          <a class="ask-link static-beach-link" data-cat="gmap" data-beach="hamdeok" href="https://www.google.com/maps/@33.543500,126.669600,16z/data=!3m1!1e3">🌍 Google 위성</a>
+          <a class="ask-link static-beach-link" data-cat="gmap" data-beach="hyeopjae" href="https://www.google.com/maps/@33.394100,126.239800,16z/data=!3m1!1e3">🌍 Google 위성</a>
+        </div>
+
+        <h3 class="card-title" style="margin-top:14px;">📹 실시간 CCTV</h3>
+        <p class="card-sub" id="cctvNote" style="margin-bottom:10px;">공공 무료 · 부산안전ON / 연안포털</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <a class="ask-link" style="background:var(--accent-strong);color:#FFFFFF;border-color:transparent;" href="https://badacctv.com/">▶️ 실시간 CCTV</a>
+          <a class="ask-link" href="https://badagil.co.kr/cctv/">📍 CCTV 지도</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-cta">
+      <span>공식 연동: 국립해양조사원(실측 수온·조위 API) · 기상청(초단기실황·단기예보 API · 파고·바람·기온) · 공공데이터포털(공공누리 제1유형)</span>
+      <a class="ask-link" href="privacy.html">개인정보처리방침</a>
+      <a class="ask-link" href="terms.html">이용약관</a>
+      <a class="ask-link" href="delete-account.html">계정·데이터 삭제</a>
+    </div>
+    <p style="font-size:11.5px;color:var(--ink-muted);margin:8px 0 0;line-height:1.5;">※ 참고용 정보입니다. 입수 전 기상특보·현장 상황·본인 컨디션을 꼭 확인하세요. 안전 판단의 책임은 사용자에게 있습니다. 앱은 쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받을 수 있습니다.</p>
+  </section>
+
+  <!-- TAB 2: 입수 타이머 & 출수 일지 -->
+  <section class="tab-panel" id="panel-timer">
+    <div class="grid">
+      <div class="card">
+        <h3 class="card-title">⏱️ 입수 안전 타이머</h3>
+        <p class="card-sub" id="timerBeachNote">해운대 11.4℃ · 15~20분 권장</p>
+
+        <div class="timer-display" id="timerDisplay">
+          <div class="timer-digits" id="timerDigits">20:00</div>
+          <div class="timer-status" id="timerStatus">시간 선택 → 시작</div>
+        </div>
+
+        <div class="preset-row" id="presetRow">
+          <button class="preset-btn" data-min="10" type="button">10분</button>
+          <button class="preset-btn active" data-min="20" type="button">20분</button>
+          <button class="preset-btn" data-min="30" type="button">30분</button>
+          <button class="preset-btn" data-min="45" type="button">45분</button>
+        </div>
+
+        <div class="btn-row">
+          <button class="action-btn primary" id="startBtn" type="button">▶️ 시작</button>
+          <button class="action-btn" id="resetBtn" type="button">↺ 초기화</button>
+          <button class="action-btn save" id="saveLogBtn" type="button">💾 기록</button>
+        </div>
+        <div class="save-toast" id="saveToast">저장했어요!</div>
+
+        <h3 class="card-title" style="margin-top:20px;">⌚ 누적 기록 · GPS 워치</h3>
+        <div class="lockin-grid">
+          <div class="lockin-stat"><div class="lv" id="statCount">0회</div><div class="lk">🏊 입수</div></div>
+          <div class="lockin-stat"><div class="lv" id="statDist">0.0km</div><div class="lk">📏 거리</div></div>
+          <div class="lockin-stat"><div class="lv" id="statBest">0m</div><div class="lk">🏆 최장</div></div>
+        </div>
+        <p class="card-sub" style="margin-bottom:8px;">워치·폰 GPS 수동 로그 (정식 앱 자동 동기화)</p>
+        <div class="watch-form">
+          <input id="wDist" type="number" inputmode="numeric" placeholder="거리 (m) 예: 1500" />
+          <input id="wMin" type="number" inputmode="numeric" placeholder="시간 (분) 예: 42" />
+          <input id="wHr" type="number" inputmode="numeric" placeholder="평균 심박 (bpm)" />
+          <select id="wDevice">
+            <option value="갤럭시워치">갤럭시워치</option>
+            <option value="가민(Garmin)">가민(Garmin)</option>
+            <option value="애플워치">애플워치</option>
+            <option value="폰 GPS">폰 GPS(방수팩)</option>
+          </select>
+        </div>
+        <button class="action-btn save" id="saveWatchBtn" style="width:100%;" type="button">💾 워치 기록 저장</button>
+        <div class="backup-row">
+          <button id="exportCsvBtn" type="button">📥 CSV 백업</button>
+          <button id="jumpWatchGearBtn" type="button">⌚ 워치 보기</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">📒 내 출수 일지</h3>
+        <p class="card-sub">자동 저장</p>
+        <div class="log-summary">
+          <div class="sum-pill">
+            <div class="sum-k">누적 입수</div>
+            <div class="sum-v" id="sumCount">0회</div>
+          </div>
+          <div class="sum-pill">
+            <div class="sum-k">누적 시간</div>
+            <div class="sum-v" id="sumMin">0분</div>
+          </div>
+        </div>
+        <div class="log-list" id="logList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: 추천 코스 & 소요시간 시뮬레이터 -->
+  <section class="tab-panel" id="panel-sim">
+    <div class="grid">
+      <div class="card">
+        <h3 class="card-title" id="courseCardTitle">🧭 추천 코스</h3>
+        <p class="card-sub" id="courseCardSub">탭하면 거리 자동 입력</p>
+        <div class="course-list" id="courseList"></div>
+        <div style="border-top:1px dashed var(--line);padding-top:12px;margin-top:6px;">
+          <div style="font-size:13px;font-weight:800;color:var(--ink);margin-bottom:8px;">➕ 코스 직접 입력</div>
+          <div class="sim-grid">
+            <div class="sim-field" style="grid-column:1 / -1;">
+              <label for="ccName">코스명</label>
+              <input id="ccName" type="text" placeholder="예: 일광 해수욕장 ↔ 이동항 왕복" maxlength="40" />
+            </div>
+            <div class="sim-field">
+              <label for="ccDist">거리 (km)</label>
+              <input id="ccDist" type="number" step="0.1" min="0.2" max="20" value="1.5" />
+            </div>
+            <div class="sim-field">
+              <label for="ccLevel">난이도</label>
+              <select id="ccLevel">
+                <option value="초급">초급</option>
+                <option value="초·중급">초·중급</option>
+                <option value="중급" selected>중급</option>
+                <option value="상급">상급</option>
+              </select>
+            </div>
+            <div class="sim-field" style="grid-column:1 / -1;">
+              <label for="ccPros">장점·특징 (선택)</label>
+              <input id="ccPros" type="text" placeholder="예: 아침 수온 안정적, 주차 편리" maxlength="80" />
+            </div>
+            <div class="sim-field" style="grid-column:1 / -1;">
+              <label for="ccCons">주의사항 (선택)</label>
+              <input id="ccCons" type="text" placeholder="예: 간조 시 수심 얕음, 너울 확인" maxlength="80" />
+            </div>
+          </div>
+          <button type="button" class="btn primary" id="ccAddBtn" style="width:100%;margin-top:10px;min-height:44px;font-weight:800;">코스 추가하고 시뮬레이터에 반영</button>
+          <div id="ccMsg" style="font-size:12px;color:var(--ink-muted);margin-top:6px;text-align:center;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" id="simCardTitle">🧮 소요시간 시뮬레이터</h3>
+        <p class="card-sub" id="simCardSub">수온·파고·인원 기준 (참고용)</p>
+        <div class="sim-grid">
+          <div class="sim-field">
+            <label for="simDist">코스 거리 (km)</label>
+            <input id="simDist" type="number" step="0.1" min="0.2" max="20" value="2.0" />
+          </div>
+          <div class="sim-field">
+            <label for="simPeople">인원수 (명)</label>
+            <input id="simPeople" type="number" step="1" min="1" max="40" value="6" />
+          </div>
+          <div class="sim-field">
+            <label for="simAge">평균 나이 (세)</label>
+            <input id="simAge" type="number" step="1" min="15" max="80" value="48" />
+          </div>
+          <div class="sim-field">
+            <label for="simTemp">수온 (℃)</label>
+            <input id="simTemp" type="number" step="0.5" min="5" max="30" value="11.4" />
+          </div>
+          <div class="sim-field">
+            <label for="simWave">파고 (m)</label>
+            <input id="simWave" type="number" step="0.1" min="0.1" max="2.5" value="0.6" />
+          </div>
+          <div class="sim-field">
+            <label for="simGear">장비</label>
+            <select id="simGear">
+              <option value="skin">맨몸 (수영복)</option>
+              <option value="suit" selected>웻슈트 착용</option>
+              <option value="fins">웻슈트 + 오리발</option>
+            </select>
+          </div>
+        </div>
+        <div class="sim-result">
+          <div id="simResultLabel" style="font-size:12px;color:#B4E5F5;margin-bottom:4px;">예상 소요시간</div>
+          <div class="sim-time" id="simTime">약 68분</div>
+          <div class="sim-detail" id="simDetail">수영 56분 + 휴식 12분</div>
+          <div class="sim-warn" id="simWarn">※ 참고용 · 입수 전 기상 확인</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px;">
+        <h3 class="card-title">✈️ 해외 원정 코스</h3>
+        <p class="card-sub">부산 출발 · 파트너스 수수료</p>
+        <div class="info-item">
+          <div class="info-head">
+            <a class="info-thumb-link" href="https://link.coupang.com/re/AFFTDP?lptag=AF8487345&subid=seaswimapp&pageKey=10000001827344&vendorItemId=70000040972401&itemId=20000772628123&traceid=V0-153-42e74c43e601a926&requestid=20261226225808974192174947&token=31850C%7CGM&pt=0&slot=1"><img class="info-thumb" src="overseas-tsushima.jpg" alt="대마도 미우다 해수욕장" /></a>
+            <h4>대마도 미우다</h4>
+          </div>
+          <p>🚢 부산항 배편 · 6~9월 · 잔잔</p>
+          <a class="ask-link" href="https://link.coupang.com/re/AFFTDP?lptag=AF8487345&subid=seaswimapp&pageKey=10000001827344&vendorItemId=70000040972401&itemId=20000772628123&traceid=V0-153-42e74c43e601a926&requestid=20261226225808974192174947&token=31850C%7CGM&pt=0&slot=1">숙소 →</a>
+        </div>
+        <div class="info-item">
+          <div class="info-head">
+            <a class="info-thumb-link" href="https://link.coupang.com/re/AFFTDP?lptag=AF8487345&subid=seaswimapp&pageKey=10000002178565&vendorItemId=70000058193718&itemId=20001008260674&traceid=V0-153-2b556baec6d0862b&requestid=20261226225809702178993804&token=31850C%7CGM&pt=0&slot=1"><img class="info-thumb" src="overseas-okinawa.jpg" alt="오키나와 케라마 블루 바다" /></a>
+            <h4>오키나와 케라마</h4>
+          </div>
+          <p>✈️ 김해 직항 · 4~11월 · 시야 20m+</p>
+          <a class="ask-link" href="https://link.coupang.com/re/AFFTDP?lptag=AF8487345&subid=seaswimapp&pageKey=10000002178565&vendorItemId=70000058193718&itemId=20001008260674&traceid=V0-153-2b556baec6d0862b&requestid=20261226225809702178993804&token=31850C%7CGM&pt=0&slot=1">숙소 →</a>
+        </div>
+        <div class="info-item">
+          <div class="info-head">
+            <a class="info-thumb-link" href="https://link.coupang.com/re/AFFTDP?lptag=AF8487345&subid=seaswimapp&pageKey=10000002022326&vendorItemId=70000052258293&itemId=20000992613588&traceid=V0-153-20ee3b07cde354c2&requestid=20261226225810378145430168&token=31850C%7CGM&pt=0&slot=1"><img class="info-thumb" src="overseas-cebu.jpg" alt="세부 모알보알 바다거북" /></a>
+            <h4>세부 모알보알</h4>
+          </div>
+          <p>✈️ 김해 직항 · 12~5월 · 28℃</p>
+          <a class="ask-link" href="https://link.coupang.com/re/AFFTDP?lptag=AF8487345&subid=seaswimapp&pageKey=10000002022326&vendorItemId=70000052258293&itemId=20000992613588&traceid=V0-153-20ee3b07cde354c2&requestid=20261226225810378145430168&token=31850C%7CGM&pt=0&slot=1">리조트 →</a>
+        </div>
+        <div class="info-item">
+          <div class="info-head">
+            <a class="info-thumb-link" href="https://link.coupang.com/re/AFFTDP?lptag=AF8487345&subid=seaswimapp&pageKey=10000011615345&vendorItemId=70000324048339&itemId=20002268645691&traceid=V0-153-72c4fa5be49e803b&requestid=20261226225811060003812910&token=31850C%7CGM&pt=0&slot=1"><img class="info-thumb" src="overseas-danang.jpg" alt="다낭 미케비치 해변" /></a>
+            <h4>다낭 미케비치</h4>
+          </div>
+          <p>✈️ 김해 직항 · 3~8월 · 가성비</p>
+          <a class="ask-link" href="https://link.coupang.com/re/AFFTDP?lptag=AF8487345&subid=seaswimapp&pageKey=10000011615345&vendorItemId=70000324048339&itemId=20002268645691&traceid=V0-153-72c4fa5be49e803b&requestid=20261226225811060003812910&token=31850C%7CGM&pt=0&slot=1">리조트 →</a>
+        </div>
+        <div class="info-item">
+          <div class="info-head">
+            <a class="info-thumb-link" href="https://link.coupang.com/re/AFFTDP?lptag=AF8487345&subid=seaswimapp&pageKey=10000010992261&vendorItemId=70000163627404&itemId=20002070888741&traceid=V0-153-c7b643db43c0b61f&requestid=20261226225811746321368454&token=31850C%7CGM&pt=0&slot=1"><img class="info-thumb" src="overseas-esim.jpg" alt="해외 여행용 스마트폰과 여권" /></a>
+            <h4>해외 eSIM</h4>
+          </div>
+          <p>📶 일본 · 동남아 데이터 로밍</p>
+          <a class="ask-link" href="https://link.coupang.com/re/AFFTDP?lptag=AF8487345&subid=seaswimapp&pageKey=10000010992261&vendorItemId=70000163627404&itemId=20002070888741&traceid=V0-153-c7b643db43c0b61f&requestid=20261226225811746321368454&token=31850C%7CGM&pt=0&slot=1">eSIM →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: 주변 맛집·숙소 + 반값여행/축제 지원 -->
+  <section class="tab-panel" id="panel-local">
+    <div class="grid">
+      <div class="card">
+        <h3 class="card-title">📍 주변 맛집 · 숙소 · 주차</h3>
+        <p class="card-sub" id="localSub">해운대 바로 찾기</p>
+        <div class="info-item">
+          <div class="info-head">
+            <a class="info-thumb-link static-beach-link active" data-cat="food" data-beach="haeundae" href="https://www.google.com/maps/search/%ED%95%B4%EC%9A%B4%EB%8C%80%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@35.1587,129.1604,15z"><img class="info-thumb" src="local-gukbap.jpg" alt="따뜻한 부산 돼지국밥" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="food" data-beach="gwangan" href="https://www.google.com/maps/search/%EA%B4%91%EC%95%88%EB%A6%AC%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@35.1532,129.1187,15z"><img class="info-thumb" src="local-gukbap.jpg" alt="따뜻한 부산 돼지국밥" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="food" data-beach="songjeong" href="https://www.google.com/maps/search/%EC%86%A1%EC%A0%95%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@35.1822,129.2040,15z"><img class="info-thumb" src="local-gukbap.jpg" alt="따뜻한 부산 돼지국밥" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="food" data-beach="dadaepo" href="https://www.google.com/maps/search/%EB%8B%A4%EB%8C%80%ED%8F%AC%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@35.0486,128.9641,15z"><img class="info-thumb" src="local-gukbap.jpg" alt="따뜻한 부산 돼지국밥" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="food" data-beach="ilgwang" href="https://www.google.com/maps/search/%EC%9D%BC%EA%B4%91%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@35.2625,129.2337,15z"><img class="info-thumb" src="local-gukbap.jpg" alt="따뜻한 부산 돼지국밥" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="food" data-beach="imnang" href="https://www.google.com/maps/search/%EC%9E%84%EB%9E%91%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@35.3163,129.2623,15z"><img class="info-thumb" src="local-gukbap.jpg" alt="따뜻한 부산 돼지국밥" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="food" data-beach="jinha" href="https://www.google.com/maps/search/%EC%A7%84%ED%95%98%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%28%EC%9A%B8%EC%82%B0%29%20%EB%A7%9B%EC%A7%91/@35.3834,129.3461,15z"><img class="info-thumb" src="local-gukbap.jpg" alt="따뜻한 부산 돼지국밥" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="food" data-beach="gyeongpo" href="https://www.google.com/maps/search/%EA%B0%95%EC%9B%90%20%EA%B0%95%EB%A6%89%20%EA%B2%BD%ED%8F%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@37.8056,128.9078,15z"><img class="info-thumb" src="local-gukbap.jpg" alt="따뜻한 부산 돼지국밥" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="food" data-beach="sokcho" href="https://www.google.com/maps/search/%EA%B0%95%EC%9B%90%20%EC%86%8D%EC%B4%88%20%EC%86%8D%EC%B4%88%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@38.1904,128.6030,15z"><img class="info-thumb" src="local-gukbap.jpg" alt="따뜻한 부산 돼지국밥" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="food" data-beach="sangju" href="https://www.google.com/maps/search/%EA%B2%BD%EB%82%A8%20%EB%82%A8%ED%95%B4%20%EC%83%81%EC%A3%BC%EC%9D%80%EB%AA%A8%EB%9E%98%EB%B9%84%EC%B9%98%20%EB%A7%9B%EC%A7%91/@34.7244,127.9896,15z"><img class="info-thumb" src="local-gukbap.jpg" alt="따뜻한 부산 돼지국밥" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="food" data-beach="yeosu" href="https://www.google.com/maps/search/%EC%A0%84%EB%82%A8%20%EC%97%AC%EC%88%98%20%EB%A7%8C%EC%84%B1%EB%A6%AC%EA%B2%80%EC%9D%80%EB%AA%A8%EB%9E%98%ED%95%B4%EB%B3%80%20%EB%A7%9B%EC%A7%91/@34.7776,127.7445,15z"><img class="info-thumb" src="local-gukbap.jpg" alt="따뜻한 부산 돼지국밥" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="food" data-beach="daecheon" href="https://www.google.com/maps/search/%EC%B6%A9%EB%82%A8%20%EB%B3%B4%EB%A0%B9%20%EB%8C%80%EC%B2%9C%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@36.3069,126.5150,15z"><img class="info-thumb" src="local-gukbap.jpg" alt="따뜻한 부산 돼지국밥" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="food" data-beach="eulwangni" href="https://www.google.com/maps/search/%EC%9D%B8%EC%B2%9C%20%EC%A4%91%EA%B5%AC%20%EC%9D%84%EC%99%95%EB%A6%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@37.4478,126.3728,15z"><img class="info-thumb" src="local-gukbap.jpg" alt="따뜻한 부산 돼지국밥" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="food" data-beach="hamdeok" href="https://www.google.com/maps/search/%EC%A0%9C%EC%A3%BC%20%EC%A1%B0%EC%B2%9C%20%ED%95%A8%EB%8D%95%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@33.5435,126.6696,15z"><img class="info-thumb" src="local-gukbap.jpg" alt="따뜻한 부산 돼지국밥" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="food" data-beach="hyeopjae" href="https://www.google.com/maps/search/%EC%A0%9C%EC%A3%BC%20%ED%95%9C%EB%A6%BC%20%ED%98%91%EC%9E%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@33.3941,126.2398,15z"><img class="info-thumb" src="local-gukbap.jpg" alt="따뜻한 부산 돼지국밥" /></a>
+            <h4><a class="info-title-link static-beach-link active" data-cat="food" data-beach="haeundae" href="https://www.google.com/maps/search/%ED%95%B4%EC%9A%B4%EB%8C%80%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@35.1587,129.1604,15z">🍜 국밥 · 맛집</a>
+            <a class="info-title-link static-beach-link" data-cat="food" data-beach="gwangan" href="https://www.google.com/maps/search/%EA%B4%91%EC%95%88%EB%A6%AC%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@35.1532,129.1187,15z">🍜 국밥 · 맛집</a>
+            <a class="info-title-link static-beach-link" data-cat="food" data-beach="songjeong" href="https://www.google.com/maps/search/%EC%86%A1%EC%A0%95%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@35.1822,129.2040,15z">🍜 국밥 · 맛집</a>
+            <a class="info-title-link static-beach-link" data-cat="food" data-beach="dadaepo" href="https://www.google.com/maps/search/%EB%8B%A4%EB%8C%80%ED%8F%AC%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@35.0486,128.9641,15z">🍜 국밥 · 맛집</a>
+            <a class="info-title-link static-beach-link" data-cat="food" data-beach="ilgwang" href="https://www.google.com/maps/search/%EC%9D%BC%EA%B4%91%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@35.2625,129.2337,15z">🍜 국밥 · 맛집</a>
+            <a class="info-title-link static-beach-link" data-cat="food" data-beach="imnang" href="https://www.google.com/maps/search/%EC%9E%84%EB%9E%91%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@35.3163,129.2623,15z">🍜 국밥 · 맛집</a>
+            <a class="info-title-link static-beach-link" data-cat="food" data-beach="jinha" href="https://www.google.com/maps/search/%EC%A7%84%ED%95%98%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%28%EC%9A%B8%EC%82%B0%29%20%EB%A7%9B%EC%A7%91/@35.3834,129.3461,15z">🍜 국밥 · 맛집</a>
+            <a class="info-title-link static-beach-link" data-cat="food" data-beach="gyeongpo" href="https://www.google.com/maps/search/%EA%B0%95%EC%9B%90%20%EA%B0%95%EB%A6%89%20%EA%B2%BD%ED%8F%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@37.8056,128.9078,15z">🍜 국밥 · 맛집</a>
+            <a class="info-title-link static-beach-link" data-cat="food" data-beach="sokcho" href="https://www.google.com/maps/search/%EA%B0%95%EC%9B%90%20%EC%86%8D%EC%B4%88%20%EC%86%8D%EC%B4%88%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@38.1904,128.6030,15z">🍜 국밥 · 맛집</a>
+            <a class="info-title-link static-beach-link" data-cat="food" data-beach="sangju" href="https://www.google.com/maps/search/%EA%B2%BD%EB%82%A8%20%EB%82%A8%ED%95%B4%20%EC%83%81%EC%A3%BC%EC%9D%80%EB%AA%A8%EB%9E%98%EB%B9%84%EC%B9%98%20%EB%A7%9B%EC%A7%91/@34.7244,127.9896,15z">🍜 국밥 · 맛집</a>
+            <a class="info-title-link static-beach-link" data-cat="food" data-beach="yeosu" href="https://www.google.com/maps/search/%EC%A0%84%EB%82%A8%20%EC%97%AC%EC%88%98%20%EB%A7%8C%EC%84%B1%EB%A6%AC%EA%B2%80%EC%9D%80%EB%AA%A8%EB%9E%98%ED%95%B4%EB%B3%80%20%EB%A7%9B%EC%A7%91/@34.7776,127.7445,15z">🍜 국밥 · 맛집</a>
+            <a class="info-title-link static-beach-link" data-cat="food" data-beach="daecheon" href="https://www.google.com/maps/search/%EC%B6%A9%EB%82%A8%20%EB%B3%B4%EB%A0%B9%20%EB%8C%80%EC%B2%9C%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@36.3069,126.5150,15z">🍜 국밥 · 맛집</a>
+            <a class="info-title-link static-beach-link" data-cat="food" data-beach="eulwangni" href="https://www.google.com/maps/search/%EC%9D%B8%EC%B2%9C%20%EC%A4%91%EA%B5%AC%20%EC%9D%84%EC%99%95%EB%A6%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@37.4478,126.3728,15z">🍜 국밥 · 맛집</a>
+            <a class="info-title-link static-beach-link" data-cat="food" data-beach="hamdeok" href="https://www.google.com/maps/search/%EC%A0%9C%EC%A3%BC%20%EC%A1%B0%EC%B2%9C%20%ED%95%A8%EB%8D%95%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@33.5435,126.6696,15z">🍜 국밥 · 맛집</a>
+            <a class="info-title-link static-beach-link" data-cat="food" data-beach="hyeopjae" href="https://www.google.com/maps/search/%EC%A0%9C%EC%A3%BC%20%ED%95%9C%EB%A6%BC%20%ED%98%91%EC%9E%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@33.3941,126.2398,15z">🍜 국밥 · 맛집</a></h4>
+          </div>
+          <a class="ask-link static-beach-link active" data-cat="food" data-beach="haeundae" href="https://www.google.com/maps/search/%ED%95%B4%EC%9A%B4%EB%8C%80%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@35.1587,129.1604,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="food" data-beach="gwangan" href="https://www.google.com/maps/search/%EA%B4%91%EC%95%88%EB%A6%AC%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@35.1532,129.1187,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="food" data-beach="songjeong" href="https://www.google.com/maps/search/%EC%86%A1%EC%A0%95%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@35.1822,129.2040,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="food" data-beach="dadaepo" href="https://www.google.com/maps/search/%EB%8B%A4%EB%8C%80%ED%8F%AC%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@35.0486,128.9641,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="food" data-beach="ilgwang" href="https://www.google.com/maps/search/%EC%9D%BC%EA%B4%91%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@35.2625,129.2337,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="food" data-beach="imnang" href="https://www.google.com/maps/search/%EC%9E%84%EB%9E%91%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@35.3163,129.2623,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="food" data-beach="jinha" href="https://www.google.com/maps/search/%EC%A7%84%ED%95%98%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%28%EC%9A%B8%EC%82%B0%29%20%EB%A7%9B%EC%A7%91/@35.3834,129.3461,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="food" data-beach="gyeongpo" href="https://www.google.com/maps/search/%EA%B0%95%EC%9B%90%20%EA%B0%95%EB%A6%89%20%EA%B2%BD%ED%8F%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@37.8056,128.9078,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="food" data-beach="sokcho" href="https://www.google.com/maps/search/%EA%B0%95%EC%9B%90%20%EC%86%8D%EC%B4%88%20%EC%86%8D%EC%B4%88%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@38.1904,128.6030,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="food" data-beach="sangju" href="https://www.google.com/maps/search/%EA%B2%BD%EB%82%A8%20%EB%82%A8%ED%95%B4%20%EC%83%81%EC%A3%BC%EC%9D%80%EB%AA%A8%EB%9E%98%EB%B9%84%EC%B9%98%20%EB%A7%9B%EC%A7%91/@34.7244,127.9896,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="food" data-beach="yeosu" href="https://www.google.com/maps/search/%EC%A0%84%EB%82%A8%20%EC%97%AC%EC%88%98%20%EB%A7%8C%EC%84%B1%EB%A6%AC%EA%B2%80%EC%9D%80%EB%AA%A8%EB%9E%98%ED%95%B4%EB%B3%80%20%EB%A7%9B%EC%A7%91/@34.7776,127.7445,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="food" data-beach="daecheon" href="https://www.google.com/maps/search/%EC%B6%A9%EB%82%A8%20%EB%B3%B4%EB%A0%B9%20%EB%8C%80%EC%B2%9C%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@36.3069,126.5150,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="food" data-beach="eulwangni" href="https://www.google.com/maps/search/%EC%9D%B8%EC%B2%9C%20%EC%A4%91%EA%B5%AC%20%EC%9D%84%EC%99%95%EB%A6%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@37.4478,126.3728,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="food" data-beach="hamdeok" href="https://www.google.com/maps/search/%EC%A0%9C%EC%A3%BC%20%EC%A1%B0%EC%B2%9C%20%ED%95%A8%EB%8D%95%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@33.5435,126.6696,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="food" data-beach="hyeopjae" href="https://www.google.com/maps/search/%EC%A0%9C%EC%A3%BC%20%ED%95%9C%EB%A6%BC%20%ED%98%91%EC%9E%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EB%A7%9B%EC%A7%91/@33.3941,126.2398,15z">🗺️ 지도 열기</a>
+        </div>
+        <div class="info-item">
+          <div class="info-head">
+            <a class="info-thumb-link static-beach-link active" data-cat="stay" data-beach="haeundae" href="https://www.google.com/maps/search/%ED%95%B4%EC%9A%B4%EB%8C%80%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@35.1587,129.1604,15z"><img class="info-thumb" src="local-stay.jpg" alt="해변 인근 깔끔한 숙소 객실" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="stay" data-beach="gwangan" href="https://www.google.com/maps/search/%EA%B4%91%EC%95%88%EB%A6%AC%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@35.1532,129.1187,15z"><img class="info-thumb" src="local-stay.jpg" alt="해변 인근 깔끔한 숙소 객실" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="stay" data-beach="songjeong" href="https://www.google.com/maps/search/%EC%86%A1%EC%A0%95%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@35.1822,129.2040,15z"><img class="info-thumb" src="local-stay.jpg" alt="해변 인근 깔끔한 숙소 객실" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="stay" data-beach="dadaepo" href="https://www.google.com/maps/search/%EB%8B%A4%EB%8C%80%ED%8F%AC%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@35.0486,128.9641,15z"><img class="info-thumb" src="local-stay.jpg" alt="해변 인근 깔끔한 숙소 객실" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="stay" data-beach="ilgwang" href="https://www.google.com/maps/search/%EC%9D%BC%EA%B4%91%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@35.2625,129.2337,15z"><img class="info-thumb" src="local-stay.jpg" alt="해변 인근 깔끔한 숙소 객실" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="stay" data-beach="imnang" href="https://www.google.com/maps/search/%EC%9E%84%EB%9E%91%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@35.3163,129.2623,15z"><img class="info-thumb" src="local-stay.jpg" alt="해변 인근 깔끔한 숙소 객실" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="stay" data-beach="jinha" href="https://www.google.com/maps/search/%EC%A7%84%ED%95%98%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%28%EC%9A%B8%EC%82%B0%29%20%EC%88%99%EC%86%8C/@35.3834,129.3461,15z"><img class="info-thumb" src="local-stay.jpg" alt="해변 인근 깔끔한 숙소 객실" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="stay" data-beach="gyeongpo" href="https://www.google.com/maps/search/%EA%B0%95%EC%9B%90%20%EA%B0%95%EB%A6%89%20%EA%B2%BD%ED%8F%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@37.8056,128.9078,15z"><img class="info-thumb" src="local-stay.jpg" alt="해변 인근 깔끔한 숙소 객실" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="stay" data-beach="sokcho" href="https://www.google.com/maps/search/%EA%B0%95%EC%9B%90%20%EC%86%8D%EC%B4%88%20%EC%86%8D%EC%B4%88%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@38.1904,128.6030,15z"><img class="info-thumb" src="local-stay.jpg" alt="해변 인근 깔끔한 숙소 객실" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="stay" data-beach="sangju" href="https://www.google.com/maps/search/%EA%B2%BD%EB%82%A8%20%EB%82%A8%ED%95%B4%20%EC%83%81%EC%A3%BC%EC%9D%80%EB%AA%A8%EB%9E%98%EB%B9%84%EC%B9%98%20%EC%88%99%EC%86%8C/@34.7244,127.9896,15z"><img class="info-thumb" src="local-stay.jpg" alt="해변 인근 깔끔한 숙소 객실" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="stay" data-beach="yeosu" href="https://www.google.com/maps/search/%EC%A0%84%EB%82%A8%20%EC%97%AC%EC%88%98%20%EB%A7%8C%EC%84%B1%EB%A6%AC%EA%B2%80%EC%9D%80%EB%AA%A8%EB%9E%98%ED%95%B4%EB%B3%80%20%EC%88%99%EC%86%8C/@34.7776,127.7445,15z"><img class="info-thumb" src="local-stay.jpg" alt="해변 인근 깔끔한 숙소 객실" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="stay" data-beach="daecheon" href="https://www.google.com/maps/search/%EC%B6%A9%EB%82%A8%20%EB%B3%B4%EB%A0%B9%20%EB%8C%80%EC%B2%9C%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@36.3069,126.5150,15z"><img class="info-thumb" src="local-stay.jpg" alt="해변 인근 깔끔한 숙소 객실" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="stay" data-beach="eulwangni" href="https://www.google.com/maps/search/%EC%9D%B8%EC%B2%9C%20%EC%A4%91%EA%B5%AC%20%EC%9D%84%EC%99%95%EB%A6%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@37.4478,126.3728,15z"><img class="info-thumb" src="local-stay.jpg" alt="해변 인근 깔끔한 숙소 객실" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="stay" data-beach="hamdeok" href="https://www.google.com/maps/search/%EC%A0%9C%EC%A3%BC%20%EC%A1%B0%EC%B2%9C%20%ED%95%A8%EB%8D%95%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@33.5435,126.6696,15z"><img class="info-thumb" src="local-stay.jpg" alt="해변 인근 깔끔한 숙소 객실" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="stay" data-beach="hyeopjae" href="https://www.google.com/maps/search/%EC%A0%9C%EC%A3%BC%20%ED%95%9C%EB%A6%BC%20%ED%98%91%EC%9E%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@33.3941,126.2398,15z"><img class="info-thumb" src="local-stay.jpg" alt="해변 인근 깔끔한 숙소 객실" /></a>
+            <h4><a class="info-title-link static-beach-link active" data-cat="stay" data-beach="haeundae" href="https://www.google.com/maps/search/%ED%95%B4%EC%9A%B4%EB%8C%80%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@35.1587,129.1604,15z">🏨 인근 숙소</a>
+            <a class="info-title-link static-beach-link" data-cat="stay" data-beach="gwangan" href="https://www.google.com/maps/search/%EA%B4%91%EC%95%88%EB%A6%AC%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@35.1532,129.1187,15z">🏨 인근 숙소</a>
+            <a class="info-title-link static-beach-link" data-cat="stay" data-beach="songjeong" href="https://www.google.com/maps/search/%EC%86%A1%EC%A0%95%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@35.1822,129.2040,15z">🏨 인근 숙소</a>
+            <a class="info-title-link static-beach-link" data-cat="stay" data-beach="dadaepo" href="https://www.google.com/maps/search/%EB%8B%A4%EB%8C%80%ED%8F%AC%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@35.0486,128.9641,15z">🏨 인근 숙소</a>
+            <a class="info-title-link static-beach-link" data-cat="stay" data-beach="ilgwang" href="https://www.google.com/maps/search/%EC%9D%BC%EA%B4%91%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@35.2625,129.2337,15z">🏨 인근 숙소</a>
+            <a class="info-title-link static-beach-link" data-cat="stay" data-beach="imnang" href="https://www.google.com/maps/search/%EC%9E%84%EB%9E%91%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@35.3163,129.2623,15z">🏨 인근 숙소</a>
+            <a class="info-title-link static-beach-link" data-cat="stay" data-beach="jinha" href="https://www.google.com/maps/search/%EC%A7%84%ED%95%98%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%28%EC%9A%B8%EC%82%B0%29%20%EC%88%99%EC%86%8C/@35.3834,129.3461,15z">🏨 인근 숙소</a>
+            <a class="info-title-link static-beach-link" data-cat="stay" data-beach="gyeongpo" href="https://www.google.com/maps/search/%EA%B0%95%EC%9B%90%20%EA%B0%95%EB%A6%89%20%EA%B2%BD%ED%8F%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@37.8056,128.9078,15z">🏨 인근 숙소</a>
+            <a class="info-title-link static-beach-link" data-cat="stay" data-beach="sokcho" href="https://www.google.com/maps/search/%EA%B0%95%EC%9B%90%20%EC%86%8D%EC%B4%88%20%EC%86%8D%EC%B4%88%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@38.1904,128.6030,15z">🏨 인근 숙소</a>
+            <a class="info-title-link static-beach-link" data-cat="stay" data-beach="sangju" href="https://www.google.com/maps/search/%EA%B2%BD%EB%82%A8%20%EB%82%A8%ED%95%B4%20%EC%83%81%EC%A3%BC%EC%9D%80%EB%AA%A8%EB%9E%98%EB%B9%84%EC%B9%98%20%EC%88%99%EC%86%8C/@34.7244,127.9896,15z">🏨 인근 숙소</a>
+            <a class="info-title-link static-beach-link" data-cat="stay" data-beach="yeosu" href="https://www.google.com/maps/search/%EC%A0%84%EB%82%A8%20%EC%97%AC%EC%88%98%20%EB%A7%8C%EC%84%B1%EB%A6%AC%EA%B2%80%EC%9D%80%EB%AA%A8%EB%9E%98%ED%95%B4%EB%B3%80%20%EC%88%99%EC%86%8C/@34.7776,127.7445,15z">🏨 인근 숙소</a>
+            <a class="info-title-link static-beach-link" data-cat="stay" data-beach="daecheon" href="https://www.google.com/maps/search/%EC%B6%A9%EB%82%A8%20%EB%B3%B4%EB%A0%B9%20%EB%8C%80%EC%B2%9C%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@36.3069,126.5150,15z">🏨 인근 숙소</a>
+            <a class="info-title-link static-beach-link" data-cat="stay" data-beach="eulwangni" href="https://www.google.com/maps/search/%EC%9D%B8%EC%B2%9C%20%EC%A4%91%EA%B5%AC%20%EC%9D%84%EC%99%95%EB%A6%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@37.4478,126.3728,15z">🏨 인근 숙소</a>
+            <a class="info-title-link static-beach-link" data-cat="stay" data-beach="hamdeok" href="https://www.google.com/maps/search/%EC%A0%9C%EC%A3%BC%20%EC%A1%B0%EC%B2%9C%20%ED%95%A8%EB%8D%95%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@33.5435,126.6696,15z">🏨 인근 숙소</a>
+            <a class="info-title-link static-beach-link" data-cat="stay" data-beach="hyeopjae" href="https://www.google.com/maps/search/%EC%A0%9C%EC%A3%BC%20%ED%95%9C%EB%A6%BC%20%ED%98%91%EC%9E%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@33.3941,126.2398,15z">🏨 인근 숙소</a></h4>
+          </div>
+          <a class="ask-link static-beach-link active" data-cat="stay" data-beach="haeundae" href="https://www.google.com/maps/search/%ED%95%B4%EC%9A%B4%EB%8C%80%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@35.1587,129.1604,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="stay" data-beach="gwangan" href="https://www.google.com/maps/search/%EA%B4%91%EC%95%88%EB%A6%AC%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@35.1532,129.1187,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="stay" data-beach="songjeong" href="https://www.google.com/maps/search/%EC%86%A1%EC%A0%95%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@35.1822,129.2040,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="stay" data-beach="dadaepo" href="https://www.google.com/maps/search/%EB%8B%A4%EB%8C%80%ED%8F%AC%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@35.0486,128.9641,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="stay" data-beach="ilgwang" href="https://www.google.com/maps/search/%EC%9D%BC%EA%B4%91%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@35.2625,129.2337,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="stay" data-beach="imnang" href="https://www.google.com/maps/search/%EC%9E%84%EB%9E%91%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@35.3163,129.2623,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="stay" data-beach="jinha" href="https://www.google.com/maps/search/%EC%A7%84%ED%95%98%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%28%EC%9A%B8%EC%82%B0%29%20%EC%88%99%EC%86%8C/@35.3834,129.3461,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="stay" data-beach="gyeongpo" href="https://www.google.com/maps/search/%EA%B0%95%EC%9B%90%20%EA%B0%95%EB%A6%89%20%EA%B2%BD%ED%8F%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@37.8056,128.9078,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="stay" data-beach="sokcho" href="https://www.google.com/maps/search/%EA%B0%95%EC%9B%90%20%EC%86%8D%EC%B4%88%20%EC%86%8D%EC%B4%88%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@38.1904,128.6030,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="stay" data-beach="sangju" href="https://www.google.com/maps/search/%EA%B2%BD%EB%82%A8%20%EB%82%A8%ED%95%B4%20%EC%83%81%EC%A3%BC%EC%9D%80%EB%AA%A8%EB%9E%98%EB%B9%84%EC%B9%98%20%EC%88%99%EC%86%8C/@34.7244,127.9896,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="stay" data-beach="yeosu" href="https://www.google.com/maps/search/%EC%A0%84%EB%82%A8%20%EC%97%AC%EC%88%98%20%EB%A7%8C%EC%84%B1%EB%A6%AC%EA%B2%80%EC%9D%80%EB%AA%A8%EB%9E%98%ED%95%B4%EB%B3%80%20%EC%88%99%EC%86%8C/@34.7776,127.7445,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="stay" data-beach="daecheon" href="https://www.google.com/maps/search/%EC%B6%A9%EB%82%A8%20%EB%B3%B4%EB%A0%B9%20%EB%8C%80%EC%B2%9C%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@36.3069,126.5150,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="stay" data-beach="eulwangni" href="https://www.google.com/maps/search/%EC%9D%B8%EC%B2%9C%20%EC%A4%91%EA%B5%AC%20%EC%9D%84%EC%99%95%EB%A6%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@37.4478,126.3728,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="stay" data-beach="hamdeok" href="https://www.google.com/maps/search/%EC%A0%9C%EC%A3%BC%20%EC%A1%B0%EC%B2%9C%20%ED%95%A8%EB%8D%95%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@33.5435,126.6696,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="stay" data-beach="hyeopjae" href="https://www.google.com/maps/search/%EC%A0%9C%EC%A3%BC%20%ED%95%9C%EB%A6%BC%20%ED%98%91%EC%9E%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EC%88%99%EC%86%8C/@33.3941,126.2398,15z">🗺️ 지도 열기</a>
+        </div>
+        <div class="info-item">
+          <div class="info-head">
+            <a class="info-thumb-link static-beach-link active" data-cat="park" data-beach="haeundae" href="https://www.google.com/maps/search/%ED%95%B4%EC%9A%B4%EB%8C%80%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@35.1587,129.1604,15z"><img class="info-thumb" src="local-park.jpg" alt="해변 공영주차장과 샤워 시설" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="park" data-beach="gwangan" href="https://www.google.com/maps/search/%EA%B4%91%EC%95%88%EB%A6%AC%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@35.1532,129.1187,15z"><img class="info-thumb" src="local-park.jpg" alt="해변 공영주차장과 샤워 시설" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="park" data-beach="songjeong" href="https://www.google.com/maps/search/%EC%86%A1%EC%A0%95%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@35.1822,129.2040,15z"><img class="info-thumb" src="local-park.jpg" alt="해변 공영주차장과 샤워 시설" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="park" data-beach="dadaepo" href="https://www.google.com/maps/search/%EB%8B%A4%EB%8C%80%ED%8F%AC%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@35.0486,128.9641,15z"><img class="info-thumb" src="local-park.jpg" alt="해변 공영주차장과 샤워 시설" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="park" data-beach="ilgwang" href="https://www.google.com/maps/search/%EC%9D%BC%EA%B4%91%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@35.2625,129.2337,15z"><img class="info-thumb" src="local-park.jpg" alt="해변 공영주차장과 샤워 시설" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="park" data-beach="imnang" href="https://www.google.com/maps/search/%EC%9E%84%EB%9E%91%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@35.3163,129.2623,15z"><img class="info-thumb" src="local-park.jpg" alt="해변 공영주차장과 샤워 시설" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="park" data-beach="jinha" href="https://www.google.com/maps/search/%EC%A7%84%ED%95%98%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%28%EC%9A%B8%EC%82%B0%29%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@35.3834,129.3461,15z"><img class="info-thumb" src="local-park.jpg" alt="해변 공영주차장과 샤워 시설" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="park" data-beach="gyeongpo" href="https://www.google.com/maps/search/%EA%B0%95%EC%9B%90%20%EA%B0%95%EB%A6%89%20%EA%B2%BD%ED%8F%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@37.8056,128.9078,15z"><img class="info-thumb" src="local-park.jpg" alt="해변 공영주차장과 샤워 시설" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="park" data-beach="sokcho" href="https://www.google.com/maps/search/%EA%B0%95%EC%9B%90%20%EC%86%8D%EC%B4%88%20%EC%86%8D%EC%B4%88%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@38.1904,128.6030,15z"><img class="info-thumb" src="local-park.jpg" alt="해변 공영주차장과 샤워 시설" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="park" data-beach="sangju" href="https://www.google.com/maps/search/%EA%B2%BD%EB%82%A8%20%EB%82%A8%ED%95%B4%20%EC%83%81%EC%A3%BC%EC%9D%80%EB%AA%A8%EB%9E%98%EB%B9%84%EC%B9%98%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@34.7244,127.9896,15z"><img class="info-thumb" src="local-park.jpg" alt="해변 공영주차장과 샤워 시설" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="park" data-beach="yeosu" href="https://www.google.com/maps/search/%EC%A0%84%EB%82%A8%20%EC%97%AC%EC%88%98%20%EB%A7%8C%EC%84%B1%EB%A6%AC%EA%B2%80%EC%9D%80%EB%AA%A8%EB%9E%98%ED%95%B4%EB%B3%80%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@34.7776,127.7445,15z"><img class="info-thumb" src="local-park.jpg" alt="해변 공영주차장과 샤워 시설" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="park" data-beach="daecheon" href="https://www.google.com/maps/search/%EC%B6%A9%EB%82%A8%20%EB%B3%B4%EB%A0%B9%20%EB%8C%80%EC%B2%9C%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@36.3069,126.5150,15z"><img class="info-thumb" src="local-park.jpg" alt="해변 공영주차장과 샤워 시설" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="park" data-beach="eulwangni" href="https://www.google.com/maps/search/%EC%9D%B8%EC%B2%9C%20%EC%A4%91%EA%B5%AC%20%EC%9D%84%EC%99%95%EB%A6%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@37.4478,126.3728,15z"><img class="info-thumb" src="local-park.jpg" alt="해변 공영주차장과 샤워 시설" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="park" data-beach="hamdeok" href="https://www.google.com/maps/search/%EC%A0%9C%EC%A3%BC%20%EC%A1%B0%EC%B2%9C%20%ED%95%A8%EB%8D%95%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@33.5435,126.6696,15z"><img class="info-thumb" src="local-park.jpg" alt="해변 공영주차장과 샤워 시설" /></a>
+            <a class="info-thumb-link static-beach-link" data-cat="park" data-beach="hyeopjae" href="https://www.google.com/maps/search/%EC%A0%9C%EC%A3%BC%20%ED%95%9C%EB%A6%BC%20%ED%98%91%EC%9E%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@33.3941,126.2398,15z"><img class="info-thumb" src="local-park.jpg" alt="해변 공영주차장과 샤워 시설" /></a>
+            <h4><a class="info-title-link static-beach-link active" data-cat="park" data-beach="haeundae" href="https://www.google.com/maps/search/%ED%95%B4%EC%9A%B4%EB%8C%80%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@35.1587,129.1604,15z">🅿️ 주차 · 샤워장</a>
+            <a class="info-title-link static-beach-link" data-cat="park" data-beach="gwangan" href="https://www.google.com/maps/search/%EA%B4%91%EC%95%88%EB%A6%AC%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@35.1532,129.1187,15z">🅿️ 주차 · 샤워장</a>
+            <a class="info-title-link static-beach-link" data-cat="park" data-beach="songjeong" href="https://www.google.com/maps/search/%EC%86%A1%EC%A0%95%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@35.1822,129.2040,15z">🅿️ 주차 · 샤워장</a>
+            <a class="info-title-link static-beach-link" data-cat="park" data-beach="dadaepo" href="https://www.google.com/maps/search/%EB%8B%A4%EB%8C%80%ED%8F%AC%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@35.0486,128.9641,15z">🅿️ 주차 · 샤워장</a>
+            <a class="info-title-link static-beach-link" data-cat="park" data-beach="ilgwang" href="https://www.google.com/maps/search/%EC%9D%BC%EA%B4%91%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@35.2625,129.2337,15z">🅿️ 주차 · 샤워장</a>
+            <a class="info-title-link static-beach-link" data-cat="park" data-beach="imnang" href="https://www.google.com/maps/search/%EC%9E%84%EB%9E%91%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@35.3163,129.2623,15z">🅿️ 주차 · 샤워장</a>
+            <a class="info-title-link static-beach-link" data-cat="park" data-beach="jinha" href="https://www.google.com/maps/search/%EC%A7%84%ED%95%98%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%28%EC%9A%B8%EC%82%B0%29%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@35.3834,129.3461,15z">🅿️ 주차 · 샤워장</a>
+            <a class="info-title-link static-beach-link" data-cat="park" data-beach="gyeongpo" href="https://www.google.com/maps/search/%EA%B0%95%EC%9B%90%20%EA%B0%95%EB%A6%89%20%EA%B2%BD%ED%8F%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@37.8056,128.9078,15z">🅿️ 주차 · 샤워장</a>
+            <a class="info-title-link static-beach-link" data-cat="park" data-beach="sokcho" href="https://www.google.com/maps/search/%EA%B0%95%EC%9B%90%20%EC%86%8D%EC%B4%88%20%EC%86%8D%EC%B4%88%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@38.1904,128.6030,15z">🅿️ 주차 · 샤워장</a>
+            <a class="info-title-link static-beach-link" data-cat="park" data-beach="sangju" href="https://www.google.com/maps/search/%EA%B2%BD%EB%82%A8%20%EB%82%A8%ED%95%B4%20%EC%83%81%EC%A3%BC%EC%9D%80%EB%AA%A8%EB%9E%98%EB%B9%84%EC%B9%98%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@34.7244,127.9896,15z">🅿️ 주차 · 샤워장</a>
+            <a class="info-title-link static-beach-link" data-cat="park" data-beach="yeosu" href="https://www.google.com/maps/search/%EC%A0%84%EB%82%A8%20%EC%97%AC%EC%88%98%20%EB%A7%8C%EC%84%B1%EB%A6%AC%EA%B2%80%EC%9D%80%EB%AA%A8%EB%9E%98%ED%95%B4%EB%B3%80%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@34.7776,127.7445,15z">🅿️ 주차 · 샤워장</a>
+            <a class="info-title-link static-beach-link" data-cat="park" data-beach="daecheon" href="https://www.google.com/maps/search/%EC%B6%A9%EB%82%A8%20%EB%B3%B4%EB%A0%B9%20%EB%8C%80%EC%B2%9C%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@36.3069,126.5150,15z">🅿️ 주차 · 샤워장</a>
+            <a class="info-title-link static-beach-link" data-cat="park" data-beach="eulwangni" href="https://www.google.com/maps/search/%EC%9D%B8%EC%B2%9C%20%EC%A4%91%EA%B5%AC%20%EC%9D%84%EC%99%95%EB%A6%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@37.4478,126.3728,15z">🅿️ 주차 · 샤워장</a>
+            <a class="info-title-link static-beach-link" data-cat="park" data-beach="hamdeok" href="https://www.google.com/maps/search/%EC%A0%9C%EC%A3%BC%20%EC%A1%B0%EC%B2%9C%20%ED%95%A8%EB%8D%95%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@33.5435,126.6696,15z">🅿️ 주차 · 샤워장</a>
+            <a class="info-title-link static-beach-link" data-cat="park" data-beach="hyeopjae" href="https://www.google.com/maps/search/%EC%A0%9C%EC%A3%BC%20%ED%95%9C%EB%A6%BC%20%ED%98%91%EC%9E%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@33.3941,126.2398,15z">🅿️ 주차 · 샤워장</a></h4>
+          </div>
+          <a class="ask-link static-beach-link active" data-cat="park" data-beach="haeundae" href="https://www.google.com/maps/search/%ED%95%B4%EC%9A%B4%EB%8C%80%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@35.1587,129.1604,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="park" data-beach="gwangan" href="https://www.google.com/maps/search/%EA%B4%91%EC%95%88%EB%A6%AC%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@35.1532,129.1187,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="park" data-beach="songjeong" href="https://www.google.com/maps/search/%EC%86%A1%EC%A0%95%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@35.1822,129.2040,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="park" data-beach="dadaepo" href="https://www.google.com/maps/search/%EB%8B%A4%EB%8C%80%ED%8F%AC%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@35.0486,128.9641,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="park" data-beach="ilgwang" href="https://www.google.com/maps/search/%EC%9D%BC%EA%B4%91%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@35.2625,129.2337,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="park" data-beach="imnang" href="https://www.google.com/maps/search/%EC%9E%84%EB%9E%91%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@35.3163,129.2623,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="park" data-beach="jinha" href="https://www.google.com/maps/search/%EC%A7%84%ED%95%98%20%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%28%EC%9A%B8%EC%82%B0%29%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@35.3834,129.3461,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="park" data-beach="gyeongpo" href="https://www.google.com/maps/search/%EA%B0%95%EC%9B%90%20%EA%B0%95%EB%A6%89%20%EA%B2%BD%ED%8F%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@37.8056,128.9078,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="park" data-beach="sokcho" href="https://www.google.com/maps/search/%EA%B0%95%EC%9B%90%20%EC%86%8D%EC%B4%88%20%EC%86%8D%EC%B4%88%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@38.1904,128.6030,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="park" data-beach="sangju" href="https://www.google.com/maps/search/%EA%B2%BD%EB%82%A8%20%EB%82%A8%ED%95%B4%20%EC%83%81%EC%A3%BC%EC%9D%80%EB%AA%A8%EB%9E%98%EB%B9%84%EC%B9%98%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@34.7244,127.9896,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="park" data-beach="yeosu" href="https://www.google.com/maps/search/%EC%A0%84%EB%82%A8%20%EC%97%AC%EC%88%98%20%EB%A7%8C%EC%84%B1%EB%A6%AC%EA%B2%80%EC%9D%80%EB%AA%A8%EB%9E%98%ED%95%B4%EB%B3%80%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@34.7776,127.7445,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="park" data-beach="daecheon" href="https://www.google.com/maps/search/%EC%B6%A9%EB%82%A8%20%EB%B3%B4%EB%A0%B9%20%EB%8C%80%EC%B2%9C%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@36.3069,126.5150,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="park" data-beach="eulwangni" href="https://www.google.com/maps/search/%EC%9D%B8%EC%B2%9C%20%EC%A4%91%EA%B5%AC%20%EC%9D%84%EC%99%95%EB%A6%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@37.4478,126.3728,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="park" data-beach="hamdeok" href="https://www.google.com/maps/search/%EC%A0%9C%EC%A3%BC%20%EC%A1%B0%EC%B2%9C%20%ED%95%A8%EB%8D%95%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@33.5435,126.6696,15z">🗺️ 지도 열기</a>
+          <a class="ask-link static-beach-link" data-cat="park" data-beach="hyeopjae" href="https://www.google.com/maps/search/%EC%A0%9C%EC%A3%BC%20%ED%95%9C%EB%A6%BC%20%ED%98%91%EC%9E%AC%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A5%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5/@33.3941,126.2398,15z">🗺️ 지도 열기</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">♨️ 숙소 · 사우나 · 국밥</h3>
+        <p class="card-sub">쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다.</p>
+        <div class="info-item">
+          <div class="info-head">
+            <a class="info-thumb-link" href="https://link.coupang.com/re/AFFTDP?lptag=AF8487345&subid=seaswimapp&pageKey=10000010529476&vendorItemId=70000135157104&itemId=20002039250825&traceid=V0-153-01a8e1f2786fd264&requestid=20261226225557449113386730&token=31850C%7CGM&pt=0&slot=1"><img class="info-thumb" src="local-hotel-king.jpg" alt="해운대 호텔 킹 더블룸" /></a>
+            <h4>해운대 킹 더블룸</h4>
+          </div>
+          <a class="ask-link" href="https://link.coupang.com/re/AFFTDP?lptag=AF8487345&subid=seaswimapp&pageKey=10000010529476&vendorItemId=70000135157104&itemId=20002039250825&traceid=V0-153-01a8e1f2786fd264&requestid=20261226225557449113386730&token=31850C%7CGM&pt=0&slot=1">보기 →</a>
+        </div>
+        <div class="info-item">
+          <div class="info-head">
+            <a class="info-thumb-link" href="https://link.coupang.com/re/AFFTDP?lptag=AF8487345&subid=seaswimapp&pageKey=185509108&vendorItemId=70000131061863&itemId=20002034687648&traceid=V0-153-510a68294bfffd6f&requestid=20261226225557763191263584&token=31850C%7CGM&pt=0&slot=2"><img class="info-thumb" src="local-oceanview.jpg" alt="광안대교 오션뷰 숙소" /></a>
+            <h4>광안리 오션뷰</h4>
+          </div>
+          <a class="ask-link" href="https://link.coupang.com/re/AFFTDP?lptag=AF8487345&subid=seaswimapp&pageKey=185509108&vendorItemId=70000131061863&itemId=20002034687648&traceid=V0-153-510a68294bfffd6f&requestid=20261226225557763191263584&token=31850C%7CGM&pt=0&slot=2">보기 →</a>
+        </div>
+        <div class="info-item">
+          <div class="info-head">
+            <a class="info-thumb-link" href="https://link.coupang.com/re/AFFTDP?lptag=AF8487345&subid=seaswimapp&pageKey=10000000664514&vendorItemId=70000006726948&itemId=20000112053419&traceid=V0-153-b7fcc72c0dde5e95&requestid=20261226225558086308073843&token=31850C%7CGM&pt=0&slot=1"><img class="info-thumb" src="local-sauna.jpg" alt="따뜻한 사우나 내부" /></a>
+            <h4>광안리 사우나 1인</h4>
+          </div>
+          <a class="ask-link" href="https://link.coupang.com/re/AFFTDP?lptag=AF8487345&subid=seaswimapp&pageKey=10000000664514&vendorItemId=70000006726948&itemId=20000112053419&traceid=V0-153-b7fcc72c0dde5e95&requestid=20261226225558086308073843&token=31850C%7CGM&pt=0&slot=1">보기 →</a>
+        </div>
+        <div class="info-item">
+          <div class="info-head">
+            <a class="info-thumb-link" href="https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8921742705&itemId=27041990903&vendorItemId=94010439958&traceid=V0-153-fb494168535377fc&clickBeacon=13d06ba0-0134-11f2-8778-fcb1795777b4%7E3&requestid=20261226225558395321360683&token=31850C%7CMIXED&pt=1&slot=1"><img class="info-thumb" src="local-mealkit.jpg" alt="부산 돼지국밥 간편 밀키트" /></a>
+            <h4>부산 국밥 밀키트 10팩</h4>
+          </div>
+          <a class="ask-link" href="https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8921742705&itemId=27041990903&vendorItemId=94010439958&traceid=V0-153-fb494168535377fc&clickBeacon=13d06ba0-0134-11f2-8778-fcb1795777b4%7E3&requestid=20261226225558395321360683&token=31850C%7CMIXED&pt=1&slot=1">쿠팡 →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">🎁 여행 지원 · 바다 축제</h3>
+        <p class="card-sub">공식 포털 바로가기</p>
+        <div class="info-item">
+          <div class="info-head">
+            <a class="info-thumb-link" href="https://www.visitbusan.net/"><img class="info-thumb" src="local-festival.jpg" alt="해운대 북극곰축제 전경" /></a>
+            <h4>북극곰축제 (40회)</h4>
+          </div>
+          <p><strong>2027.1.16~17</strong> · 해운대</p>
+          <a class="ask-link" href="https://www.visitbusan.net/">안내 →</a>
+        </div>
+        <div class="info-item">
+          <div class="info-head">
+            <a class="info-thumb-link" href="https://korean.visitkorea.or.kr/"><img class="info-thumb" src="local-travel.jpg" alt="부산 해변 산책로와 바다" /></a>
+            <h4>반값 여행 · 쿠폰</h4>
+          </div>
+          <a class="ask-link" href="https://korean.visitkorea.or.kr/">이동 →</a>
+        </div>
+        <div class="info-item">
+          <div class="info-head">
+            <a class="info-thumb-link" href="https://www.gov.kr/portal/rcvfvrSvc/main"><img class="info-thumb" src="local-gov24.jpg" alt="여권과 여행 혜택 지도" /></a>
+            <h4>보조금24</h4>
+          </div>
+          <a class="ask-link" href="https://www.gov.kr/portal/rcvfvrSvc/main">이동 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: 수온별 추천 장비 (쿠파스 수익화 탭) -->
+  <section class="tab-panel" id="panel-gear">
+    <div class="card" style="margin-bottom:14px;">
+      <h3 class="card-title">⌚ GPS 워치 · 방수팩</h3>
+      <p class="card-sub" style="margin-bottom:10px;">쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다.</p>
+      <div class="gear-grid">
+        <div class="gear-card">
+          <div class="gear-head"><img class="gear-thumb" src="watch-garmin.jpg" alt="가민 포러너 165" /><div class="gear-name">가민 포러너 165</div></div>
+          <div class="gear-why">GPS · 심박 입문</div>
+          <a class="ask-link" style="display:inline-block;margin-top:8px;" href="https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=9852883418&itemId=25264575250&vendorItemId=94106270659&traceid=V0-153-ab2001e29cd519ff&requestid=20261226224524599175002902&token=31850C%7CMIXED&pt=0&slot=1">쿠팡 →</a>
+        </div>
+        <div class="gear-card">
+          <div class="gear-head"><img class="gear-thumb" src="watch-galaxy.jpg" alt="갤럭시워치 울트라2" /><div class="gear-name">갤럭시워치 울트라2</div></div>
+          <div class="gear-why">안드로이드 연동</div>
+          <a class="ask-link" style="display:inline-block;margin-top:8px;" href="https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=9640634257&itemId=28805565994&vendorItemId=95740767398&traceid=V0-153-b05baace8b60d589&requestid=20261226224525194315995006&token=31850C%7CMIXED&pt=0&slot=1">쿠팡 →</a>
+        </div>
+        <div class="gear-card">
+          <div class="gear-head"><img class="gear-thumb" src="watch-apple.jpg" alt="애플워치 울트라 4" /><div class="gear-name">애플워치 Ultra 4</div></div>
+          <div class="gear-why">수온 센서 · iOS</div>
+          <a class="ask-link" style="display:inline-block;margin-top:8px;" href="https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=9729248207&itemId=29114737588&vendorItemId=96039324773&traceid=V0-153-e7c48cff6ff8f554&requestid=20261226224543207169766824&token=31850C%7CMIXED&pt=0&slot=5">쿠팡 →</a>
+        </div>
+        <div class="gear-card">
+          <div class="gear-head"><img class="gear-thumb" src="assets/gear/smartphone.png" alt="토라스 방수팩" /><div class="gear-name">토라스 IPX8 방수팩</div></div>
+          <div class="gear-why">폰 GPS 기록용</div>
+          <a class="ask-link" style="display:inline-block;margin-top:8px;" href="https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8745185718&itemId=25417818419&vendorItemId=92411068811&traceid=V0-153-57846a0198c43944&clickBeacon=9b3549a0-0132-11f2-9590-7f563a27fcce%7E3&requestid=20261226224526479193183717&token=31850C%7CMIXED&pt=1&slot=1">쿠팡 →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">🛒 오늘 수온별 장비</h3>
+      <p class="card-sub" id="gearSub">해운대 11.4℃ 자동 매칭</p>
+
+      <div class="ad-note" style="padding:7px 10px;font-size:11.5px;">
+        쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다.
+      </div>
+
+      <span class="gear-tier" id="gearTier">12℃ 이하 · 겨울수영 보온 세트</span>
+      <div class="gear-list" id="gearList"></div>
+    </div>
+
+  </section>
+</div>
+
+<nav class="tabs" aria-label="메뉴">
+  <button class="tab-btn active" data-tab="sea" type="button">
+    <span style="font-size:18px;line-height:1;">🌊</span>
+    <span>수온·물때</span>
+  </button>
+  <button class="tab-btn" data-tab="timer" type="button">
+    <span style="font-size:18px;line-height:1;">⏱️</span>
+    <span style="white-space:nowrap;">타이머</span>
+  </button>
+  <button class="tab-btn" data-tab="sim" type="button">
+    <span style="font-size:18px;line-height:1;">🧭</span>
+    <span>코스·시뮬</span>
+  </button>
+  <button class="tab-btn" data-tab="local" type="button">
+    <span style="font-size:18px;line-height:1;">📍</span>
+    <span>주변·지원</span>
+  </button>
+  <button class="tab-btn" data-tab="gear" type="button">
+    <span style="font-size:18px;line-height:1;">🛒</span>
+    <span>장비</span>
+  </button>
+</nav>
+
+<div class="my-backdrop" id="myBackdrop" role="dialog" aria-modal="true" aria-label="내 프로필 (기기 저장)">
+  <div class="my-sheet">
+    <div class="my-sheet-head">
+      <h2 class="my-sheet-title" id="mySheetTitle">내 프로필 · 기기 저장</h2>
+      <button type="button" class="my-close" id="myCloseBtn" aria-label="닫기">×</button>
+    </div>
+
+    <div class="my-notice">
+      로그인·가입 없이 쓰는 앱입니다. <strong>비밀번호·실명·전화번호는 수집·전송하지 않습니다.</strong> 프로필과 기록은 <strong>이 기기에만</strong> 저장됩니다.
+    </div>
+
+    <div class="my-stats">
+      <div class="my-stat-box">
+        <div class="my-stat-val" id="myStatCount">0회</div>
+        <div class="my-stat-lbl">누적 입수</div>
+      </div>
+      <div class="my-stat-box">
+        <div class="my-stat-val" id="myStatDist">0.0km</div>
+        <div class="my-stat-lbl">누적 거리</div>
+      </div>
+      <div class="my-stat-box">
+        <div class="my-stat-val" id="myStatCourses">0개</div>
+        <div class="my-stat-lbl">직접 코스</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#0b2c3b;">
+        <span>연간 목표 거리 달성률</span>
+        <span id="myGoalText">0% (목표 50km)</span>
+      </div>
+      <div class="my-goal-bar"><span class="my-goal-fill" id="myGoalFill" style="width:0%;"></span></div>
+    </div>
+
+    <div class="sim-grid">
+      <div class="sim-field">
+        <label for="myNick">닉네임</label>
+        <input id="myNick" type="text" placeholder="예: 해운대물개" maxlength="20" />
+      </div>
+      <div class="sim-field">
+        <label for="mySport">주 종목</label>
+        <select id="mySport">
+          <option value="swim">🏊 바다수영</option>
+          <option value="surf">🏄 서핑</option>
+          <option value="sup">🛶 SUP</option>
+        </select>
+      </div>
+      <div class="sim-field">
+        <label for="myClub">소속 동호회</label>
+        <input id="myClub" type="text" placeholder="예: 프리핀바다수영클럽" maxlength="30" />
+      </div>
+      <div class="sim-field">
+        <label for="myHomeBeach">주 수영 해변</label>
+        <select id="myHomeBeach">
+          <option value="해운대">해운대</option>
+          <option value="광안리">광안리</option>
+          <option value="송정">송정</option>
+          <option value="다대포">다대포</option>
+          <option value="일광">일광</option>
+          <option value="임랑">임랑</option>
+          <option value="진하">진하</option>
+          <option value="경포">경포</option>
+          <option value="속초">속초</option>
+          <option value="남해 상주">남해 상주</option>
+          <option value="여수 만성리">여수 만성리</option>
+          <option value="대천">대천</option>
+          <option value="을왕리">을왕리</option>
+          <option value="함덕">함덕</option>
+          <option value="협재">협재</option>
+        </select>
+      </div>
+      <div class="sim-field">
+        <label for="myGoalKm">연간 목표 (km)</label>
+        <input id="myGoalKm" type="number" min="1" max="1000" step="1" value="50" />
+      </div>
+      <div class="sim-field">
+        <label for="myDevice">사용 스마트워치 / 기기</label>
+        <select id="myDevice">
+          <option value="미선택">미선택</option>
+          <option value="갤럭시워치 울트라">갤럭시워치 울트라</option>
+          <option value="애플워치 Ultra">애플워치 Ultra</option>
+          <option value="가민 포러너/피닉스">가민 포러너/피닉스</option>
+          <option value="스마트폰 GPS">스마트폰 GPS</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button type="button" class="btn primary" id="mySaveBtn" style="flex:1;min-height:44px;font-weight:800;">프로필 저장 (이 기기에만)</button>
+      <button type="button" class="btn" id="myLogoutBtn" style="min-height:44px;font-weight:700;display:none;">프로필 비우기</button>
+    </div>
+    <div id="myMsg" style="font-size:12px;color:#0891b2;font-weight:700;margin-top:8px;text-align:center;"></div>
+
+    <div class="my-data-box">
+      <div class="my-data-head">
+        <div class="my-data-title">활동 로그 · <span id="myLogCount">0건</span></div>
+        <button type="button" class="my-mini-btn" id="myClearLogBtn">로그 전체 삭제</button>
+      </div>
+      <p class="my-data-sub">앱 열기 · 해변 조회 · 타이머 · 입수 체크 기록을 이 기기에 최근 100건까지 보관합니다.</p>
+      <div class="my-activity-list" id="myActivityList"><div class="my-activity-empty">아직 활동 로그가 없습니다.</div></div>
+      <div class="my-data-actions">
+        <button type="button" class="my-data-btn" id="myExportLogBtn">로그 JSON 내보내기</button>
+        <button type="button" class="my-data-btn" id="myExportJsonBtn">전체 백업 (JSON)</button>
+      </div>
+    </div>
+
+    <div class="my-data-box danger">
+      <div class="my-data-head">
+        <div class="my-data-title">전체 데이터 삭제</div>
+      </div>
+      <p class="my-data-sub">이 기기에 저장된 프로필 · 출수 기록 · 활동 로그 · 직접 만든 코스를 모두 지웁니다. 되돌릴 수 없습니다.</p>
+      <button type="button" class="my-danger-btn" id="myDeleteAllBtn">전체 데이터 삭제</button>
+      <div class="my-delete-confirm" id="myDeleteConfirmBox" style="display:none;">
+        <div>정말 모두 삭제할까요? 삭제한 데이터는 되돌릴 수 없습니다.</div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button type="button" class="my-danger-btn" id="myDeleteConfirmBtn" style="flex:1;">삭제 확정</button>
+          <button type="button" class="my-data-btn" id="myDeleteCancelBtn" style="flex:1;">취소</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="my-legal">
+      <div class="my-legal-title">로그인·클라우드 백업은 아직 없어요</div>
+      <p>계정 서버 없이 <strong>이 기기에만</strong> 저장합니다. 서버 로그인 · 클라우드 기록 백업 · 동호회 랭킹은 추후 업데이트 예정입니다.</p>
+      <div class="my-legal-links">
+        <a href="privacy.html">개인정보처리방침</a>
+        <a href="terms.html">이용약관</a>
+        <a href="delete-account.html">계정·데이터 삭제 안내</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const BEACHES = [
+    {
+      id: "haeundae",
+      name: "해운대",
+      region: "부울경",
+      fullName: "해운대 해수욕장",
+      lat: 35.158698, lng: 129.160384,
+      station: "기상청 초단기실황·단기예보 12/28 11:00 기준 · 수온·조위 국립해양조사원",
+      temp: 14.0,
+      airDiff: "기온 대비 +8.4℃",
+      wave: "0.5m",
+      wind: "서 2.6m/s",
+      air: "5.6℃ / 체감 3.5℃",
+      grade: "저체온 유의 (체감확인)",
+      gradeClass: "grade-cool",
+      forecast: [
+        { day: "오늘", temp: 6.0, wave: "0.5m" },
+        { day: "내일", temp: 4.0, wave: "0.5m" },
+        { day: "모레", temp: 6.0, wave: "0.5m" }
+      ],
+      tides: [
+        { type: "저조", time: "05:00", cm: "4cm" },
+        { type: "고조", time: "11:30", cm: "120cm" },
+        { type: "저조", time: "17:30", cm: "6cm" }
+      ]
+    },
+    {
+      id: "gwangan",
+      name: "광안리",
+      region: "부울경",
+      fullName: "광안리 해수욕장",
+      lat: 35.153170, lng: 129.118666,
+      station: "기상청 초단기실황·단기예보 12/28 11:00 기준 · 수온·조위 국립해양조사원",
+      temp: 14.0,
+      airDiff: "기온 대비 +8.4℃",
+      wave: "0.5m",
+      wind: "서 2.6m/s",
+      air: "5.6℃ / 체감 3.5℃",
+      grade: "저체온 유의 (체감확인)",
+      gradeClass: "grade-cool",
+      forecast: [
+        { day: "오늘", temp: 6.0, wave: "0.5m" },
+        { day: "내일", temp: 4.0, wave: "0.5m" },
+        { day: "모레", temp: 6.0, wave: "0.5m" }
+      ],
+      tides: [
+        { type: "저조", time: "05:00", cm: "4cm" },
+        { type: "고조", time: "11:30", cm: "120cm" },
+        { type: "저조", time: "17:30", cm: "6cm" }
+      ]
+    },
+    {
+      id: "songjeong",
+      name: "송정",
+      region: "부울경",
+      fullName: "송정 해수욕장",
+      lat: 35.182230, lng: 129.204015,
+      station: "기상청 초단기실황·단기예보 12/28 11:00 기준 · 수온·조위 국립해양조사원",
+      temp: 14.0,
+      airDiff: "기온 대비 +8.4℃",
+      wave: "0.5m",
+      wind: "서 2.6m/s",
+      air: "5.6℃ / 체감 3.5℃",
+      grade: "저체온 유의 (체감확인)",
+      gradeClass: "grade-cool",
+      forecast: [
+        { day: "오늘", temp: 6.0, wave: "0.5m" },
+        { day: "내일", temp: 4.0, wave: "0.5m" },
+        { day: "모레", temp: 6.0, wave: "0.5m" }
+      ],
+      tides: [
+        { type: "저조", time: "05:00", cm: "4cm" },
+        { type: "고조", time: "11:30", cm: "120cm" },
+        { type: "저조", time: "17:30", cm: "6cm" }
+      ]
+    },
+    {
+      id: "dadaepo",
+      name: "다대포",
+      region: "부울경",
+      fullName: "다대포 해수욕장",
+      lat: 35.048635, lng: 128.964119,
+      station: "기상청 초단기실황·단기예보 12/28 11:00 기준 · 수온·조위 국립해양조사원",
+      temp: 14.0,
+      airDiff: "기온 대비 +7.2℃",
+      wave: "0.5m",
+      wind: "서 4.2m/s",
+      air: "6.8℃ / 체감 4.0℃",
+      grade: "저체온 유의 (체감확인)",
+      gradeClass: "grade-cool",
+      forecast: [
+        { day: "오늘", temp: 6.0, wave: "0.5m" },
+        { day: "내일", temp: 4.0, wave: "0.5m" },
+        { day: "모레", temp: 6.0, wave: "0.5m" }
+      ],
+      tides: [
+        { type: "저조", time: "05:00", cm: "4cm" },
+        { type: "고조", time: "11:30", cm: "120cm" },
+        { type: "저조", time: "17:30", cm: "6cm" }
+      ]
+    },
+    {
+      id: "ilgwang",
+      name: "일광",
+      region: "부울경",
+      fullName: "일광 해수욕장",
+      lat: 35.262520, lng: 129.233736,
+      station: "기상청 초단기실황·단기예보 12/28 11:00 기준 · 수온·조위 국립해양조사원",
+      temp: 14.0,
+      airDiff: "기온 대비 +8.6℃",
+      wave: "0.5m",
+      wind: "북서 4.3m/s",
+      air: "5.4℃ / 체감 2.2℃",
+      grade: "저체온 유의 (체감확인)",
+      gradeClass: "grade-cool",
+      forecast: [
+        { day: "오늘", temp: 6.0, wave: "0.5m" },
+        { day: "내일", temp: 5.0, wave: "0.5m" },
+        { day: "모레", temp: 6.0, wave: "0.5m" }
+      ],
+      tides: [
+        { type: "저조", time: "05:00", cm: "4cm" },
+        { type: "고조", time: "11:30", cm: "120cm" },
+        { type: "저조", time: "17:30", cm: "6cm" }
+      ]
+    },
+    {
+      id: "imnang",
+      name: "임랑",
+      fullName: "임랑 해수욕장",
+      lat: 35.316341, lng: 129.262347,
+      station: "기상청 초단기실황·단기예보 12/28 11:00 기준 · 수온·조위 국립해양조사원",
+      temp: 14.0,
+      airDiff: "기온 대비 +8.6℃",
+      wave: "0.5m",
+      wind: "북서 4.3m/s",
+      air: "5.4℃ / 체감 2.2℃",
+      grade: "저체온 유의 (체감확인)",
+      gradeClass: "grade-cool",
+      forecast: [
+        { day: "오늘", temp: 6.0, wave: "0.5m" },
+        { day: "내일", temp: 5.0, wave: "0.5m" },
+        { day: "모레", temp: 6.0, wave: "0.5m" }
+      ],
+      tides: [
+        { type: "저조", time: "05:00", cm: "4cm" },
+        { type: "고조", time: "11:30", cm: "120cm" },
+        { type: "저조", time: "17:30", cm: "6cm" }
+      ]
+    },
+    {
+      id: "jinha",
+      name: "진하",
+      region: "부울경",
+      fullName: "진하 해수욕장 (울산)",
+      lat: 35.383397, lng: 129.346083,
+      station: "기상청 초단기실황·단기예보 12/28 11:00 기준 · 수온·조위 국립해양조사원",
+      temp: 14.2,
+      airDiff: "기온 대비 +8.1℃",
+      wave: "0.5m",
+      wind: "서 3.1m/s",
+      air: "6.1℃ / 체감 3.7℃",
+      grade: "저체온 유의 (체감확인)",
+      gradeClass: "grade-cool",
+      forecast: [
+        { day: "오늘", temp: 6.0, wave: "0.5m" },
+        { day: "내일", temp: 5.0, wave: "0.5m" },
+        { day: "모레", temp: 6.0, wave: "0.5m" }
+      ],
+      tides: [
+        { type: "저조", time: "04:10", cm: "15cm" },
+        { type: "고조", time: "10:30", cm: "52cm" },
+        { type: "저조", time: "16:30", cm: "0cm" },
+        { type: "고조", time: "23:30", cm: "46cm" }
+      ]
+    },
+    {
+      id: "gyeongpo",
+      name: "경포",
+      region: "동해",
+      fullName: "강원 강릉 경포해수욕장",
+      lat: 37.8056, lng: 128.9078,
+      station: "기상청 초단기실황·단기예보 12/28 11:00 기준 · 수온·조위 국립해양조사원",
+      temp: 10.8,
+      airDiff: "기온 대비 +6.0℃",
+      wave: "0.5m",
+      wind: "남동 2.4m/s",
+      air: "4.8℃ / 체감 2.7℃",
+      grade: "저체온 유의 (체감확인)",
+      gradeClass: "grade-cool",
+      forecast: [
+        { day: "오늘", temp: 4.0, wave: "0.5m" },
+        { day: "내일", temp: 3.0, wave: "1.0m" },
+        { day: "모레", temp: 5.0, wave: "0.5m" }
+      ],
+      tides: [
+        { type: "고조", time: "05:00", cm: "33cm" },
+        { type: "저조", time: "12:50", cm: "1cm" },
+        { type: "고조", time: "19:40", cm: "21cm" }
+      ]
+    },
+    {
+      id: "sokcho",
+      name: "속초",
+      region: "동해",
+      fullName: "강원 속초 속초해수욕장",
+      lat: 38.1904, lng: 128.603,
+      station: "기상청 초단기실황·단기예보 12/28 11:00 기준 · 수온·조위 국립해양조사원",
+      temp: 11.3,
+      airDiff: "기온 대비 +8.6℃",
+      wave: "0.5m",
+      wind: "서 3.9m/s",
+      air: "2.7℃ / 체감 -0.9℃",
+      grade: "저체온 유의 (체감영하)",
+      gradeClass: "grade-cool",
+      forecast: [
+        { day: "오늘", temp: 3.0, wave: "0.5m" },
+        { day: "내일", temp: 1.0, wave: "0.5m" },
+        { day: "모레", temp: 4.0, wave: "0.5m" }
+      ],
+      tides: [
+        { type: "고조", time: "05:10", cm: "28cm" },
+        { type: "저조", time: "12:40", cm: "-7cm" },
+        { type: "고조", time: "19:30", cm: "16cm" }
+      ]
+    },
+    {
+      id: "sangju",
+      name: "남해 상주",
+      region: "남해",
+      fullName: "경남 남해 상주은모래비치",
+      lat: 34.7244, lng: 127.9896,
+      station: "기상청 초단기실황·단기예보 12/28 11:00 기준 · 수온·조위 국립해양조사원",
+      temp: 10.6,
+      airDiff: "기온 대비 +4.8℃",
+      wave: "0.5m",
+      wind: "서 3.9m/s",
+      air: "5.8℃ / 체감 2.9℃",
+      grade: "저체온 유의 (체감확인)",
+      gradeClass: "grade-cool",
+      forecast: [
+        { day: "오늘", temp: 7.0, wave: "0.5m" },
+        { day: "내일", temp: 5.0, wave: "0.5m" },
+        { day: "모레", temp: 6.0, wave: "0.5m" }
+      ],
+      tides: [
+        { type: "저조", time: "05:30", cm: "12cm" },
+        { type: "고조", time: "12:10", cm: "258cm" },
+        { type: "저조", time: "18:10", cm: "45cm" }
+      ]
+    },
+    {
+      id: "yeosu",
+      name: "여수 만성리",
+      region: "남해",
+      fullName: "전남 여수 만성리검은모래해변",
+      lat: 34.7776, lng: 127.7445,
+      station: "기상청 초단기실황·단기예보 12/28 11:00 기준 · 수온·조위 국립해양조사원",
+      temp: 10.6,
+      airDiff: "기온 대비 +5.8℃",
+      wave: "0.0m",
+      wind: "북서 5.2m/s",
+      air: "4.8℃ / 체감 1.0℃",
+      grade: "저체온 유의 (체감확인)",
+      gradeClass: "grade-cool",
+      forecast: [
+        { day: "오늘", temp: 6.0, wave: "0.0m" },
+        { day: "내일", temp: 5.0, wave: "0.0m" },
+        { day: "모레", temp: 5.0, wave: "0.0m" }
+      ],
+      tides: [
+        { type: "저조", time: "05:50", cm: "20cm" },
+        { type: "고조", time: "12:20", cm: "333cm" },
+        { type: "저조", time: "18:20", cm: "62cm" }
+      ]
+    },
+    {
+      id: "daecheon",
+      name: "대천",
+      region: "서해",
+      fullName: "충남 보령 대천해수욕장",
+      lat: 36.3069, lng: 126.515,
+      station: "기상청 초단기실황·단기예보 12/28 11:00 기준 · 수온·조위 국립해양조사원",
+      temp: 9.0,
+      airDiff: "기온 대비 +5.7℃",
+      wave: "0.5m",
+      wind: "북서 5.3m/s",
+      air: "3.3℃ / 체감 -1.0℃",
+      grade: "저수온 · 방한 필수",
+      gradeClass: "grade-cold",
+      forecast: [
+        { day: "오늘", temp: 5.0, wave: "0.5m" },
+        { day: "내일", temp: 3.0, wave: "0.5m" },
+        { day: "모레", temp: 4.0, wave: "0.5m" }
+      ],
+      tides: [
+        { type: "저조", time: "01:00", cm: "95cm" },
+        { type: "고조", time: "06:10", cm: "631cm" },
+        { type: "저조", time: "13:00", cm: "45cm" },
+        { type: "고조", time: "18:40", cm: "708cm" }
+      ]
+    },
+    {
+      id: "eulwangni",
+      name: "을왕리",
+      region: "서해",
+      fullName: "인천 중구 을왕리해수욕장",
+      lat: 37.4478, lng: 126.3728,
+      station: "기상청 초단기실황·단기예보 12/28 11:00 기준 · 수온·조위 국립해양조사원",
+      temp: 5.8,
+      airDiff: "기온 대비 +4.4℃",
+      wave: "0.5m",
+      wind: "북동 3.0m/s",
+      air: "1.4℃ / 체감 -1.8℃",
+      grade: "저수온 · 방한 필수",
+      gradeClass: "grade-cold",
+      forecast: [
+        { day: "오늘", temp: 0.0, wave: "0.5m" },
+        { day: "내일", temp: -1.0, wave: "0.5m" },
+        { day: "모레", temp: 1.0, wave: "0.5m" }
+      ],
+      tides: [
+        { type: "저조", time: "02:00", cm: "84cm" },
+        { type: "고조", time: "07:40", cm: "776cm" },
+        { type: "저조", time: "14:00", cm: "14cm" },
+        { type: "고조", time: "20:10", cm: "858cm" }
+      ]
+    },
+    {
+      id: "hamdeok",
+      name: "함덕",
+      region: "제주",
+      fullName: "제주 조천 함덕해수욕장",
+      lat: 33.5435, lng: 126.6696,
+      station: "기상청 초단기실황·단기예보 12/28 11:00 기준 · 수온·조위 국립해양조사원",
+      temp: 16.8,
+      airDiff: "기온 대비 +9.9℃",
+      wave: "0.5m",
+      wind: "남서 3.7m/s",
+      air: "6.9℃ / 체감 4.3℃",
+      grade: "입수 가능 (컨디션 확인)",
+      gradeClass: "grade-ok",
+      forecast: [
+        { day: "오늘", temp: 9.0, wave: "0.5m" },
+        { day: "내일", temp: 9.0, wave: "0.5m" },
+        { day: "모레", temp: 11.0, wave: "0.5m" }
+      ],
+      tides: [
+        { type: "고조", time: "01:10", cm: "217cm" },
+        { type: "저조", time: "07:40", cm: "20cm" },
+        { type: "고조", time: "14:00", cm: "263cm" },
+        { type: "저조", time: "20:40", cm: "76cm" }
+      ]
+    },
+    {
+      id: "hyeopjae",
+      name: "협재",
+      region: "제주",
+      fullName: "제주 한림 협재해수욕장",
+      lat: 33.3941, lng: 126.2398,
+      station: "기상청 단기예보 12/28 11:00 발표 · 수온·조위 국립해양조사원",
+      temp: 16.8,
+      airDiff: "기온 대비 +6.8℃",
+      wave: "1.0m",
+      wind: "서 5.7m/s",
+      air: "10.0℃ / 체감 7.3℃",
+      grade: "입수 가능 (컨디션 확인)",
+      gradeClass: "grade-ok",
+      forecast: [
+        { day: "오늘", temp: 10.0, wave: "1.0m" },
+        { day: "내일", temp: 9.0, wave: "1.0m" },
+        { day: "모레", temp: 9.0, wave: "0.5m" }
+      ],
+      tides: [
+        { type: "고조", time: "01:10", cm: "217cm" },
+        { type: "저조", time: "07:40", cm: "20cm" },
+        { type: "고조", time: "14:00", cm: "263cm" },
+        { type: "저조", time: "20:40", cm: "76cm" }
+      ]
+    }
+  ];
+
+  const GEAR_TIERS = [
+    {
+      max: 12.0,
+      label: "12℃ 이하 · 겨울수영 보온 세트 (실링크)",
+      items: [
+        { name: "스쿠버베이 다이빙 부츠 5MM", why: "겨울 발 저림·바닥 상처 예방 필수!", est: "쿠팡 실시간가 확인", img: "assets/gear/gloves.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8523125381&itemId=24675862141&vendorItemId=91629960661&traceid=V0-153-c193267015ab606f&clickBeacon=9d4b7f70-0132-11f2-ba8a-a0888f224fc9%7E3&requestid=20261226224529999113380072&token=31850C%7CMIXED&pt=1&slot=1" },
+        { name: "키밍 다이빙 글러브 잠수장갑 3MM", why: "저수온 손 시림 방어·그립감 확보", est: "쿠팡 실시간가 확인", img: "assets/gear/gloves.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=9882916464&itemId=29610039680&vendorItemId=96512686685&traceid=V0-153-8d13c92fcf9f2a35&clickBeacon=a5f5ab00-0132-11f2-b2b3-8106857a3c93%7E3&requestid=20261226224544547082868950&token=31850C%7CMIXED&pt=1&slot=1" },
+        { name: "아로펙 스위밍 에어백 안전부이 15L", why: "시인성 확보 & 비상 휴식용 필수 안전장비", est: "쿠팡 실시간가 확인", img: "assets/gear/water-bottle.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=9885394907&itemId=29618385070&vendorItemId=96520178431&traceid=V0-153-aea686076e602918&requestid=20261226224543890315998990&token=31850C%7CGM&pt=0&slot=7" },
+        { name: "베랄롤 대형 비치 바스타올 (속건)", why: "출수 직후 물기 제거·체온 회복", est: "쿠팡 실시간가 확인", img: "assets/gear/towels.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=9264428752&itemId=27414529713&vendorItemId=94380750114&traceid=V0-153-b8ad09f3ae4df88a&requestid=20261226224530673076381035&token=31850C%7CMIXED&pt=0&slot=1" }
+      ]
+    },
+    {
+      max: 18.9,
+      label: "13~18℃ · 봄·가을 오픈워터 세트 (실링크)",
+      items: [
+        { name: "씨다이브 3mm 오픈워터 웻슈트 (로켓)", why: "부력 + 적정 보온으로 장거리 유리", est: "쿠팡 실시간가 확인", img: "assets/gear/wetsuit.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8885638345&itemId=25938443852&vendorItemId=92921727621&traceid=V0-153-6625120a94398dfa&requestid=20261226224545231305883996&token=31850C%7CMIXED&pt=0&slot=4" },
+        { name: "아로펙 스위밍 에어백 안전부이 15L", why: "선박·서퍼 시인성 확보 & 비상 휴식", est: "쿠팡 실시간가 확인", img: "assets/gear/water-bottle.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=9885394907&itemId=29618385070&vendorItemId=96520178431&traceid=V0-153-aea686076e602918&requestid=20261226224543890315998990&token=31850C%7CGM&pt=0&slot=7" },
+        { name: "피닉스 수경 김서림방지 PNA-500 2개", why: "시야 확보 필수 (로켓배송)", est: "쿠팡 실시간가 확인", img: "assets/gear/sunglasses.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8508532070&itemId=28302497613&vendorItemId=70466990371&traceid=V0-153-841be45e3b493412&clickBeacon=a72c2f30-0132-11f2-906f-f79eea2632bf%7E3&requestid=20261226224546587204054850&token=31850C%7CMIXED&pt=1&slot=1" },
+        { name: "키밍 다이빙 글러브 잠수장갑 3MM", why: "환절기 손 보온 & 안전", est: "쿠팡 실시간가 확인", img: "assets/gear/gloves.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=9882916464&itemId=29610039680&vendorItemId=96512686685&traceid=V0-153-8d13c92fcf9f2a35&clickBeacon=a5f5ab00-0132-11f2-b2b3-8106857a3c93%7E3&requestid=20261226224544547082868950&token=31850C%7CMIXED&pt=1&slot=1" }
+      ]
+    },
+    {
+      max: 99,
+      label: "19℃ 이상 · 여름 바다수영 세트 (실링크)",
+      items: [
+        { name: "튜브트리 남성용 긴팔 래쉬가드", why: "해파리·자외선 차단 필수", est: "쿠팡 실시간가 확인", img: "assets/gear/striped-t-shirt.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=6624023116&itemId=15072674473&vendorItemId=82294922406&traceid=V0-153-2bc8b0ed4583dcb8&requestid=20261226224532007308079020&token=31850C%7CGM&pt=0&slot=1" },
+        { name: "아로펙 스위밍 에어백 안전부이 15L", why: "안전 부표 & 방수 수납", est: "쿠팡 실시간가 확인", img: "assets/gear/water-bottle.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=9885394907&itemId=29618385070&vendorItemId=96520178431&traceid=V0-153-aea686076e602918&requestid=20261226224543890315998990&token=31850C%7CGM&pt=0&slot=7" },
+        { name: "토라스 IPX8 빅사이즈 터치 방수팩", why: "폰 GPS 기록 & 비상 연락용", est: "쿠팡 실시간가 확인", img: "assets/gear/smartphone.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8745185718&itemId=25417818419&vendorItemId=92411068811&traceid=V0-153-57846a0198c43944&clickBeacon=9b3549a0-0132-11f2-9590-7f563a27fcce%7E3&requestid=20261226224526479193183717&token=31850C%7CMIXED&pt=1&slot=1" },
+        { name: "피닉스 수경 김서림방지 PNA-500 2개", why: "장거리 깨끗한 시야 확보", est: "쿠팡 실시간가 확인", img: "assets/gear/sunglasses.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8508532070&itemId=28302497613&vendorItemId=70466990371&traceid=V0-153-841be45e3b493412&clickBeacon=a72c2f30-0132-11f2-906f-f79eea2632bf%7E3&requestid=20261226224546587204054850&token=31850C%7CMIXED&pt=1&slot=1" }
+      ]
+    }
+  ];
+
+  // State keys: one key per saved log item for safe concurrent updates
+  const LOG_PREFIX = "swim_log_";
+  let currentBeachId = sessionStorage.getItem("swim_selected_beach") || "haeundae";
+  let currentTab = sessionStorage.getItem("swim_selected_tab") || "sea";
+
+  // Timer state
+  let targetSec = 20 * 60;
+  let remainSec = targetSec;
+  let elapsedSec = 0;
+  let timerHandle = null;
+  let pendingDeleteKey = null;
+
+  function getBeach() {
+    return BEACHES.find(b => b.id === currentBeachId) || BEACHES[0];
+  }
+
+  let tideDayOffset = 0;
+  function parseMin(hhmm) {
+    const [h, m] = String(hhmm || "0:0").split(":").map(Number);
+    return (h || 0) * 60 + (m || 0);
+  }
+  function shiftTime(hhmm, deltaMin) {
+    const total = (parseMin(hhmm) + deltaMin + 1440) % 1440;
+    const h = Math.floor(total / 60);
+    const m = total % 60;
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+  }
+  function pctOfDay(hhmm) {
+    const p = parseMin(hhmm) / 1440;
+    return (6 + p * 88).toFixed(2);
+  }
+  function renderTideTimeline(b, dayOffset) {
+    const meta = document.getElementById("tideMetaBar");
+    const box = document.getElementById("tideTimeline");
+    if (!meta || !box) return;
+    const baseDate = new Date();
+    baseDate.setDate(baseDate.getDate() + dayOffset);
+    const m = baseDate.getMonth() + 1;
+    const d = baseDate.getDate();
+    const w = ["일","월","화","수","목","금","토"][baseDate.getDay()];
+    const mulMap = { "-1": "10물", "0": "11물", "1": "12물" };
+    const curMap = { "-1": 54, "0": 61, "1": 68 };
+    const curPct = curMap[String(dayOffset)] || 61;
+    const curTxt = curPct >= 70 ? "강함" : curPct >= 50 ? "보통" : "약함";
+
+    meta.innerHTML = `
+      <span class="tide-mul-label">${m}/${d}(${w}) · ${mulMap[String(dayOffset)] || "11물"} <span style="font-weight:600;color:var(--ink-muted);">(참고)</span></span>
+      <span class="tide-current-wrap">조류 ${curPct}% (${curTxt}) <span class="tide-current-bar"><span class="tide-current-fill" style="width:${curPct}%;"></span></span></span>
+    `;
+
+    // Shift tide times ~50 min per day for realistic tidal progression
+    const shifted = b.tides.map(t => ({
+      type: t.type,
+      time: shiftTime(t.time, dayOffset * 50),
+      cm: t.cm
+    }));
+    const hours = [0, 6, 12, 18, 24];
+    const hourMarks = hours.map(hr => {
+      const top = (6 + (hr / 24) * 88).toFixed(2);
+      return `<div class="tl-hour" style="top:${top}%;">${hr}</div>`;
+    }).join("");
+
+    const tideMarks = shifted.map(t => {
+      const isHigh = t.type === "고조";
+      const top = pctOfDay(t.time);
+      const label = isHigh ? "만조 ▲" : "간조 ▼";
+      return `<div class="tl-item-left ${isHigh ? "tl-high" : "tl-low"}" style="top:${top}%;">${label} ${t.time} <span style="opacity:0.86;font-weight:700;">${t.cm}</span></div>`;
+    }).join("");
+
+    // Busan late-December sunrise / sunset approximations
+    const rise = "07:32";
+    const set = "17:20";
+    const sunMarks = `
+      <div class="tl-item-right tl-sun-rise" style="top:${pctOfDay(rise)}%;">일출 ${rise}</div>
+      <div class="tl-item-right tl-sun-set" style="top:${pctOfDay(set)}%;">일몰 ${set}</div>
+    `;
+
+    let nowMark = "";
+    if (dayOffset === 0) {
+      const now = new Date();
+      const nh = String(now.getHours()).padStart(2, "0");
+      const nm = String(now.getMinutes()).padStart(2, "0");
+      const np = pctOfDay(`${nh}:${nm}`);
+      nowMark = `<div class="tl-now" style="top:${np}%;">${nh}:${nm}</div>`;
+    }
+
+    const kelpSpineSvg = "";
+    box.innerHTML = `${kelpSpineSvg}${hourMarks}${tideMarks}${sunMarks}${nowMark}`;
+  }
+
+  document.querySelectorAll(".tide-day-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      tideDayOffset = Number(btn.dataset.tday) || 0;
+      document.querySelectorAll(".tide-day-btn").forEach(x => x.classList.toggle("active", x === btn));
+      const b = BEACHES.find(x => x.id === currentBeachId) || BEACHES[0];
+      renderTideTimeline(b, tideDayOffset);
+    });
+  });
+
+  const REGIONS = ["전체", "부울경", "동해", "남해", "서해", "제주"];
+  let currentRegion = "전체";
+  function renderRegions() {
+    const rs = document.getElementById("regionStrip");
+    if (!rs) return;
+    rs.innerHTML = REGIONS.map(r => `<button type="button" class="region-chip ${r === currentRegion ? 'active' : ''}" data-region="${r}">${r}</button>`).join("");
+    rs.querySelectorAll(".region-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentRegion = btn.dataset.region;
+        const filtered = currentRegion === "전체" ? BEACHES : BEACHES.filter(b => b.region === currentRegion);
+        if (filtered.length && !filtered.some(b => b.id === currentBeachId)) {
+          currentBeachId = filtered[0].id;
+          sessionStorage.setItem("swim_selected_beach", currentBeachId);
+        }
+        renderAll();
+      });
+    });
+  }
+  function renderBeaches() {
+    const strip = document.getElementById("beachStrip");
+    const list = currentRegion === "전체" ? BEACHES : BEACHES.filter(b => b.region === currentRegion);
+    strip.innerHTML = list.map(b =>
+      `<button type="button" class="beach-btn ${b.id === currentBeachId ? 'active' : ''}" data-beach="${b.id}">${b.name} ${b.temp}℃</button>`
+    ).join("");
+    strip.querySelectorAll(".beach-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentBeachId = btn.dataset.beach;
+        sessionStorage.setItem("swim_selected_beach", currentBeachId);
+        const nb = getBeach();
+        logActivity("beach", `해변 조회 · ${nb.name} (${nb.temp.toFixed(1)}℃)`, { beach: nb.id });
+        renderAll();
+      });
+    });
+  }
+
+  function renderForecastSVG(forecast) {
+    const temps = forecast.map(f => f.temp);
+    const minT = Math.min(...temps) - 0.6;
+    const maxT = Math.max(...temps) + 0.6;
+    const W = 320, H = 90, padX = 48, padY = 18;
+    const pts = forecast.map((f, i) => {
+      const x = padX + (i * (W - padX * 2)) / (forecast.length - 1);
+      const ratio = (f.temp - minT) / Math.max(0.1, maxT - minT);
+      const y = H - padY - ratio * (H - padY * 2);
+      return { x, y, f };
+    });
+    const lineD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+    const areaD = `${lineD} L ${pts[pts.length-1].x.toFixed(1)} ${H - 6} L ${pts[0].x.toFixed(1)} ${H - 6} Z`;
+    return `
+      <svg viewBox="0 0 ${W} ${H}" width="100%" height="90" style="display:block;overflow:visible;" role="img" aria-label="3일 기온 추이">
+        <defs>
+          <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0B6E99" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#0B6E99" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <path d="${areaD}" fill="url(#seaGrad)" />
+        <path d="${lineD}" fill="none" stroke="#0B6E99" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        ${pts.map(p => `
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="#E85D2A" stroke="#FFFFFF" stroke-width="2" />
+        `).join("")}
+      </svg>`;
+  }
+
+  let currentSport = sessionStorage.getItem("badaro_mode") || "swim";
+
+  function parseWaveNum(str) {
+    const m = String(str || "").match(/[\d.]+/);
+    return m ? parseFloat(m[0]) : 0.6;
+  }
+  function parseWindNum(str) {
+    const m = String(str || "").match(/[\d.]+/);
+    return m ? parseFloat(m[0]) : 3.5;
+  }
+  function getSlackWindow(b) {
+    const first = (b.tides || []).find(t => /고조|저조|만조|간조/.test(t.type || t.label || ""));
+    if (!first || !first.time) return "참고용 정조 확인";
+    const [hh, mm] = String(first.time).split(":").map(Number);
+    if (isNaN(hh) || isNaN(mm)) return first.time;
+    const total = hh * 60 + mm;
+    const fmt = mins => {
+      const n = (mins + 1440) % 1440;
+      return `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
+    };
+    return `${fmt(total - 45)} ~ ${fmt(total + 45)} (${first.type || first.label} 정조 참고)`;
+  }
+  function judgeSport(b, mode) {
+    const w = parseWaveNum(b.wave);
+    const wind = parseWindNum(b.wind);
+    const slack = getSlackWindow(b);
+    if (mode === "surf") {
+      if (w >= 0.6 && w <= 1.8) {
+        return { grade: "서핑 GO", cls: "grade-ok", tip: `<strong>서핑 적합</strong> · 파고 ${w.toFixed(2)}m (추천 구간 0.6~1.8m) · 강습·렌탈 샵 이용하기 좋은 날` };
+      }
+      if (w <= 0.35) {
+        return { grade: "장판 · 패스", cls: "grade-cool", tip: `<strong>파도 부족</strong> · 파고 ${w.toFixed(2)}m (서핑 권장 0.6m+) · 오늘은 SUP나 바다수영을 추천해요` };
+      }
+      if (w > 1.8) {
+        return { grade: "큰 파도 주의", cls: "grade-cold", tip: `<strong>상급자 주의</strong> · 파고 ${w.toFixed(2)}m · 이안류·기상특보를 꼭 확인하세요` };
+      }
+      return { grade: "입문 파도", cls: "grade-cool", tip: `<strong>작은 파도</strong> · 파고 ${w.toFixed(2)}m · 롱보드·초보 강습용으로 무난한 구간` };
+    }
+    if (mode === "sup") {
+      if (w <= 0.35 && wind <= 4.0) {
+        return { grade: "SUP GO", cls: "grade-ok", tip: `<strong>유리판 장판</strong> · 파고 ${w.toFixed(2)}m · 바람 ${wind.toFixed(1)}m/s · 패들보드 타기 최적 조건` };
+      }
+      if (wind >= 6.0) {
+        return { grade: "표류 주의", cls: "grade-cold", tip: `<strong>강풍 주의</strong> · 바람 ${wind.toFixed(1)}m/s (6m/s↑ 표류 위험) · 입수 자제·리쉬 필수` };
+      }
+      return { grade: "연안 권장", cls: "grade-cool", tip: `<strong>보통 조건</strong> · 파고 ${w.toFixed(2)}m · 바람 ${wind.toFixed(1)}m/s · 해안 가까운 안전선 안에서 즐기세요` };
+    }
+    return {
+      grade: b.grade,
+      cls: b.gradeClass,
+      tip: `<strong>정조(물돌이) 골든타임</strong> ${slack} · 안전부이 착용·단독 입수 금지`
+    };
+  }
+  function renderModeSwitch() {
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.mode === currentSport);
+      if (!btn.dataset.bound) {
+        btn.dataset.bound = "1";
+        btn.addEventListener("click", () => {
+          currentSport = btn.dataset.mode;
+          sessionStorage.setItem("badaro_mode", currentSport);
+          logActivity("mode", `종목 전환 · ${SPORT_LABEL[currentSport] || currentSport}`);
+          renderAll();
+        });
+      }
+    });
+  }
+
+  function renderSea() {
+    renderModeSwitch();
+    const b = getBeach();
+    const sp = judgeSport(b, currentSport);
+    document.getElementById("heroBeach").textContent = b.fullName;
+    document.getElementById("heroSub").textContent = b.station;
+    const g = document.getElementById("heroGrade");
+    g.textContent = sp.grade;
+    g.className = `grade-pill ${sp.cls}`;
+    document.getElementById("heroTemp").textContent = b.temp.toFixed(1);
+    document.getElementById("heroCompare").innerHTML = `연안 실측 수온 · <strong>${b.airDiff}</strong>`;
+    document.getElementById("heroWave").textContent = b.wave;
+    document.getElementById("heroWind").textContent = b.wind;
+    document.getElementById("heroAir").textContent = b.air;
+    const tipEl = document.getElementById("heroSportTip");
+    if (tipEl) tipEl.innerHTML = sp.tip;
+
+    document.getElementById("forecastChart").innerHTML = renderForecastSVG(b.forecast);
+    document.getElementById("forecastGrid").innerHTML = b.forecast.map(f => `
+      <div class="fc-item">
+        <div class="fc-day">${f.day}</div>
+        <div class="fc-temp">${f.temp.toFixed(1)}℃</div>
+        <div class="fc-wave">파고 ${f.wave}</div>
+      </div>`).join("");
+
+    renderTideTimeline(b, tideDayOffset);
+
+    document.getElementById("timerBeachNote").textContent =
+      `현재 선택: ${b.name} (${b.temp.toFixed(1)}℃) · ` +
+      (b.temp <= 12 ? "겨울수영은 15~20분 이내 권장" : "본인 컨디션에 맞춰 안전하게 입수하세요");
+
+    const cctvSources = {
+      haeundae: "해운대: 부산안전ON 실시간 영상 · 해양수산부 연안포털(약 30초 간격 정지영상)",
+      gwangan: "광안리: 부산안전ON 실시간 영상 · 공개 유튜브 라이브",
+      songjeong: "송정: 부산안전ON 송정방파제 실시간 영상 · 공개 유튜브 라이브",
+      dadaepo: "다대포: 부산안전ON 사하구 다대포해수욕장 실시간 영상",
+      ilgwang: "일광: 기장군 연안·해변 인근 공공 CCTV(정식 버전 부산안전ON 연동 검토)",
+      imnang: "임랑: 기장 임랑 연안 인근 공공 CCTV(정식 버전 부산안전ON 연동 검토)",
+      jinha: "진하: 해양수산부 연안포털 정지영상(약 30초 간격 갱신)"
+    };
+    const cctvEl = document.getElementById("cctvNote");
+    if (cctvEl) cctvEl.textContent = cctvSources[b.id] || cctvSources.haeundae;
+
+    // Deploy build: OpenStreetMap embed (Pickle 전용 지도 임베드 경로 대체)
+    const mapFrame = document.getElementById("beachMapFrame");
+    const mLat = b.lat.toFixed(6), mLng = b.lng.toFixed(6);
+    const mBbox = `${(b.lng - 0.034).toFixed(6)},${(b.lat - 0.022).toFixed(6)},${(b.lng + 0.034).toFixed(6)},${(b.lat + 0.022).toFixed(6)}`;
+    const wantSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${mBbox}&layer=mapnik&marker=${mLat},${mLng}`;
+    if (mapFrame && mapFrame.getAttribute("src") !== wantSrc) {
+      mapFrame.setAttribute("src", wantSrc);
+    }
+    // skyview & gmap use static per-beach links toggled by .static-beach-link below
+
+    // Local food/stay/parking links (both buttons and left thumbnail photos)
+    const localSub = document.getElementById("localSub");
+    if (localSub) localSub.textContent = `${b.name} 바로 찾기`;
+    document.querySelectorAll(".static-beach-link").forEach(el => {
+      el.classList.toggle("active", el.getAttribute("data-beach") === b.id);
+    });
+  }
+
+
+  const SPORT_GEAR = {
+    surf: {
+      label: "🏄 서핑 필수 장비 · 12/27 API 실가격",
+      items: [
+        { name: "아넥스 서프 리쉬코드 9.0", why: "보드 유실·충돌 방지 필수", est: "28,000원", img: "assets/gear/surfboard.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=96485479&itemId=297009242&vendorItemId=3730743781&traceid=V0-153-0c179d41ee49c2c6&requestid=20261227142223990104400229&token=31850C%7CGM&pt=0&slot=1" },
+        { name: "스티키범프 서핑왁스 COLD", why: "겨울 수온 전용 미끄럼 방지", est: "13,350원 · 🚀로켓", img: "assets/gear/gloves.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8704101389&itemId=27147219713&vendorItemId=94115064591&traceid=V0-153-2c7ab854fa52a37a&requestid=20261227142224455264101939&token=31850C%7CGM&pt=0&slot=2" },
+        { name: "막심 서핑 후드 판초타월", why: "출수 직후 환복·체온 보호", est: "22,960원 · 🚀로켓", img: "assets/gear/towels.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=7335035439&itemId=18839833234&vendorItemId=85970001141&traceid=V0-153-b311bae6c95a04af&requestid=20261227142231379147298488&token=31850C%7CMIXED&pt=0&slot=2" },
+        { name: "스티키범프 서핑왁스 COOL", why: "봄·가을 수온용 기본 왁스", est: "7,700원 · 🚀로켓", img: "assets/gear/gloves.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8083714138&itemId=25681997935&vendorItemId=92671322212&traceid=V0-153-447a38a5fd2b4eb5&requestid=20261227142224455264101939&token=31850C%7CGM&pt=0&slot=1" }
+      ]
+    },
+    sup: {
+      label: "🛶 SUP 필수 장비 · 12/27 API 실가격",
+      items: [
+        { name: "피쉬클럽 자동팽창 구명조끼", why: "KC인증 안전 PFD · 원정 필수", est: "69,000원 · 🚀로켓", img: "assets/gear/water-bottle.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8002978503&itemId=22295643513&vendorItemId=89359600044&traceid=V0-153-46d9a3b018bf32e1&requestid=20261227142230885160498878&token=31850C%7CGM&pt=0&slot=1" },
+        { name: "밸류엠 방수 드라이백 10L", why: "폰·차키·수건 완전 방수 수납", est: "10,900원", img: "assets/gear/smartphone.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8067615692&itemId=22696937442&vendorItemId=90727612682&traceid=V0-153-04e8ffce5601bb8e&requestid=20261227142225444274222436&token=31850C%7CGM&pt=0&slot=2" },
+        { name: "Zoomland 허리벨트 구명조끼", why: "슬림·경량 패들링 활동성 최고", est: "31,360원", img: "assets/gear/water-bottle.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=9337577190&itemId=27689435333&vendorItemId=94651306691&traceid=V0-153-311db7e1c006b859&requestid=20261227142230885160498878&token=31850C%7CGM&pt=0&slot=2" },
+        { name: "막심 극세사 후드 판초타월", why: "바람 차단 · 출수 후 체온 회복", est: "23,000원 · 🚀로켓", img: "assets/gear/towels.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=6460824395&itemId=25592681658&vendorItemId=92583448960&traceid=V0-153-7dc35c37c2ef8bc2&clickBeacon=83dcca20-01b5-11f2-93e5-193447709f61%7E3&requestid=20261227142231379147298488&token=31850C%7CMIXED&pt=1&slot=1" }
+      ]
+    }
+  };
+
+  function renderGear() {
+    const b = getBeach();
+    const mode = typeof currentMode !== "undefined" ? currentMode : "swim";
+    const tier = (mode === "surf" || mode === "sup")
+      ? SPORT_GEAR[mode]
+      : (GEAR_TIERS.find(t => b.temp <= t.max) || GEAR_TIERS[GEAR_TIERS.length - 1]);
+    document.getElementById("gearSub").textContent = `${b.name} ${b.temp.toFixed(1)}℃ · ${mode === "surf" ? "서핑" : mode === "sup" ? "SUP" : "바다수영"} 자동 매칭`;
+    document.getElementById("gearTier").textContent = tier.label;
+    document.getElementById("gearList").innerHTML = tier.items.map(it => `
+      <div class="gear-item">
+        <div class="gear-head">
+          <img class="gear-thumb" src="${it.img}" alt="${it.name}" />
+          <div>
+            <div class="gear-name">${it.name}</div>
+            <div class="gear-why">${it.why}</div>
+          </div>
+        </div>
+        <div class="gear-foot">
+          <span class="gear-price">${it.est}</span>
+          <a class="gear-link" href="${it.url}">쿠팡 →</a>
+        </div>
+      </div>`).join("");
+  }
+
+  function fmt(sec) {
+    const s = Math.abs(sec);
+    const mm = String(Math.floor(s / 60)).padStart(2, "0");
+    const ss = String(s % 60).padStart(2, "0");
+    return (sec < 0 ? "+" : "") + `${mm}:${ss}`;
+  }
+
+  function renderTimer() {
+    const disp = document.getElementById("timerDisplay");
+    document.getElementById("timerDigits").textContent = fmt(remainSec);
+    if (remainSec < 0) {
+      disp.classList.add("over");
+      document.getElementById("timerStatus").textContent = "목표 시간 초과! 안전하게 출수하세요";
+    } else if (timerHandle) {
+      disp.classList.remove("over");
+      document.getElementById("timerStatus").textContent = `입수 진행 중 · 경과 ${fmt(elapsedSec)}`;
+    } else {
+      disp.classList.remove("over");
+      document.getElementById("timerStatus").textContent =
+        elapsedSec > 0 ? `일시정지 · 경과 ${fmt(elapsedSec)}` : "목표 시간을 고르고 시작을 눌러주세요";
+    }
+    document.getElementById("startBtn").textContent = timerHandle ? "일시정지" : (elapsedSec > 0 ? "계속" : "시작");
+  }
+
+  function getSavedLogs() {
+    const rows = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(LOG_PREFIX)) {
+        try {
+          const obj = JSON.parse(localStorage.getItem(k));
+          if (obj && obj.beach) rows.push({ key: k, ...obj });
+        } catch (e) {}
+      }
+    }
+    rows.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    return rows;
+  }
+
+  function renderLogs() {
+    const rows = getSavedLogs();
+    const totalMin = rows.reduce((s, r) => s + (r.minutes || 0), 0);
+    const sc = document.getElementById("statCount");
+    const sd = document.getElementById("statDist");
+    const sb = document.getElementById("statBest");
+    if (sc) sc.textContent = `${rows.length}회`;
+    if (sd) {
+      const totalM = rows.reduce((s, r) => s + (Number(r.distM) || 0), 0);
+      sd.textContent = `${(totalM / 1000).toFixed(1)}km`;
+    }
+    if (sb) {
+      const bestM = rows.reduce((m, r) => Math.max(m, Number(r.distM) || 0), 0);
+      sb.textContent = `${bestM.toLocaleString()}m`;
+    }
+    document.getElementById("sumCount").textContent = `${rows.length}회`;
+    document.getElementById("sumMin").textContent = `${totalMin}분`;
+    const list = document.getElementById("logList");
+    if (rows.length === 0) {
+      list.innerHTML = `<div class="empty">아직 기록 없음 · 타이머 [💾 기록] 탭!</div>`;
+      return;
+    }
+    list.innerHTML = rows.map(r => `
+      <div class="log-row">
+        <div class="log-info">
+          <div class="log-main">${r.beach} · ${r.minutes}분 (${r.temp.toFixed(1)}℃)${r.distM ? ` · ${r.distM}m` : ""}</div>
+          <div class="log-meta">${r.date}${r.device ? ` · ${r.device}` : ""}${r.hr ? ` · ${r.hr}bpm` : ""}</div>
+        </div>
+        <button type="button" class="del-btn ${pendingDeleteKey === r.key ? 'confirm' : ''}" data-key="${r.key}">
+          ${pendingDeleteKey === r.key ? '확인' : '삭제'}
+        </button>
+      </div>`).join("");
+
+    list.querySelectorAll(".del-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const k = btn.dataset.key;
+        if (pendingDeleteKey === k) {
+          localStorage.removeItem(k);
+          pendingDeleteKey = null;
+          renderLogs();
+        } else {
+          pendingDeleteKey = k;
+          renderLogs();
+          setTimeout(() => {
+            if (pendingDeleteKey === k) { pendingDeleteKey = null; renderLogs(); }
+          }, 3000);
+        }
+      });
+    });
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    sessionStorage.setItem("swim_selected_tab", tab);
+    document.querySelectorAll(".tab-btn").forEach(btn =>
+      btn.classList.toggle("active", btn.dataset.tab === tab)
+    );
+    document.querySelectorAll(".tab-panel").forEach(p =>
+      p.classList.toggle("active", p.id === `panel-${tab}`)
+    );
+  }
+
+  // Bind controls
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  document.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (timerHandle) return;
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      targetSec = Number(btn.dataset.min) * 60;
+      remainSec = targetSec;
+      elapsedSec = 0;
+      renderTimer();
+    });
+  });
+
+  document.getElementById("startBtn").addEventListener("click", () => {
+    const tb = getBeach();
+    if (timerHandle) {
+      clearInterval(timerHandle);
+      timerHandle = null;
+      logActivity("timer", `타이머 일시정지 · ${tb.name} · 경과 ${Math.round(elapsedSec / 60)}분`);
+    } else {
+      timerHandle = setInterval(() => {
+        remainSec -= 1;
+        elapsedSec += 1;
+        renderTimer();
+      }, 1000);
+      logActivity("timer", `타이머 시작 · ${tb.name} · ${Math.round(targetSec / 60)}분`);
+    }
+    renderTimer();
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    clearInterval(timerHandle);
+    timerHandle = null;
+    remainSec = targetSec;
+    elapsedSec = 0;
+    renderTimer();
+  });
+
+  document.getElementById("saveLogBtn").addEventListener("click", () => {
+    const b = getBeach();
+    const min = Math.max(1, Math.round((elapsedSec > 0 ? elapsedSec : targetSec) / 60));
+    const now = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    const dateStr = `${now.getFullYear()}.${pad(now.getMonth()+1)}.${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    const key = `${LOG_PREFIX}${now.getTime()}`;
+    localStorage.setItem(key, JSON.stringify({
+      ts: now.getTime(),
+      beach: b.name,
+      temp: b.temp,
+      minutes: min,
+      date: dateStr
+    }));
+    clearInterval(timerHandle);
+    timerHandle = null;
+    remainSec = targetSec;
+    elapsedSec = 0;
+    logActivity("record", `입수 체크 저장 · ${b.name} · ${min}분`);
+    renderTimer();
+    renderLogs();
+    const toast = document.getElementById("saveToast");
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 2600);
+  });
+
+  const watchBtn = document.getElementById("saveWatchBtn");
+  if (watchBtn) {
+    watchBtn.addEventListener("click", () => {
+      const b = getBeach();
+      const distM = Number(document.getElementById("wDist").value) || 0;
+      const min = Math.max(1, Number(document.getElementById("wMin").value) || 20);
+      const hr = Number(document.getElementById("wHr").value) || 0;
+      const device = document.getElementById("wDevice").value;
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const dateStr = `${now.getFullYear()}.${pad(now.getMonth()+1)}.${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      localStorage.setItem(`${LOG_PREFIX}${now.getTime()}`, JSON.stringify({
+        ts: now.getTime(),
+        beach: b.name,
+        temp: b.temp,
+        minutes: min,
+        distM,
+        hr,
+        device,
+        date: dateStr
+      }));
+      document.getElementById("wDist").value = "";
+      document.getElementById("wMin").value = "";
+      document.getElementById("wHr").value = "";
+      logActivity("record", `워치 기록 저장 · ${b.name} · ${device} · ${min}분`);
+      renderLogs();
+      const toast = document.getElementById("saveToast");
+      toast.textContent = `${device} 기록(${min}분${distM ? ` · ${distM}m` : ""})을 저장했어요!`;
+      toast.classList.add("show");
+      setTimeout(() => {
+        toast.classList.remove("show");
+        toast.textContent = "출수 일지에 저장했어요!";
+      }, 2600);
+    });
+  }
+
+  const jumpWatchBtn = document.getElementById("jumpWatchGearBtn");
+  if (jumpWatchBtn) {
+    jumpWatchBtn.addEventListener("click", () => {
+      const gearBtn = document.querySelector('.tab-btn[data-tab="gear"]');
+      if (gearBtn) gearBtn.click();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  const exportCsvBtn = document.getElementById("exportCsvBtn");
+  if (exportCsvBtn) {
+    exportCsvBtn.addEventListener("click", () => {
+      const rows = getSavedLogs();
+      if (!rows.length) {
+        const toast = document.getElementById("saveToast");
+        toast.textContent = "먼저 출수·워치 기록을 1건 이상 저장해 주세요!";
+        toast.classList.add("show");
+        setTimeout(() => { toast.classList.remove("show"); toast.textContent = "출수 일지에 저장했어요!"; }, 2200);
+        return;
+      }
+      const header = "날짜,해변,수온(C),시간(분),거리(m),심박(bpm),기기";
+      const body = rows.map(r => `"${r.date}","${r.beach}",${r.temp},${r.minutes},${r.distM || 0},${r.hr || 0},"${r.device || "타이머"}"`).join("\n");
+      const blob = new Blob(["\uFEFF" + header + "\n" + body], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "busan-sea-swim-log.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  const COURSES = [
+    { id: "c-haeundae", name: "해운대 조선비치 ↔ 미포", dist: 2.0, level: "중급", pros: "직선 시야 우수·인근 편의시설·샤워장 풍부", cons: "성수기 인파·보트/제트스키 주의" },
+    { id: "c-gwangan", name: "광안리 남천 ↔ 민락", dist: 1.5, level: "초·중급", pros: "내만이라 파도가 잔잔·야간/새벽 경관 최고", cons: "바닥 구간별 이물질·여름 해파리 체크 필수" },
+    { id: "c-songjeong", name: "송정 왕복 연안 코스", dist: 1.8, level: "중급", pros: "물 맑음·초보도 부이 잡고 적응하기 좋음", cons: "서퍼 구역 분리 필수·동풍 시 너울 강함" },
+    { id: "c-dadaepo", name: "다대포 완만 입수 코스", dist: 1.2, level: "초급", pros: "수심 완만·초보 동호인 입문 최적", cons: "간조 시 걸어 나가는 구간 길고 수온 편차 큼" },
+    { id: "c-sampo", name: "미포 → 청사포 → 구덕포 (삼포)", dist: 3.2, level: "상급", pros: "절경 오픈워터 종주·성취감 최고", cons: "조류 변화·탈출 지점 사전 파악·버디 동행 필수" }
+  ];
+  const SURF_COURSES = [
+    { id: "sf-songjeong", name: "부산 송정 (죽도 · 구덕포)", dist: 0.5, level: "초·중급 · 90분", pros: "롱보드·입문 최적·강습/렌탈 샵 밀집", cons: "주말 라인업 혼잡·해수욕장 경계 준수" },
+    { id: "sf-dadaepo", name: "부산 다대포 서핑 구역", dist: 0.6, level: "초급 · 90분", pros: "완만한 비치브레이크·넓은 수면", cons: "간조 시 패들아웃 길고 바람 영향 큼" },
+    { id: "sf-yangyang", name: "양양 죽도 · 인구 해변", dist: 0.8, level: "전레벨 · 120분", pros: "동해 대표 스웰·서핑 커뮤니티 활발", cons: "성수기 인파·겨울 수온 낮아 5mm 슈트 필수" },
+    { id: "sf-jungmun", name: "제주 중문 색달 해변", dist: 0.7, level: "중·상급 · 90분", pros: "파워 있는 사계절 스웰·이국적 풍광", cons: "강한 이안류·큰 파고 시 초보 입수 금지" },
+    { id: "sf-jinha", name: "울산 진하 · 포항 신항만", dist: 0.6, level: "중급 · 90분", pros: "북동풍 스웰 유입 시 깔끔한 파도", cons: "날씨 변동 빠름·사전 파고·주기 확인 필수" }
+  ];
+  const SUP_COURSES = [
+    { id: "sp-gwangan", name: "광안리 남천 ↔ 광안대교 앞", dist: 2.0, level: "초급 · 25~35분", pros: "일출·야경 명소·렌탈/샤워 인프라 최고", cons: "풍속 4m/s↑ 시 역풍 체력 소모 급증" },
+    { id: "sp-suyeong", name: "수영강 APEC나루공원 왕복", dist: 3.0, level: "초급 · 35~45분", pros: "파도 없는 잔잔한 강변·입문/교육 최적", cons: "유람선·수상레저 통행로 양보 필수" },
+    { id: "sp-songjeong", name: "송정 연안 ↔ 구덕포 뷰", dist: 2.5, level: "초·중급 · 30~40분", pros: "투명한 에메랄드빛 수면·해안 절경", cons: "서퍼 구역과 거리 유지·동풍 너울 주의" },
+    { id: "sp-yeosu", name: "여수 웅천 친수공원 해변", dist: 2.2, level: "초급 · 28~38분", pros: "방파제 내만 유리판 장판·가족 체험 적합", cons: "여름 해파리·주변 요트 항로 확인" },
+    { id: "sp-hyeopjae", name: "제주 협재 ↔ 비양도 앞바다", dist: 3.5, level: "중·상급 · 45~65분", pros: "국내 최고 투명도·인생샷 포인트", cons: "풍속 4m/s 이하 장판일만 권장·조류 주의" }
+  ];
+  const CUSTOM_COURSES_KEY = "badaro_custom_courses";
+  function escHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  }
+  function loadCustomCourses() {
+    try {
+      const raw = localStorage.getItem(CUSTOM_COURSES_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch { return []; }
+  }
+  function saveCustomCourses(arr) {
+    try { localStorage.setItem(CUSTOM_COURSES_KEY, JSON.stringify(arr)); } catch {}
+  }
+  function getBaseCourses() {
+    if (currentSport === "surf") return SURF_COURSES;
+    if (currentSport === "sup") return SUP_COURSES;
+    return COURSES;
+  }
+  function getAllCourses() {
+    return [...getBaseCourses(), ...loadCustomCourses().map(c => ({ ...c, custom: true }))];
+  }
+  let selectedCourseId = COURSES[0].id;
+
+  function renderCourses() {
+    const el = document.getElementById("courseList");
+    if (!el) return;
+    const tEl = document.getElementById("courseCardTitle");
+    const sEl = document.getElementById("courseCardSub");
+    if (tEl && sEl) {
+      if (currentSport === "surf") {
+        tEl.textContent = "전국 추천 서핑 스팟 (탭해서 선택)";
+        sEl.textContent = "90~120분 세션 기준 · 난이도·특징 확인 후 시뮬레이터 연동";
+      } else if (currentSport === "sup") {
+        tEl.textContent = "전국 추천 SUP 코스 (탭해서 선택)";
+        sEl.textContent = "장판(풍속 ≤4m/s) 기준 예상 시간 · 탭하면 거리 자동 입력";
+      } else {
+        tEl.textContent = "부울경 추천 코스 (탭해서 선택)";
+        sEl.textContent = "장단점·난이도 확인 후 누르면 시뮬레이터 거리가 자동 입력돼요";
+      }
+    }
+    const all = getAllCourses();
+    if (!all.some(c => c.id === selectedCourseId)) selectedCourseId = all[0].id;
+    el.innerHTML = all.map(c => `
+      <div class="course-card ${c.id === selectedCourseId ? 'active' : ''}" data-cid="${escHtml(c.id)}">
+        <div class="course-top">
+          <div class="course-name">${escHtml(c.name)}${c.custom ? ' <span style="font-size:11px;font-weight:700;color:#0891b2;">[직접]</span>' : ''}</div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="course-dist">${Number(c.dist).toFixed(1)}km · ${escHtml(c.level)}</span>
+            ${c.custom ? `<button type="button" data-del="${escHtml(c.id)}" style="border:1px solid rgba(220,38,38,0.3);background:#fff;color:#b91c1c;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700;cursor:pointer;">삭제</button>` : ''}
+          </div>
+        </div>
+        <div class="course-meta">
+          <div class="course-pros">+ ${escHtml(c.pros || "직접 등록한 코스")}</div>
+          <div class="course-cons">- ${escHtml(c.cons || "입수 전 기상·물때·안전장비 확인")}</div>
+        </div>
+      </div>`).join("");
+    el.querySelectorAll("button[data-del]").forEach(btn => {
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const delId = btn.dataset.del;
+        const next = loadCustomCourses().filter(x => x.id !== delId);
+        saveCustomCourses(next);
+        if (selectedCourseId === delId) selectedCourseId = COURSES[0].id;
+        renderCourses();
+      });
+    });
+    el.querySelectorAll(".course-card").forEach(card => {
+      card.addEventListener("click", () => {
+        selectedCourseId = card.dataset.cid;
+        const c = getAllCourses().find(x => x.id === selectedCourseId);
+        if (c) document.getElementById("simDist").value = Number(c.dist).toFixed(1);
+        renderCourses();
+        calcSim();
+      });
+    });
+  }
+
+  const ccAddBtn = document.getElementById("ccAddBtn");
+  if (ccAddBtn) {
+    ccAddBtn.addEventListener("click", () => {
+      const name = (document.getElementById("ccName").value || "").trim();
+      const dist = Math.max(0.2, Math.min(20, Number(document.getElementById("ccDist").value) || 1.5));
+      const level = document.getElementById("ccLevel").value || "중급";
+      const pros = (document.getElementById("ccPros").value || "").trim();
+      const cons = (document.getElementById("ccCons").value || "").trim();
+      const msg = document.getElementById("ccMsg");
+      if (!name) {
+        if (msg) msg.textContent = "코스명을 입력해 주세요.";
+        return;
+      }
+      const id = "cc-" + Date.now();
+      const list = loadCustomCourses();
+      list.push({ id, name, dist, level, pros, cons });
+      saveCustomCourses(list);
+      selectedCourseId = id;
+      document.getElementById("simDist").value = dist.toFixed(1);
+      document.getElementById("ccName").value = "";
+      document.getElementById("ccPros").value = "";
+      document.getElementById("ccCons").value = "";
+      if (msg) msg.textContent = `"${name}" 코스가 저장되고 시뮬레이터 거리에 반영되었습니다.`;
+      renderCourses();
+      calcSim();
+    });
+  }
+
+  function calcSim() {
+    const dist = Math.max(0.2, Number(document.getElementById("simDist").value) || 1.5);
+    const people = Math.max(1, Number(document.getElementById("simPeople").value) || 1);
+    const age = Math.max(15, Number(document.getElementById("simAge").value) || 40);
+    const temp = Number(document.getElementById("simTemp").value) || 14;
+    const wave = Number(document.getElementById("simWave").value) || 0.5;
+    const gear = document.getElementById("simGear").value;
+    const beach = getBeach();
+    const wind = parseWindNum(beach ? beach.wind : "3.5");
+    const titleEl = document.getElementById("simCardTitle");
+    const subEl = document.getElementById("simCardSub");
+    const lblEl = document.getElementById("simResultLabel");
+
+    if (currentSport === "surf") {
+      if (titleEl) titleEl.textContent = "서핑 세션 시뮬레이터 (90분 기준)";
+      if (subEl) subEl.textContent = `${beach.name} 파고·혼잡도·수온 반영 기대 라이딩 추정치`;
+      if (lblEl) lblEl.textContent = "예상 라이딩 횟수 / 실제 탑승 시간";
+      const paddleOut = Math.round(Math.min(48, Math.max(18, 22 + wave * 9 + (age >= 50 ? 5 : 0))));
+      const waitMin = Math.round(Math.max(25, 90 - paddleOut - 6));
+      const crowdPenalty = people >= 15 ? 0.65 : people >= 8 ? 0.8 : 1.0;
+      const baseRides = wave <= 0.35 ? 4 : wave <= 0.6 ? 12 : wave <= 1.4 ? 18 : 11;
+      const rides = Math.max(2, Math.round(baseRides * crowdPenalty * (temp < 12 ? 0.85 : 1.0)));
+      const rideTotalMin = (rides * (wave >= 0.8 ? 0.35 : 0.25)).toFixed(1);
+      document.getElementById("simTime").textContent = `약 ${rides}회 · ${rideTotalMin}분`;
+      document.getElementById("simDetail").textContent =
+        `90분 세션: 패들아웃 ${paddleOut}분 · 라인업 대기 ${waitMin}분 · 실탑승 ${rideTotalMin}분`;
+      let warn = "※ 참고용 추정치입니다. 파도 주기·조류·이안류를 현장에서 재확인하세요.";
+      if (wave <= 0.35) warn = "⚠️ 장판(0.35m 이하): 파도가 약해 서핑 효율이 낮습니다. SUP나 바다수영을 추천해요.";
+      else if (wave > 1.8) warn = "⚠️ 큰 파도(1.8m 초과): 패들아웃 체력 소모가 크고 상급자 외 입수 자제를 권장합니다.";
+      else if (temp <= 12 && gear === "skin") warn = "⚠️ 12℃ 이하 맨몸 서핑 금지! 5mm 웻슈트·부츠·후드 착용 권장.";
+      document.getElementById("simWarn").textContent = warn;
+      return;
+    }
+
+    if (currentSport === "sup") {
+      if (titleEl) titleEl.textContent = "SUP 패들보드 소요시간 시뮬레이터";
+      if (subEl) subEl.textContent = `${beach.name} 실시간 풍속(${wind.toFixed(1)}m/s)·파고 반영 (역풍 보정)`;
+      if (lblEl) lblEl.textContent = "예상 총 패들링 시간 (왕복·휴식 포함)";
+      let kmh = 5.0; // standard recreational/inflatable SUP
+      if (gear === "fins") kmh = 5.8;
+      if (age >= 60) kmh -= 0.7;
+      else if (age >= 50) kmh -= 0.4;
+      if (wind >= 5.5) kmh *= 0.58;
+      else if (wind >= 3.5) kmh *= 0.76;
+      else if (wind >= 2.0) kmh *= 0.90;
+      if (wave > 0.4) kmh *= Math.max(0.6, 1 - (wave - 0.4) * 0.35);
+      const paddleMin = (dist / Math.max(1.8, kmh)) * 60;
+      const groupBuf = people > 1 ? Math.round(4 + Math.min(10, people * 0.6)) : 2;
+      const totalMin = Math.round(paddleMin + groupBuf);
+      document.getElementById("simTime").textContent = `약 ${totalMin}분`;
+      document.getElementById("simDetail").textContent =
+        `순수 패들 ${Math.round(paddleMin)}분 + 휴식 ${groupBuf}분 · 추정 속도 ${kmh.toFixed(1)}km/h (풍속 ${wind.toFixed(1)}m/s)`;
+      let warn = "※ 참고용 추정치입니다. SUP는 파고보다 바람(표류) 영향이 훨씬 큽니다.";
+      if (wind >= 6.0) warn = "⚠️ 강풍(6.0m/s 이상): 표류 위험 매우 큼! 서서 타지 말고 출수·리쉬 필수.";
+      else if (wave >= 0.6) warn = "⚠️ 파고 0.6m 이상: 초보 입수 자제 · 잔잔한 내만 포인트 추천.";
+      document.getElementById("simWarn").textContent = warn;
+      return;
+    }
+
+    if (titleEl) titleEl.textContent = "개인·팀 소요시간 시뮬레이터";
+    if (subEl) subEl.textContent = "수온·파고·인원·평균나이 기반 예상 완주 시간 (참고용 추정치)";
+    if (lblEl) lblEl.textContent = "예상 총 소요시간 (휴식 포함)";
+
+    // Base pace: sec per 100m
+    let pace100 = 135; // 2:15/100m general open-water avg
+    if (age >= 60) pace100 += 20;
+    else if (age >= 50) pace100 += 12;
+    else if (age >= 40) pace100 += 6;
+    else if (age <= 29) pace100 -= 8;
+
+    if (gear === "suit") pace100 -= 10;
+    else if (gear === "fins") pace100 -= 26;
+
+    // Wave slowdown
+    if (wave > 0.3) pace100 += (wave - 0.3) * 32;
+    // Cold water slowdown
+    if (temp < 16) pace100 += (16 - temp) * 2.2;
+    // Group pacing buffer
+    const groupFactor = people > 1 ? Math.min(0.24, Math.log2(people) * 0.06) : 0;
+    const swimMin = (dist * 10 * pace100 * (1 + groupFactor)) / 60;
+    const restMin = people > 1 ? Math.round(4 + dist * 2.5 + Math.min(10, people * 0.6)) : Math.round(dist * 1.5);
+    const totalMin = Math.round(swimMin + restMin);
+
+    document.getElementById("simTime").textContent = `약 ${totalMin}분`;
+    document.getElementById("simDetail").textContent =
+      `순수 수영 ${Math.round(swimMin)}분 + 합류·휴식 ${restMin}분 · 추정 페이스 ${Math.round(pace100 * (1 + groupFactor))}초/100m`;
+
+    let warn = "※ 참고용 추정치입니다. 입수 전 해경·기상청 공식 정보와 컨디션을 확인하세요.";
+    if (temp <= 12 && gear === "skin") warn = "⚠️ 12℃ 이하 맨몸 입수는 저체온증 위험이 매우 큽니다! 5mm 웻슈트·단시간 권장";
+    else if (wave >= 1.0) warn = "⚠️ 파고 1.0m 이상: 초보 입수 자제 · 연안 너울/이안류 주의!";
+    document.getElementById("simWarn").textContent = warn;
+  }
+
+  ["simDist","simPeople","simAge","simTemp","simWave","simGear"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("input", calcSim);
+  });
+
+  function renderAll() {
+    renderRegions();
+    renderBeaches();
+    renderSea();
+    renderGear();
+    renderCourses();
+    calcSim();
+    renderTimer();
+    renderLogs();
+    switchTab(currentTab);
+  }
+
+  // 내 프로필 (기기 저장) & 활동 로그 — 서버 계정 없음.
+  // 모든 저장은 사용자 탭/액션 시점에만 수행한다(페이지 로드 시 자동 쓰기 금지 — 미니앱 localStorage 리로드 방지).
+  const MY_PROFILE_KEY = "badaro_demo_profile"; // 기존 키 이름 유지(호환용)
+  const MY_PROFILE_LS_KEY = "ipsujeon_profile_v1"; // 내 프로필(기기 저장)
+  const ACTIVITY_LOG_KEY = "ipsujeon_activity_log_v1"; // 활동 로그(최대 100건 롤링)
+  const ACTIVITY_LOG_MAX = 100;
+  const SPORT_LABEL = { swim: "바다수영", surf: "서핑", sup: "SUP" };
+
+  function loadMyProfile() {
+    try {
+      const raw = localStorage.getItem(MY_PROFILE_LS_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    try {
+      const legacy = sessionStorage.getItem(MY_PROFILE_KEY);
+      return legacy ? JSON.parse(legacy) : null;
+    } catch { return null; }
+  }
+  function saveMyProfile(p) {
+    try {
+      if (p) localStorage.setItem(MY_PROFILE_LS_KEY, JSON.stringify(p));
+      else localStorage.removeItem(MY_PROFILE_LS_KEY);
+    } catch {}
+    try {
+      if (p) sessionStorage.setItem(MY_PROFILE_KEY, JSON.stringify(p));
+      else sessionStorage.removeItem(MY_PROFILE_KEY);
+    } catch {}
+  }
+
+  function loadActivityLog() {
+    try {
+      const raw = localStorage.getItem(ACTIVITY_LOG_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch { return []; }
+  }
+  // 사용자 탭/액션 핸들러에서만 호출할 것! (로드 시 자동 호출 금지)
+  function logActivity(type, text, extra) {
+    try {
+      const arr = loadActivityLog();
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      arr.push(Object.assign({
+        ts: now.getTime(),
+        date: `${now.getFullYear()}.${pad(now.getMonth()+1)}.${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`,
+        type,
+        text
+      }, extra || {}));
+      while (arr.length > ACTIVITY_LOG_MAX) arr.shift();
+      localStorage.setItem(ACTIVITY_LOG_KEY, JSON.stringify(arr));
+      renderActivityLog();
+    } catch {}
+  }
+
+  function downloadJson(filename, obj) {
+    try {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      return true;
+    } catch { return false; }
+  }
+
+  function renderActivityLog() {
+    const listEl = document.getElementById("myActivityList");
+    const cntEl = document.getElementById("myLogCount");
+    if (!listEl) return;
+    const rows = loadActivityLog().slice().reverse();
+    if (cntEl) cntEl.textContent = `${rows.length}건`;
+    if (!rows.length) {
+      listEl.innerHTML = `<div class="my-activity-empty">아직 활동 로그가 없습니다.</div>`;
+      return;
+    }
+    listEl.innerHTML = rows.map(r => `<div class="my-activity-row"><span class="my-activity-date">${escHtml(r.date || "")}</span><span>${escHtml(r.text || "")}</span></div>`).join("");
+  }
+  function refreshMyButton() {
+    const btn = document.getElementById("myOpenBtn");
+    if (!btn) return;
+    const p = loadMyProfile();
+    if (p && p.nick) {
+      btn.textContent = p.nick.slice(0, 6);
+      btn.classList.add("signed");
+    } else {
+      btn.textContent = "내 프로필";
+      btn.classList.remove("signed");
+    }
+  }
+  function refreshMySheet() {
+    const p = loadMyProfile();
+    const title = document.getElementById("mySheetTitle");
+    const logoutBtn = document.getElementById("myLogoutBtn");
+    const saveBtn = document.getElementById("mySaveBtn");
+    if (p && p.nick) {
+      if (title) title.textContent = `${p.nick}님의 프로필 (기기 저장)`;
+      document.getElementById("myNick").value = p.nick || "";
+      document.getElementById("mySport").value = p.sport || currentSport || "swim";
+      document.getElementById("myClub").value = p.club || "";
+      document.getElementById("myHomeBeach").value = p.homeBeach || "해운대";
+      document.getElementById("myGoalKm").value = p.goalKm || 50;
+      document.getElementById("myDevice").value = p.device || "미선택";
+      if (saveBtn) saveBtn.textContent = "프로필 수정 저장";
+      if (logoutBtn) logoutBtn.style.display = "inline-flex";
+    } else {
+      if (title) title.textContent = "내 프로필 · 기기 저장";
+      document.getElementById("mySport").value = currentSport || "swim";
+      if (saveBtn) saveBtn.textContent = "프로필 저장 (이 기기에만)";
+      if (logoutBtn) logoutBtn.style.display = "none";
+    }
+    renderActivityLog();
+
+    let logCount = 0;
+    let totalM = 0;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("swim_log_")) {
+          const item = JSON.parse(localStorage.getItem(k) || "{}");
+          logCount += 1;
+          totalM += Number(item.distM) || 0;
+        }
+      }
+    } catch {}
+    const totalKm = totalM / 1000;
+    const goalKm = Math.max(1, Number(document.getElementById("myGoalKm").value) || 50);
+    const pct = Math.min(100, Math.round((totalKm / goalKm) * 100));
+    let customCnt = 0;
+    try {
+      const arr = JSON.parse(localStorage.getItem("badaro_custom_courses") || "[]");
+      customCnt = Array.isArray(arr) ? arr.length : 0;
+    } catch {}
+    document.getElementById("myStatCount").textContent = `${logCount}회`;
+    document.getElementById("myStatDist").textContent = `${totalKm.toFixed(1)}km`;
+    document.getElementById("myStatCourses").textContent = `${customCnt}개`;
+    document.getElementById("myGoalText").textContent = `${pct}% (목표 ${goalKm}km)`;
+    document.getElementById("myGoalFill").style.width = `${pct}%`;
+  }
+
+  const myBackdrop = document.getElementById("myBackdrop");
+  const myOpenBtn = document.getElementById("myOpenBtn");
+  const myCloseBtn = document.getElementById("myCloseBtn");
+  const mySaveBtn = document.getElementById("mySaveBtn");
+  const myLogoutBtn = document.getElementById("myLogoutBtn");
+  const myMsg = document.getElementById("myMsg");
+
+  if (myOpenBtn && myBackdrop) {
+    myOpenBtn.addEventListener("click", () => {
+      if (myMsg) myMsg.textContent = "";
+      refreshMySheet();
+      myBackdrop.classList.add("open");
+    });
+  }
+  if (myCloseBtn && myBackdrop) {
+    myCloseBtn.addEventListener("click", () => myBackdrop.classList.remove("open"));
+  }
+  if (myBackdrop) {
+    myBackdrop.addEventListener("click", (ev) => {
+      if (ev.target === myBackdrop) myBackdrop.classList.remove("open");
+    });
+  }
+  if (mySaveBtn) {
+    mySaveBtn.addEventListener("click", () => {
+      const nick = (document.getElementById("myNick").value || "").trim();
+      if (!nick) {
+        if (myMsg) myMsg.textContent = "닉네임을 입력해 주세요.";
+        return;
+      }
+      const sport = document.getElementById("mySport").value || "swim";
+      const p = {
+        nick,
+        sport,
+        club: (document.getElementById("myClub").value || "").trim(),
+        homeBeach: document.getElementById("myHomeBeach").value || "해운대",
+        goalKm: Math.max(1, Number(document.getElementById("myGoalKm").value) || 50),
+        device: document.getElementById("myDevice").value || "미선택",
+        savedAt: new Date().toISOString()
+      };
+      saveMyProfile(p);
+      if (currentSport !== sport) {
+        currentSport = sport;
+        sessionStorage.setItem("badaro_mode", currentSport);
+        renderAll();
+      }
+      logActivity("profile", `내 프로필 저장 · ${nick} / ${SPORT_LABEL[sport] || sport} / ${p.homeBeach}`);
+      refreshMyButton();
+      refreshMySheet();
+      if (myMsg) myMsg.textContent = `"${nick}" 프로필이 이 기기에 저장되었습니다.`;
+    });
+  }
+  if (myLogoutBtn) {
+    myLogoutBtn.addEventListener("click", () => {
+      saveMyProfile(null);
+      document.getElementById("myNick").value = "";
+      document.getElementById("mySport").value = currentSport || "swim";
+      document.getElementById("myClub").value = "";
+      refreshMyButton();
+      refreshMySheet();
+      if (myMsg) myMsg.textContent = "저장된 프로필을 비웠습니다. (출수 기록은 그대로 유지)";
+    });
+  }
+
+  // 활동 로그 · JSON 내보내기 · 전체 데이터 삭제 (모든 저장은 버튼 탭 시점에만)
+  const myExportLogBtn = document.getElementById("myExportLogBtn");
+  const myExportJsonBtn = document.getElementById("myExportJsonBtn");
+  const myClearLogBtn = document.getElementById("myClearLogBtn");
+  const myDeleteAllBtn = document.getElementById("myDeleteAllBtn");
+  const myDeleteConfirmBox = document.getElementById("myDeleteConfirmBox");
+  const myDeleteConfirmBtn = document.getElementById("myDeleteConfirmBtn");
+  const myDeleteCancelBtn = document.getElementById("myDeleteCancelBtn");
+  let clearLogArmed = false;
+  let clearLogTimer = null;
+
+  function stampNow() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+  }
+
+  if (myExportLogBtn) {
+    myExportLogBtn.addEventListener("click", () => {
+      const rows = loadActivityLog();
+      if (!rows.length) {
+        if (myMsg) myMsg.textContent = "내보낼 활동 로그가 없습니다.";
+        return;
+      }
+      const ok = downloadJson(`ipsujeon-activity-log-${stampNow()}.json`, {
+        app: "입수전 - 바다수영·서핑·SUP",
+        kind: "activity-log",
+        exportedAt: new Date().toISOString(),
+        count: rows.length,
+        log: rows
+      });
+      if (myMsg) myMsg.textContent = ok ? `활동 로그 ${rows.length}건을 JSON으로 내보냈습니다.` : "내보내기에 실패했습니다.";
+    });
+  }
+
+  if (myExportJsonBtn) {
+    myExportJsonBtn.addEventListener("click", () => {
+      const profile = loadMyProfile();
+      const swimLogs = getSavedLogs().map(r => { const o = Object.assign({}, r); delete o.key; return o; });
+      let courses = [];
+      try { courses = JSON.parse(localStorage.getItem("badaro_custom_courses") || "[]"); } catch {}
+      const payload = {
+        app: "입수전 - 바다수영·서핑·SUP",
+        kind: "full-backup",
+        exportedAt: new Date().toISOString(),
+        note: "이 파일은 기기 저장 데이터의 백업입니다. 서버 계정 데이터가 아닙니다.",
+        profile: profile || null,
+        activityLog: loadActivityLog(),
+        swimLogs,
+        customCourses: Array.isArray(courses) ? courses : []
+      };
+      const ok = downloadJson(`ipsujeon-backup-${stampNow()}.json`, payload);
+      if (myMsg) myMsg.textContent = ok ? "기기 저장 데이터 전체를 JSON으로 내보냈습니다." : "내보내기에 실패했습니다.";
+    });
+  }
+
+  if (myClearLogBtn) {
+    myClearLogBtn.addEventListener("click", () => {
+      if (!clearLogArmed) {
+        clearLogArmed = true;
+        myClearLogBtn.textContent = "한 번 더 누르면 삭제";
+        myClearLogBtn.classList.add("confirm");
+        clearLogTimer = setTimeout(() => {
+          clearLogArmed = false;
+          myClearLogBtn.textContent = "로그 전체 삭제";
+          myClearLogBtn.classList.remove("confirm");
+        }, 3000);
+        return;
+      }
+      clearTimeout(clearLogTimer);
+      clearLogArmed = false;
+      myClearLogBtn.textContent = "로그 전체 삭제";
+      myClearLogBtn.classList.remove("confirm");
+      try { localStorage.removeItem(ACTIVITY_LOG_KEY); } catch {}
+      renderActivityLog();
+      if (myMsg) myMsg.textContent = "활동 로그를 모두 삭제했습니다.";
+    });
+  }
+
+  function wipeAllDeviceData() {
+    // 이 앱이 기기에 저장한 값만 삭제 (기존 키 이름 그대로, 다른 앱 데이터는 건드리지 않음)
+    try {
+      const lsKeys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        if (k === MY_PROFILE_LS_KEY || k === ACTIVITY_LOG_KEY || k === "badaro_custom_courses" || k === "badaro_mode" || k.startsWith("swim_log_") || k.startsWith("badaro_splash_hide_") || k.startsWith("ipsujeon_")) lsKeys.push(k);
+      }
+      lsKeys.forEach(k => localStorage.removeItem(k));
+      const ssKeys = [];
+      for (let i = 0; i < sessionStorage.length; i++) {
+        const k = sessionStorage.key(i);
+        if (!k) continue;
+        if (k === MY_PROFILE_KEY || k === "badaro_mode" || k.startsWith("badaro_splash_hide_") || k.startsWith("swim_selected_")) ssKeys.push(k);
+      }
+      ssKeys.forEach(k => sessionStorage.removeItem(k));
+    } catch {}
+    currentSport = "swim";
+    currentBeachId = "haeundae";
+    currentRegion = "전체";
+    currentTab = "sea";
+    clearInterval(timerHandle);
+    timerHandle = null;
+    remainSec = targetSec;
+    elapsedSec = 0;
+    try { renderAll(); } catch {}
+    try {
+      sessionStorage.removeItem("swim_selected_tab");
+      sessionStorage.removeItem("swim_selected_beach");
+      sessionStorage.removeItem("badaro_mode");
+    } catch {}
+  }
+
+  if (myDeleteAllBtn && myDeleteConfirmBox) {
+    myDeleteAllBtn.addEventListener("click", () => {
+      myDeleteConfirmBox.style.display = "block";
+      myDeleteAllBtn.style.display = "none";
+    });
+  }
+  if (myDeleteCancelBtn && myDeleteConfirmBox) {
+    myDeleteCancelBtn.addEventListener("click", () => {
+      myDeleteConfirmBox.style.display = "none";
+      if (myDeleteAllBtn) myDeleteAllBtn.style.display = "block";
+    });
+  }
+  if (myDeleteConfirmBtn) {
+    myDeleteConfirmBtn.addEventListener("click", () => {
+      wipeAllDeviceData();
+      if (myDeleteConfirmBox) myDeleteConfirmBox.style.display = "none";
+      if (myDeleteAllBtn) myDeleteAllBtn.style.display = "block";
+      const nickEl = document.getElementById("myNick");
+      const clubEl = document.getElementById("myClub");
+      if (nickEl) nickEl.value = "";
+      if (clubEl) clubEl.value = "";
+      const sportEl = document.getElementById("mySport");
+      if (sportEl) sportEl.value = "swim";
+      refreshMyButton();
+      refreshMySheet();
+      if (myMsg) myMsg.textContent = "이 기기에 저장된 모든 데이터를 삭제했습니다.";
+    });
+  }
+
+  refreshMyButton();
+
+  renderAll();
+
+  // Opening Splash Popup: 입수전 - 3초 브리핑
+  try {
+    const modal = document.getElementById("splashModal");
+    const hideChk = document.getElementById("splashHideToday");
+    const startBtn = document.getElementById("splashStartBtn");
+    const wEl = document.getElementById("splashWeatherText");
+    const todayKey = "badaro_splash_hide_" + new Date().toISOString().slice(0, 10);
+    if (wEl) {
+      const badgeEl = document.querySelector(".proto-badge");
+      const badgeTxt = badgeEl ? badgeEl.textContent.trim() : "최신 실측";
+      const wbEl = document.getElementById("splashWeatherBadge");
+      if (wbEl) wbEl.textContent = badgeTxt;
+      const busan = (typeof BEACHES !== "undefined" && BEACHES.find) ? BEACHES.find(b => b.id === "haeundae") : null;
+      const jeju = (typeof BEACHES !== "undefined" && BEACHES.find) ? BEACHES.find(b => b.id === "hamdeok") : null;
+      const tempPart = (busan && jeju)
+        ? `부산 ${busan.temp}℃ · 제주 ${jeju.temp}℃`
+        : "전국 15개 해변 연동";
+      wEl.textContent = `${tempPart} · 입수 전 파고·바람·기상특보 확인`;
+    }
+    if (modal && sessionStorage.getItem(todayKey) === "1") {
+      modal.classList.add("hidden");
+    }
+    if (startBtn && modal) {
+      startBtn.addEventListener("click", () => {
+        if (hideChk && hideChk.checked) {
+          try { sessionStorage.setItem(todayKey, "1"); } catch {}
+        }
+        modal.classList.add("hidden");
+        const sb = getBeach();
+        logActivity("app_open", `앱 열기 · 3초 브리핑 확인 · ${sb.name}`);
+      });
+    }
+  } catch {}
+})();
+</script>
+<script>
+// PWA 서비스 워커 등록 (Netlify 배포본 전용)
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>

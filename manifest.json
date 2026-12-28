@@ -1,0 +1,36 @@
+{
+  "id": "/",
+  "name": "입수전 - 바다수영·서핑·SUP",
+  "short_name": "입수전",
+  "description": "입수 전 3초! 전국 15개 해변 실측 수온·물때·파고·바람 — 바다수영·서핑·SUP",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F3F6F8",
+  "theme_color": "#0A2530",
+  "categories": ["sports", "weather"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
