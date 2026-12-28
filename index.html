@@ -91,7 +91,7 @@
   }
   body {
     min-height: 100vh;
-    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
   }
 
   .wrap {
@@ -677,7 +677,7 @@
     border: 0;
     border-top: 1px solid rgba(10, 37, 48, 0.09);
     border-radius: 16px 16px 0 0;
-    padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+    padding: 6px 6px calc(16px + env(safe-area-inset-bottom));
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     gap: 2px;
@@ -1532,6 +1532,10 @@
         </div>
         <div class="splash-card-body">동반 입수 · 쓰레기 되가져가기 · 다회용 텀블러</div>
       </div>
+    </div>
+    <div id="pwaInstallBox" style="display:none;margin:0 18px 12px;padding:10px 12px;border-radius:14px;background:rgba(0,124,145,0.09);border:1px solid rgba(0,124,145,0.22);">
+      <button type="button" id="pwaInstallBtn" style="width:100%;min-height:44px;border:0;border-radius:12px;background:linear-gradient(135deg,#007c91,#0b5b73);color:#fff;font-weight:800;font-size:14px;letter-spacing:-0.01em;cursor:pointer;">📲 홈 화면에 앱으로 설치 (1초)</button>
+      <div id="pwaInstallHint" style="font-size:11.5px;color:#355664;text-align:center;margin-top:6px;line-height:1.4;">버튼 한 번 누르면 바로 앱 아이콘이 생겨요!</div>
     </div>
     <div class="splash-foot">
       <label class="splash-hide">
@@ -3940,10 +3944,62 @@
 })();
 </script>
 <script>
-// GA4 익명 이벤트 — 앱 설치 완료 · 쿠팡 제휴 링크 클릭(구역 라벨만)
-window.addEventListener("appinstalled", function () {
-  ipsujeonTrack("ipsujeon_install", {});
-});
+// 1초 앱 설치 (beforeinstallprompt + iOS 안내 + standalone 자동 숨김)
+(function () {
+  var deferredPrompt = null;
+  var isStandalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  var box = document.getElementById("pwaInstallBox");
+  var btn = document.getElementById("pwaInstallBtn");
+  var hint = document.getElementById("pwaInstallHint");
+
+  function showBox(label, sub) {
+    if (isStandalone || !box || !btn || !hint) return;
+    btn.textContent = label;
+    hint.textContent = sub;
+    box.style.display = "block";
+  }
+
+  if (!isStandalone) {
+    if (isIOS) {
+      showBox("📲 아이폰 홈 화면에 추가하는 법", "하단 공유(↑) 버튼 → [홈 화면에 추가] 선택!");
+    } else {
+      showBox("📲 홈 화면에 앱으로 설치 (1초)", "누르면 설치 창이 바로 열려요! (안 열리면 우측 상단 ⋮ → 앱 설치)");
+    }
+  }
+
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    showBox("📲 홈 화면에 앱으로 설치 (1초)", "버튼 한 번 누르면 바로 앱 아이콘이 생겨요!");
+  });
+
+  if (btn) {
+    btn.addEventListener("click", function () {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function (choice) {
+          if (choice && choice.outcome === "accepted") {
+            ipsujeonTrack("ipsujeon_install", {});
+            if (box) box.style.display = "none";
+          }
+          deferredPrompt = null;
+        }).catch(function () { deferredPrompt = null; });
+      } else if (isIOS) {
+        if (hint) hint.textContent = "사파리 하단 공유(↑) → [홈 화면에 추가]를 눌러 주세요!";
+      } else {
+        if (hint) hint.textContent = "크롬 우측 상단 ⋮ → [홈 화면에 추가] 또는 [앱 설치]를 눌러 주세요!";
+      }
+    });
+  }
+
+  window.addEventListener("appinstalled", function () {
+    isStandalone = true;
+    if (box) box.style.display = "none";
+    ipsujeonTrack("ipsujeon_install", {});
+  });
+})();
+// GA4 익명 이벤트 — 쿠팡 제휴 링크 클릭(구역 라벨만)
 document.addEventListener("click", function (ev) {
   try {
     var a = ev.target && ev.target.closest ? ev.target.closest('a[href*="link.coupang.com"]') : null;
