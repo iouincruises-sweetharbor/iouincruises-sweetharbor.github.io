@@ -765,7 +765,6 @@
   .watch-link-msg { min-height: 0; font-size: 11px; font-weight: 700; color: #065b6b; line-height: 1.45; margin: -2px 0 8px; word-break: keep-all; }
   .watch-link-msg:empty { display: none; }
   .watch-link-msg.err { color: #b03a12; }
-  .watch-link-note { margin: 0 0 10px; font-size: 10.5px; line-height: 1.45; color: var(--ink-muted); word-break: keep-all; }
   .info-item {
     border: 1px solid var(--line); border-radius: 13px; background: var(--surface-soft);
     padding: 12px; margin-bottom: 9px;
@@ -2094,11 +2093,9 @@
           <input type="file" id="watchGpxInput" accept=".gpx,application/gpx+xml,text/xml" style="display:none;" />
         </div>
         <div class="watch-link-msg" id="watchLinkMsg" aria-live="polite"></div>
-        <p class="watch-link-note">※ 웹앱 보안상 블루투스 자동 수신 불가 · GPX 파일 연동 지원 (Health Connect는 v2 예정)</p>
         <button class="action-btn save" id="saveWatchBtn" style="width:100%;" type="button">💾 워치 기록 저장</button>
         <div class="backup-row">
           <button id="exportCsvBtn" type="button">📥 CSV 백업</button>
-          <button id="jumpWatchGearBtn" type="button">⌚ 워치 보기</button>
         </div>
       </div>
 
@@ -3868,15 +3865,6 @@
         }
       };
       reader.readAsArrayBuffer(file);
-    });
-  }
-
-  const jumpWatchBtn = document.getElementById("jumpWatchGearBtn");
-  if (jumpWatchBtn) {
-    jumpWatchBtn.addEventListener("click", () => {
-      const gearBtn = document.querySelector('.tab-btn[data-tab="gear"]');
-      if (gearBtn) gearBtn.click();
-      window.scrollTo({ top: 0, behavior: "smooth" });
     });
   }
 
