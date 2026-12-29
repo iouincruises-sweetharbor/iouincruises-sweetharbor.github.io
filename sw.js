@@ -1,9 +1,9 @@
-/* 입수전 - 바다수영·서핑·SUP · 최소 서비스 워커 (2026-12-29 · 랭킹 v2)
+/* 입수전 - 바다수영·서핑·SUP · 최소 서비스 워커 (2026-12-30 · 해변별 주변 쿠팡 링크)
  * - HTML/문서: 네트워크 우선 → 실패 시 캐시 폴백 (매일 갱신되는 실측 데이터가 바로 반영되도록)
  * - 같은 출처 이미지·아이콘·랭킹 모듈: 캐시 우선 → 없으면 네트워크 후 캐시 저장
  * - 외부 출처(쿠팡·지도·OpenStreetMap·Firebase 등) 요청은 가로채지 않음
  */
-const CACHE_NAME = "ipsujeon-shell-v9";
+const CACHE_NAME = "ipsujeon-shell-v10";
 
 const SHELL = [
   "index.html",
