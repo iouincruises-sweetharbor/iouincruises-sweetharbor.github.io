@@ -822,6 +822,7 @@
   }
   .static-beach-link { display: none !important; }
   .static-beach-link.active { display: inline-flex !important; }
+  .lc-beach[hidden] { display: none !important; }
   .info-title-link {
     color: inherit; text-decoration: none; display: inline-flex; align-items: center;
     flex: 1; min-height: 44px; font-weight: 800;
@@ -2271,28 +2272,347 @@
   <section class="tab-panel" id="panel-local">
     <div class="grid">
       <div class="card" id="localCoupangCard">
-        <h3 class="card-title" id="localCoupangTitle">♨️ (추천) 해운대 맛집 · 사우나 · 숙소</h3>
-        <p class="card-sub">※ 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
-        <div class="info-item" id="lcFoodItem">
-          <div class="info-head">
-            <a class="info-thumb-link" id="lcFoodThumb" href="https://link.coupang.com/a/jSK8PBq3Do"><img class="info-thumb" id="lcFoodImg" src="assets/local/haeundae-food.jpg" alt="해운대 맛집" /></a>
-            <h4><a class="info-title-link" id="lcFoodTitle" href="https://link.coupang.com/a/jSK8PBq3Do">🍜 해운대 맛집</a></h4>
+        <!-- 주변·지원 추천 카테고리: 해변별 15개 정적 블록. 피클 미니앱은 파일에 적어 둔 평범한 정적 링크만 외부 링크로 열기 때문에
+             href·이미지·제목을 JS로 바꾸지 않는다. 해변을 바꿀 때 JS는 .lc-beach 블록의 hidden 토글만 한다. -->
+        <div class="lc-beach" data-beach="haeundae" hidden>
+          <h3 class="card-title">♨️ (추천) 해운대 맛집 · 사우나 · 숙소</h3>
+          <p class="card-sub">※ 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK8PBq3Do"><img class="info-thumb" src="assets/local/haeundae-food.jpg" alt="해운대 맛집" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK8PBq3Do">🍜 해운대 맛집</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK8PBq3Do">쿠팡에서 보기 →</a>
           </div>
-          <a class="ask-link" id="lcFoodBtn" href="https://link.coupang.com/a/jSK8PBq3Do">쿠팡에서 보기 →</a>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK8M4MNGu"><img class="info-thumb" src="assets/local/haeundae-sauna.jpg" alt="해운대 사우나" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK8M4MNGu">♨️ 해운대 사우나</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK8M4MNGu">쿠팡에서 보기 →</a>
+          </div>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK8KjAmoS"><img class="info-thumb" src="assets/local/haeundae-stay.jpg" alt="해운대 숙소" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK8KjAmoS">🏨 해운대 숙소</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK8KjAmoS">쿠팡에서 보기 →</a>
+          </div>
         </div>
-        <div class="info-item" id="lcSaunaItem">
-          <div class="info-head">
-            <a class="info-thumb-link" id="lcSaunaThumb" href="https://link.coupang.com/a/jSK8M4MNGu"><img class="info-thumb" id="lcSaunaImg" src="assets/local/haeundae-sauna.jpg" alt="해운대 사우나" /></a>
-            <h4><a class="info-title-link" id="lcSaunaTitle" href="https://link.coupang.com/a/jSK8M4MNGu">♨️ 해운대 사우나</a></h4>
+        <div class="lc-beach" data-beach="gwangan" hidden>
+          <h3 class="card-title">♨️ (추천) 광안리 맛집 · 사우나 · 숙소</h3>
+          <p class="card-sub">※ 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK8Yt6RYy"><img class="info-thumb" src="assets/local/gwangan-food.jpg" alt="광안리 맛집" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK8Yt6RYy">🍜 광안리 맛집</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK8Yt6RYy">쿠팡에서 보기 →</a>
           </div>
-          <a class="ask-link" id="lcSaunaBtn" href="https://link.coupang.com/a/jSK8M4MNGu">쿠팡에서 보기 →</a>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK8VigsjA"><img class="info-thumb" src="assets/local/gwangan-sauna.jpg" alt="광안리 사우나" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK8VigsjA">♨️ 광안리 사우나</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK8VigsjA">쿠팡에서 보기 →</a>
+          </div>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK8SD0yia"><img class="info-thumb" src="assets/local/gwangan-stay.jpg" alt="광안리 숙소" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK8SD0yia">🏨 광안리 숙소</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK8SD0yia">쿠팡에서 보기 →</a>
+          </div>
         </div>
-        <div class="info-item" id="lcStayItem">
-          <div class="info-head">
-            <a class="info-thumb-link" id="lcStayThumb" href="https://link.coupang.com/a/jSK8KjAmoS"><img class="info-thumb" id="lcStayImg" src="assets/local/haeundae-stay.jpg" alt="해운대 숙소" /></a>
-            <h4><a class="info-title-link" id="lcStayTitle" href="https://link.coupang.com/a/jSK8KjAmoS">🏨 해운대 숙소</a></h4>
+        <div class="lc-beach" data-beach="songjeong" hidden>
+          <h3 class="card-title">♨️ (추천) 송정 맛집 · 사우나 · 숙소</h3>
+          <p class="card-sub">※ 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK86cYapo"><img class="info-thumb" src="assets/local/songjeong-food.jpg" alt="송정 맛집" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK86cYapo">🍜 송정 맛집</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK86cYapo">쿠팡에서 보기 →</a>
           </div>
-          <a class="ask-link" id="lcStayBtn" href="https://link.coupang.com/a/jSK8KjAmoS">쿠팡에서 보기 →</a>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK83yEJWK"><img class="info-thumb" src="assets/local/songjeong-sauna.jpg" alt="송정 사우나" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK83yEJWK">♨️ 송정 사우나</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK83yEJWK">쿠팡에서 보기 →</a>
+          </div>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK8007mKW"><img class="info-thumb" src="assets/local/songjeong-stay.jpg" alt="송정 숙소" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK8007mKW">🏨 송정 숙소</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK8007mKW">쿠팡에서 보기 →</a>
+          </div>
+        </div>
+        <div class="lc-beach" data-beach="dadaepo" hidden>
+          <h3 class="card-title">♨️ (추천) 다대포 맛집 · 사우나 · 숙소</h3>
+          <p class="card-sub">※ 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK9eojb8C"><img class="info-thumb" src="assets/local/dadaepo-food.jpg" alt="다대포 맛집" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK9eojb8C">🍜 다대포 맛집</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK9eojb8C">쿠팡에서 보기 →</a>
+          </div>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK9a7lZ8u"><img class="info-thumb" src="assets/local/dadaepo-sauna.jpg" alt="다대포 사우나" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK9a7lZ8u">♨️ 다대포 사우나</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK9a7lZ8u">쿠팡에서 보기 →</a>
+          </div>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK88EAhIy"><img class="info-thumb" src="assets/local/dadaepo-stay.jpg" alt="다대포 숙소" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK88EAhIy">🏨 다대포 숙소</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK88EAhIy">쿠팡에서 보기 →</a>
+          </div>
+        </div>
+        <div class="lc-beach" data-beach="ilgwang" hidden>
+          <h3 class="card-title">♨️ (추천) 일광 맛집 · 사우나 · 숙소</h3>
+          <p class="card-sub">※ 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK9l26gsC"><img class="info-thumb" src="assets/local/ilgwang-food.jpg" alt="일광 맛집" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK9l26gsC">🍜 일광 맛집</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK9l26gsC">쿠팡에서 보기 →</a>
+          </div>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK9js0u6e"><img class="info-thumb" src="assets/local/ilgwang-sauna.jpg" alt="일광 사우나" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK9js0u6e">♨️ 일광 사우나</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK9js0u6e">쿠팡에서 보기 →</a>
+          </div>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK9g1s1uu"><img class="info-thumb" src="assets/local/ilgwang-stay.jpg" alt="일광 숙소" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK9g1s1uu">🏨 일광 숙소</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK9g1s1uu">쿠팡에서 보기 →</a>
+          </div>
+        </div>
+        <div class="lc-beach" data-beach="imnang" hidden>
+          <h3 class="card-title">♨️ (추천) 임랑 맛집 · 숙소</h3>
+          <p class="card-sub">※ 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK9t2HTzg"><img class="info-thumb" src="assets/local/imnang-food.jpg" alt="임랑 맛집" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK9t2HTzg">🍜 임랑 맛집</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK9t2HTzg">쿠팡에서 보기 →</a>
+          </div>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK9oEc3dA"><img class="info-thumb" src="assets/local/imnang-stay.jpg" alt="임랑 숙소" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK9oEc3dA">🏨 임랑 숙소</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK9oEc3dA">쿠팡에서 보기 →</a>
+          </div>
+        </div>
+        <div class="lc-beach" data-beach="jinha" hidden>
+          <h3 class="card-title">♨️ (추천) 진하 맛집 · 숙소</h3>
+          <p class="card-sub">※ 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK9BCcqHY"><img class="info-thumb" src="assets/local/jinha-food.jpg" alt="진하 맛집" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK9BCcqHY">🍜 진하 맛집</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK9BCcqHY">쿠팡에서 보기 →</a>
+          </div>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK9wA539g"><img class="info-thumb" src="assets/local/jinha-stay.jpg" alt="진하 숙소" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK9wA539g">🏨 진하 숙소</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK9wA539g">쿠팡에서 보기 →</a>
+          </div>
+        </div>
+        <div class="lc-beach" data-beach="gyeongpo" hidden>
+          <h3 class="card-title">♨️ (추천) 경포 맛집 · 사우나 · 숙소</h3>
+          <p class="card-sub">※ 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK9I4b1lk"><img class="info-thumb" src="assets/local/gyeongpo-food.jpg" alt="경포 맛집" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK9I4b1lk">🍜 경포 맛집</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK9I4b1lk">쿠팡에서 보기 →</a>
+          </div>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK9GzVVyC"><img class="info-thumb" src="assets/local/gyeongpo-sauna.jpg" alt="경포 사우나" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK9GzVVyC">♨️ 경포 사우나</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK9GzVVyC">쿠팡에서 보기 →</a>
+          </div>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK9D5h36G"><img class="info-thumb" src="assets/local/gyeongpo-stay.jpg" alt="경포 숙소" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK9D5h36G">🏨 경포 숙소</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK9D5h36G">쿠팡에서 보기 →</a>
+          </div>
+        </div>
+        <div class="lc-beach" data-beach="sokcho" hidden>
+          <h3 class="card-title">♨️ (추천) 속초 맛집 · 사우나 · 숙소</h3>
+          <p class="card-sub">※ 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK9QWfQ3U"><img class="info-thumb" src="assets/local/sokcho-food.jpg" alt="속초 맛집" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK9QWfQ3U">🍜 속초 맛집</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK9QWfQ3U">쿠팡에서 보기 →</a>
+          </div>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK9OcvJhk"><img class="info-thumb" src="assets/local/sokcho-sauna.jpg" alt="속초 사우나" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK9OcvJhk">♨️ 속초 사우나</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK9OcvJhk">쿠팡에서 보기 →</a>
+          </div>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK9LAKGZg"><img class="info-thumb" src="assets/local/sokcho-stay.jpg" alt="속초 숙소" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK9LAKGZg">🏨 속초 숙소</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK9LAKGZg">쿠팡에서 보기 →</a>
+          </div>
+        </div>
+        <div class="lc-beach" data-beach="sangju" hidden>
+          <h3 class="card-title">♨️ (추천) 남해 상주 맛집 · 숙소</h3>
+          <p class="card-sub">※ 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK9YVihUq"><img class="info-thumb" src="assets/local/sangju-food.jpg" alt="남해 상주 맛집" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK9YVihUq">🍜 남해 상주 맛집</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK9YVihUq">쿠팡에서 보기 →</a>
+          </div>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK9Toy4MS"><img class="info-thumb" src="assets/local/sangju-stay.jpg" alt="남해 상주 숙소" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK9Toy4MS">🏨 남해 상주 숙소</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK9Toy4MS">쿠팡에서 보기 →</a>
+          </div>
+        </div>
+        <div class="lc-beach" data-beach="yeosu" hidden>
+          <h3 class="card-title">♨️ (추천) 여수 만성리 맛집 · 숙소</h3>
+          <p class="card-sub">※ 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK96NkANg"><img class="info-thumb" src="assets/local/yeosu-food.jpg" alt="여수 만성리 맛집" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK96NkANg">🍜 여수 만성리 맛집</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK96NkANg">쿠팡에서 보기 →</a>
+          </div>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK91ILwey"><img class="info-thumb" src="assets/local/yeosu-stay.jpg" alt="여수 만성리 숙소" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK91ILwey">🏨 여수 만성리 숙소</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK91ILwey">쿠팡에서 보기 →</a>
+          </div>
+        </div>
+        <div class="lc-beach" data-beach="daecheon" hidden>
+          <h3 class="card-title">♨️ (추천) 대천 맛집 · 숙소</h3>
+          <p class="card-sub">※ 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSLaeQlpsG"><img class="info-thumb" src="assets/local/daecheon-food.jpg" alt="대천 맛집" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSLaeQlpsG">🍜 대천 맛집</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSLaeQlpsG">쿠팡에서 보기 →</a>
+          </div>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSK99AZzXw"><img class="info-thumb" src="assets/local/daecheon-stay.jpg" alt="대천 숙소" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSK99AZzXw">🏨 대천 숙소</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSK99AZzXw">쿠팡에서 보기 →</a>
+          </div>
+        </div>
+        <div class="lc-beach" data-beach="eulwangni" hidden>
+          <h3 class="card-title">♨️ (추천) 을왕리 맛집 · 사우나 · 숙소</h3>
+          <p class="card-sub">※ 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSLamx4jng"><img class="info-thumb" src="assets/local/eulwangni-food.jpg" alt="을왕리 맛집" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSLamx4jng">🍜 을왕리 맛집</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSLamx4jng">쿠팡에서 보기 →</a>
+          </div>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSLaj5iAXk"><img class="info-thumb" src="assets/local/eulwangni-sauna.jpg" alt="을왕리 사우나" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSLaj5iAXk">♨️ 을왕리 사우나</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSLaj5iAXk">쿠팡에서 보기 →</a>
+          </div>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSLahnXamW"><img class="info-thumb" src="assets/local/eulwangni-stay.jpg" alt="을왕리 숙소" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSLahnXamW">🏨 을왕리 숙소</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSLahnXamW">쿠팡에서 보기 →</a>
+          </div>
+        </div>
+        <div class="lc-beach" data-beach="hamdeok" hidden>
+          <h3 class="card-title">♨️ (추천) 함덕 맛집 · 사우나 · 숙소</h3>
+          <p class="card-sub">※ 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSLauRkEaO"><img class="info-thumb" src="assets/local/hamdeok-food.jpg" alt="함덕 맛집" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSLauRkEaO">🍜 함덕 맛집</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSLauRkEaO">쿠팡에서 보기 →</a>
+          </div>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSLar8SBSS"><img class="info-thumb" src="assets/local/hamdeok-sauna.jpg" alt="함덕 사우나" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSLar8SBSS">♨️ 함덕 사우나</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSLar8SBSS">쿠팡에서 보기 →</a>
+          </div>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSLapj9BUP"><img class="info-thumb" src="assets/local/hamdeok-stay.jpg" alt="함덕 숙소" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSLapj9BUP">🏨 함덕 숙소</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSLapj9BUP">쿠팡에서 보기 →</a>
+          </div>
+        </div>
+        <div class="lc-beach" data-beach="hyeopjae" hidden>
+          <h3 class="card-title">♨️ (추천) 협재 맛집 · 사우나 · 숙소</h3>
+          <p class="card-sub">※ 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSLaDtE55U"><img class="info-thumb" src="assets/local/hyeopjae-food.jpg" alt="협재 맛집" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSLaDtE55U">🍜 협재 맛집</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSLaDtE55U">쿠팡에서 보기 →</a>
+          </div>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSLaAvLlEO"><img class="info-thumb" src="assets/local/hyeopjae-sauna.jpg" alt="협재 사우나" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSLaAvLlEO">♨️ 협재 사우나</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSLaAvLlEO">쿠팡에서 보기 →</a>
+          </div>
+          <div class="info-item">
+            <div class="info-head">
+              <a class="info-thumb-link" href="https://link.coupang.com/a/jSLaxqYAoK"><img class="info-thumb" src="assets/local/hyeopjae-stay.jpg" alt="협재 숙소" /></a>
+              <h4><a class="info-title-link" href="https://link.coupang.com/a/jSLaxqYAoK">🏨 협재 숙소</a></h4>
+            </div>
+            <a class="ask-link" href="https://link.coupang.com/a/jSLaxqYAoK">쿠팡에서 보기 →</a>
+          </div>
         </div>
       </div>
 
@@ -3537,59 +3857,16 @@
     });
   }
 
-  // 주변·지원 탭 — 선택한 해변에 맞는 쿠팡 파트너스 맛집·사우나·숙소 실링크 (2026-12-30)
-  // 쿠팡 파트너스 deeplink API로 쿠팡 검색 URL을 단축 링크(link.coupang.com/a/…)로 변환 · subId = seaswimapp_{해변}_{카테고리}
-  // 지역 상품이 실제로 없는 카테고리는 null → 카드에서 그 행을 숨기고 제목에서도 빼며, 0개면 카드 자체를 숨긴다
-  const NEARBY_LOCAL_LINKS = {
-    haeundae: { label: "해운대", stay: "https://link.coupang.com/a/jSK8KjAmoS", sauna: "https://link.coupang.com/a/jSK8M4MNGu", food: "https://link.coupang.com/a/jSK8PBq3Do" },
-    gwangan: { label: "광안리", stay: "https://link.coupang.com/a/jSK8SD0yia", sauna: "https://link.coupang.com/a/jSK8VigsjA", food: "https://link.coupang.com/a/jSK8Yt6RYy" },
-    songjeong: { label: "송정", stay: "https://link.coupang.com/a/jSK8007mKW", sauna: "https://link.coupang.com/a/jSK83yEJWK", food: "https://link.coupang.com/a/jSK86cYapo" },
-    dadaepo: { label: "다대포", stay: "https://link.coupang.com/a/jSK88EAhIy", sauna: "https://link.coupang.com/a/jSK9a7lZ8u", food: "https://link.coupang.com/a/jSK9eojb8C" },
-    ilgwang: { label: "일광", stay: "https://link.coupang.com/a/jSK9g1s1uu", sauna: "https://link.coupang.com/a/jSK9js0u6e", food: "https://link.coupang.com/a/jSK9l26gsC" },
-    imnang: { label: "임랑", stay: "https://link.coupang.com/a/jSK9oEc3dA", sauna: null, food: "https://link.coupang.com/a/jSK9t2HTzg" },
-    jinha: { label: "진하", stay: "https://link.coupang.com/a/jSK9wA539g", sauna: null, food: "https://link.coupang.com/a/jSK9BCcqHY" },
-    gyeongpo: { label: "경포", stay: "https://link.coupang.com/a/jSK9D5h36G", sauna: "https://link.coupang.com/a/jSK9GzVVyC", food: "https://link.coupang.com/a/jSK9I4b1lk" },
-    sokcho: { label: "속초", stay: "https://link.coupang.com/a/jSK9LAKGZg", sauna: "https://link.coupang.com/a/jSK9OcvJhk", food: "https://link.coupang.com/a/jSK9QWfQ3U" },
-    sangju: { label: "남해 상주", stay: "https://link.coupang.com/a/jSK9Toy4MS", sauna: null, food: "https://link.coupang.com/a/jSK9YVihUq" },
-    yeosu: { label: "여수 만성리", stay: "https://link.coupang.com/a/jSK91ILwey", sauna: null, food: "https://link.coupang.com/a/jSK96NkANg" },
-    daecheon: { label: "대천", stay: "https://link.coupang.com/a/jSK99AZzXw", sauna: null, food: "https://link.coupang.com/a/jSLaeQlpsG" },
-    eulwangni: { label: "을왕리", stay: "https://link.coupang.com/a/jSLahnXamW", sauna: "https://link.coupang.com/a/jSLaj5iAXk", food: "https://link.coupang.com/a/jSLamx4jng" },
-    hamdeok: { label: "함덕", stay: "https://link.coupang.com/a/jSLapj9BUP", sauna: "https://link.coupang.com/a/jSLar8SBSS", food: "https://link.coupang.com/a/jSLauRkEaO" },
-    hyeopjae: { label: "협재", stay: "https://link.coupang.com/a/jSLaxqYAoK", sauna: "https://link.coupang.com/a/jSLaAvLlEO", food: "https://link.coupang.com/a/jSLaDtE55U" },
-  };
-  const NEARBY_LOCAL_CATS = [
-    { k: "Food", cat: "food", icon: "🍜", word: "맛집" },
-    { k: "Sauna", cat: "sauna", icon: "♨️", word: "사우나" },
-    { k: "Stay", cat: "stay", icon: "🏨", word: "숙소" }
-  ];
-  // 지역별 고유 이미지 경로 접두어 (배포 빌드에서 assets/local/ 로 치환, 미니앱에서는 같은 폴더의 loc-*.jpg)
-  const LOCAL_IMG_BASE = "assets/local/";
+  // 주변·지원 탭 — 해변별 쿠팡 파트너스 맛집·사우나·숙소 정적 링크 카드 (2026-12-30 #26053)
+  // 링크는 index.html 에 15개 해변 블록(.lc-beach)으로 미리 적어 둔 정적 a[href] 태그를 그대로 쓴다.
+  // (피클 미니앱은 파일에 적힌 평범한 a[href] 링크만 외부 링크로 연다 — href·src·제목을 JS로 바꾸지 않는다)
+  // 해변을 바꿀 때 JS는 해당 해변 블록만 hidden=false, 나머지 14개 블록 hidden=true 로 토글만 한다.
   function renderLocalCoupang(beachId) {
-    const bid = NEARBY_LOCAL_LINKS[beachId] ? beachId : "haeundae";
-    const lb = NEARBY_LOCAL_LINKS[bid];
-    const card = document.getElementById("localCoupangCard");
-    const t = document.getElementById("localCoupangTitle");
-    const shown = NEARBY_LOCAL_CATS.filter(r => !!lb[r.cat]);
-    if (card) card.style.display = shown.length ? "" : "none";
-    if (t) t.textContent = `♨️ (추천) ${lb.label} ${shown.map(r => r.word).join(" · ")}`;
-    // 카드 안 행 순서는 맛집 → 사우나 → 숙소 (DOM 순서도 index.html 정적 마크업과 동일)
-    NEARBY_LOCAL_CATS.forEach(r => {
-      const url = lb[r.cat];
-      const item = document.getElementById(`lc${r.k}Item`);
-      if (item) item.style.display = url ? "" : "none";
-      if (!url) return;
-      const title = document.getElementById(`lc${r.k}Title`);
-      if (title) { title.textContent = `${r.icon} ${lb.label} ${r.word}`; title.setAttribute("href", url); }
-      const thumb = document.getElementById(`lc${r.k}Thumb`);
-      if (thumb) thumb.setAttribute("href", url);
-      const btn = document.getElementById(`lc${r.k}Btn`);
-      if (btn) btn.setAttribute("href", url);
-      const img = document.getElementById(`lc${r.k}Img`);
-      if (img) {
-        img.setAttribute("src", `${LOCAL_IMG_BASE}${bid}-${r.cat}.jpg`);
-        img.setAttribute("alt", `${lb.label} ${r.word}`);
-      }
-    });
+    const blocks = document.querySelectorAll("#localCoupangCard .lc-beach");
+    let found = false;
+    blocks.forEach(bl => { if (bl.getAttribute("data-beach") === beachId) found = true; });
+    const bid = found ? beachId : "haeundae";
+    blocks.forEach(bl => { bl.hidden = bl.getAttribute("data-beach") !== bid; });
   }
 
   function renderSea() {
