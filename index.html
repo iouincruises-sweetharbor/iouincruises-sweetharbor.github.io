@@ -1247,6 +1247,11 @@
   .my-activity-row { padding: 4px 0; border-bottom: 1px dashed var(--line); display: flex; gap: 6px; }
   .my-activity-row:last-child { border-bottom: 0; }
   .my-activity-date { color: var(--ink-muted); font-weight: 700; white-space: nowrap; }
+  .my-activity-text { flex: 1; min-width: 0; word-break: keep-all; }
+  .log-badge { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; font-size: 9.5px; font-weight: 800; line-height: 1.45; white-space: nowrap; }
+  .log-badge.manual { color: #355664; background: rgba(11,44,59,0.06); border: 1px solid rgba(11,44,59,0.14); }
+  .log-badge.gpx-ok { color: #065f46; background: #d9f7e8; border: 1px solid rgba(6,95,70,0.22); }
+  .log-badge.gpx-warn { color: #9a3412; background: #ffedd5; border: 1px solid rgba(154,52,18,0.28); }
   .my-activity-empty { padding: 8px 0; color: var(--ink-muted); text-align: center; }
   .my-data-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .my-data-btn {
@@ -1373,6 +1378,20 @@
   .gpx-del-btn.confirm { background: var(--buoy); border-color: transparent; color: #fff; }
   .gpx-empty { font-size: 11px; color: var(--ink-muted); text-align: center; padding: 9px 6px; border: 1px dashed rgba(11,44,59,0.16); border-radius: 11px; background: rgba(255,255,255,0.6); line-height: 1.5; }
   .gpx-watch-help { margin: 8px 0 0; font-size: 10px; line-height: 1.5; color: var(--ink-muted); word-break: keep-all; }
+
+  /* GPX 허위 기록 검증 3종 — SHA-256 해시 중복 차단 · 물리 법칙 이상치 판정 · 수동/GPX 등급 배지 */
+  .gpx-rank-note { margin: 0 0 8px; padding: 6px 9px; border-radius: 9px; background: rgba(0,124,145,0.08); border: 1px solid rgba(0,124,145,0.18); font-size: 10.5px; font-weight: 700; line-height: 1.45; color: #065b6b; word-break: keep-all; }
+  .gpx-badge { display: inline-flex; align-items: center; gap: 3px; max-width: 100%; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gpx-badge.ok { color: #065f46; background: #d9f7e8; border: 1px solid rgba(6,95,70,0.22); }
+  .gpx-badge.warn { color: #9a3412; background: #ffedd5; border: 1px solid rgba(154,52,18,0.28); }
+  .gpx-track-badge { align-self: flex-start; margin-top: 2px; }
+  .gpx-track-flag { font-size: 10px; font-weight: 700; line-height: 1.45; color: #9a3412; margin-top: 1px; word-break: keep-all; }
+  .gpx-track-hash { font-size: 9.5px; font-weight: 700; line-height: 1.4; color: #355664; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gpx-stat.gpx-verify-card { grid-column: 1 / -1; text-align: left; padding: 8px 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .gpx-stat .gpx-badge { display: inline-flex; font-size: 10px; font-weight: 800; margin-top: 0; }
+  .gpx-stat .gpx-verify-flags { margin: 0; padding: 0; list-style: none; font-size: 10.5px; font-weight: 700; line-height: 1.45; color: #9a3412; word-break: keep-all; }
+  .gpx-stat .gpx-verify-hash { font-size: 10px; font-weight: 700; line-height: 1.4; color: #355664; word-break: break-all; }
+  .gpx-stat .gpx-verify-note { font-size: 10px; font-weight: 800; line-height: 1.4; color: #9a3412; word-break: keep-all; }
 
   /* Opening Splash Popup: 입수전 - 3초 브리핑 (Unique Ocean Glass) */
   .splash-backdrop {
@@ -2424,6 +2443,7 @@
         <span class="gpx-head-chip" id="gpxTrackCount">경로 0개</span>
       </div>
       <p class="my-data-sub">기록된 해변 핀과 스마트워치 <strong>.gpx</strong> 경로를 이 기기에서만 읽어 그립니다. 파일·좌표는 서버나 GA4로 보내지 않습니다.</p>
+      <p class="gpx-rank-note" id="gpxRankNote">⚖️ v2 랭킹 도입 시 수동 기록은 개인 일지 전용, GPX 검증 기록만 집계됩니다.</p>
       <div class="gpx-map-wrap">
         <div id="gpxMap" class="gpx-map" role="img" aria-label="해변 핀과 GPX 경로 지도"></div>
         <div id="gpxFallback" class="gpx-fallback" role="status">
@@ -3849,7 +3869,17 @@
       listEl.innerHTML = `<div class="my-activity-empty">아직 활동 로그가 없습니다.</div>`;
       return;
     }
-    listEl.innerHTML = rows.map(r => `<div class="my-activity-row"><span class="my-activity-date">${escHtml(r.date || "")}</span><span>${escHtml(r.text || "")}</span></div>`).join("");
+    listEl.innerHTML = rows.map(r => {
+      let badge = "";
+      if (r.type === "gpx") {
+        if (r.verifyStatus === "review") badge = `<span class="log-badge gpx-warn">⚠️ 확인 필요</span>`;
+        else if (r.verifyStatus === "verified") badge = `<span class="log-badge gpx-ok">✅ GPX 확인됨</span>`;
+      } else if (r.type === "record") {
+        // ③ 등급 분리 배지 — 수동 입력 항목은 개인 일지 전용 (GPX 검증 기록만 랭킹 집계)
+        badge = `<span class="log-badge manual">📝 수동 기록 · 개인 일지용</span>`;
+      }
+      return `<div class="my-activity-row"><span class="my-activity-date">${escHtml(r.date || "")}</span><span class="my-activity-text">${escHtml(r.text || "")}${badge}</span></div>`;
+    }).join("");
   }
   function refreshMyButton() {
     const btn = document.getElementById("myOpenBtn");
@@ -4186,8 +4216,152 @@
     catch { return false; }
   }
 
+  // ── GPX 허위 기록(어뷰징) 검증 3종 — 전부 기기 내 처리 (서버·권한·외부 전송 0건) ──
+  //  ① SHA-256 파일 해시 중복 차단  ② 물리 법칙 이상치 자동 판정  ③ 수동 vs GPX 등급 배지
+  const GPX_SPEED_SWIM_MAX = 6.0;    // 바다수영 기준 참고 상한 (km/h) — 초과 시 속도 확인 필요
+  const GPX_SPEED_SUP_MAX = 15.0;    // SUP 기준 참고 상한 (km/h) — 초과 시 강한 경고
+  const GPX_SPEED_BASIS = "바다수영 6km/h·SUP 15km/h 기준";
+  const GPX_FUTURE_TOLERANCE_MS = 10 * 60 * 1000; // 현재 시각 + 10분 초과 → 미래 시각
+  const GPX_HR_STATIC_MIN_SAMPLES = 10;           // 심박 샘플 10개 이상이면서 변화 0 → 고정값 의심
+  const GPX_DUP_MSG = "이미 등록된 동일한 GPX 파일입니다 (중복 차단)";
+
+  // crypto.subtle 이 없는 환경(구형 WebView 등)용 순수 JS SHA-256 폴백 — crypto.subtle 과 같은 결과
+  function sha256HexFallback(bytes) {
+    const K = [
+      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+    ];
+    const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    const len = bytes.length;
+    const total = (((len + 9 + 63) >> 6) << 6);
+    const m = new Uint8Array(total);
+    m.set(bytes);
+    m[len] = 0x80;
+    const bitLen = len * 8;
+    const bitHi = Math.floor(bitLen / 0x100000000);
+    m[total - 8] = (bitHi >>> 24) & 0xff;
+    m[total - 7] = (bitHi >>> 16) & 0xff;
+    m[total - 6] = (bitHi >>> 8) & 0xff;
+    m[total - 5] = bitHi & 0xff;
+    m[total - 4] = (bitLen >>> 24) & 0xff;
+    m[total - 3] = (bitLen >>> 16) & 0xff;
+    m[total - 2] = (bitLen >>> 8) & 0xff;
+    m[total - 1] = bitLen & 0xff;
+    const w = new Uint32Array(64);
+    for (let off = 0; off < total; off += 64) {
+      let i;
+      for (i = 0; i < 16; i++) {
+        const j = off + i * 4;
+        w[i] = ((m[j] << 24) | (m[j + 1] << 16) | (m[j + 2] << 8) | m[j + 3]) >>> 0;
+      }
+      for (i = 16; i < 64; i++) {
+        const s0 = ((w[i - 15] >>> 7) | (w[i - 15] << 25)) ^ ((w[i - 15] >>> 18) | (w[i - 15] << 14)) ^ (w[i - 15] >>> 3);
+        const s1 = ((w[i - 2] >>> 17) | (w[i - 2] << 15)) ^ ((w[i - 2] >>> 19) | (w[i - 2] << 13)) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (i = 0; i < 64; i++) {
+        const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+        const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0;
+        d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+    let hex = "";
+    for (let i = 0; i < 8; i++) hex += ("00000000" + (H[i] >>> 0).toString(16)).slice(-8);
+    return hex;
+  }
+
+  // GPX 파일 바이트 → SHA-256 16진수 64자리 (crypto.subtle 우선, 불가 시 JS 폴백)
+  async function sha256HexOfBuffer(buf) {
+    let bytes;
+    try { bytes = (buf instanceof Uint8Array) ? buf : new Uint8Array(buf); } catch { bytes = new Uint8Array(buf); }
+    try {
+      if (typeof crypto !== "undefined" && crypto.subtle && typeof crypto.subtle.digest === "function") {
+        const d = await crypto.subtle.digest("SHA-256", bytes);
+        const u = new Uint8Array(d);
+        let hex = "";
+        for (let i = 0; i < u.length; i++) hex += ("0" + u[i].toString(16)).slice(-2);
+        return hex;
+      }
+    } catch {}
+    return sha256HexFallback(bytes);
+  }
+
+  // 물리 법칙 이상치 자동 판정: 속도 상한 · 미래 시각 · 시간 역전 · 심박 고정값
+  function evaluateGpxVerification(t, nowMs) {
+    const now = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
+    const out = [];
+    if (!t) return { flags: out, verifyStatus: "verified", avgSpeedKmh: null };
+    const dur = (t.durationSec != null && isFinite(Number(t.durationSec))) ? Number(t.durationSec) : null;
+    const distKm = Number(t.distKm) || 0;
+    let avgSpeed = null;
+    if (dur != null && dur > 0) avgSpeed = distKm / (dur / 3600);
+    else if (dur === 0 && distKm > 0) avgSpeed = Infinity;
+    if (avgSpeed != null && avgSpeed > GPX_SPEED_SUP_MAX) {
+      out.push({ code: "speed_strong", level: "strong", text: `평균 속도 ${isFinite(avgSpeed) ? avgSpeed.toFixed(1) : "∞"}km/h · 강한 경고 · ${GPX_SPEED_BASIS} 초과 (보트·차량 탑승 의심)` });
+    } else if (avgSpeed != null && avgSpeed > GPX_SPEED_SWIM_MAX) {
+      out.push({ code: "speed_check", level: "warn", text: `평균 속도 ${avgSpeed.toFixed(1)}km/h · 속도 확인 필요 · ${GPX_SPEED_BASIS}` });
+    }
+    const startTs = (t.startTs != null && isFinite(Number(t.startTs))) ? Number(t.startTs) : null;
+    const endTs = (t.endTs != null && isFinite(Number(t.endTs))) ? Number(t.endTs) : ((t.lastTs != null && isFinite(Number(t.lastTs))) ? Number(t.lastTs) : null);
+    if ((startTs != null && startTs > now + GPX_FUTURE_TOLERANCE_MS) || (endTs != null && endTs > now + GPX_FUTURE_TOLERANCE_MS)) {
+      out.push({ code: "future_time", level: "warn", text: "미래 시각 · 시작·종료 시각이 현재 시각보다 10분 이상 미래" });
+    }
+    const firstTs = (t.firstTs != null && isFinite(Number(t.firstTs))) ? Number(t.firstTs) : null;
+    const lastTs = (t.lastTs != null && isFinite(Number(t.lastTs))) ? Number(t.lastTs) : null;
+    if (firstTs != null && lastTs != null && lastTs < firstTs) {
+      out.push({ code: "time_reverse", level: "warn", text: "시간 역전 · 종료 시각이 시작 시각보다 빠름" });
+    }
+    const hrCount = Number(t.hrCount) || 0;
+    const minHr = (t.minHr != null && isFinite(Number(t.minHr))) ? Number(t.minHr) : null;
+    const maxHr = (t.maxHr != null && isFinite(Number(t.maxHr))) ? Number(t.maxHr) : null;
+    if (hrCount >= GPX_HR_STATIC_MIN_SAMPLES && minHr != null && maxHr != null && (maxHr - minHr) === 0) {
+      out.push({ code: "hr_static", level: "warn", text: `심박 고정값 의심 · 심박 샘플 ${hrCount}개가 모두 ${maxHr}bpm (변화 없음)` });
+    }
+    return {
+      flags: out,
+      verifyStatus: out.length ? "review" : "verified",
+      avgSpeedKmh: (avgSpeed != null && isFinite(avgSpeed)) ? Math.round(avgSpeed * 10) / 10 : null
+    };
+  }
+
+  // 구버전 저장 트랙(flags·verifyStatus·fileHash 없음)도 깨지지 않게 즉석 판정 — 저장값은 건드리지 않음
+  function getGpxVerify(t) {
+    if (t && Array.isArray(t.flags) && (t.verifyStatus === "verified" || t.verifyStatus === "review")) {
+      return { flags: t.flags, verifyStatus: t.verifyStatus };
+    }
+    try { return evaluateGpxVerification(t, Date.now()); }
+    catch { return { flags: [], verifyStatus: "verified" }; }
+  }
+  function gpxAvgSpeed(t, v) {
+    if (t && t.avgSpeedKmh != null && isFinite(Number(t.avgSpeedKmh))) return Number(t.avgSpeedKmh);
+    if (v && v.avgSpeedKmh != null) return v.avgSpeedKmh;
+    if (t && t.durationSec != null && Number(t.durationSec) > 0) return Math.round((Number(t.distKm || 0) / (Number(t.durationSec) / 3600)) * 10) / 10;
+    return null;
+  }
+  function gpxVerifyBadgeHtml(t, v, opts) {
+    const isOk = (v && v.verifyStatus === "verified");
+    const hash8 = (t && t.fileHash) ? String(t.fileHash).slice(0, 8) : "";
+    const cls = (opts && opts.list ? " gpx-track-badge" : "");
+    if (isOk) return `<span class="gpx-badge ok${cls}">✅ GPX 확인됨${hash8 ? ` · ${escHtml(hash8)}` : ""}</span>`;
+    return `<span class="gpx-badge warn${cls}">⚠️ 확인 필요</span>`;
+  }
+
   // .gpx 파일 텍스트 → 트랙 요약·경량화 포인트 (서버·권한 없이 브라우저 로컬 파싱만)
-  function parseGpxText(text, fileName) {
+  function parseGpxText(text, fileName, fileHash) {
     let doc;
     try { doc = new DOMParser().parseFromString(String(text || ""), "application/xml"); }
     catch { throw new Error("GPX 파일을 읽을 수 없어요."); }
@@ -4235,15 +4409,17 @@
     let distKm = 0;
     for (let i = 1; i < raw.length; i++) distKm += haversineKm(raw[i - 1].lat, raw[i - 1].lng, raw[i].lat, raw[i].lng);
 
-    let startTs = null, endTs = null;
+    // 파일 순서 기준 시작·종료 시각 (종료가 시작보다 빠르면 '시간 역전' 이상치 플래그)
+    let firstTs = null, lastTs = null;
     for (let i = 0; i < raw.length; i++) {
       if (raw[i].ts == null) continue;
-      if (startTs == null || raw[i].ts < startTs) startTs = raw[i].ts;
-      if (endTs == null || raw[i].ts > endTs) endTs = raw[i].ts;
+      if (firstTs == null) firstTs = raw[i].ts;
+      lastTs = raw[i].ts;
     }
+    const startTs = firstTs, endTs = lastTs;
     const durationSec = (startTs != null && endTs != null && endTs >= startTs) ? Math.round((endTs - startTs) / 1000) : null;
 
-    let hrSum = 0, hrCount = 0, maxHr = null;
+    let hrSum = 0, hrCount = 0, minHr = null, maxHr = null;
     let eleMin = null, eleMax = null;
     for (let i = 0; i < raw.length; i++) {
       if (raw[i].ele != null) {
@@ -4252,6 +4428,7 @@
       }
       if (raw[i].hr == null) continue;
       hrSum += raw[i].hr; hrCount += 1;
+      if (minHr == null || raw[i].hr < minHr) minHr = raw[i].hr;
       if (maxHr == null || raw[i].hr > maxHr) maxHr = raw[i].hr;
     }
     const avgHr = hrCount ? Math.round(hrSum / hrCount) : null;
@@ -4279,22 +4456,35 @@
     if (!name) name = String(fileName || "스마트워치 경로").replace(/\.gpx$/i, "").replace(/[_-]+/g, " ").trim() || "스마트워치 경로";
     if (name.length > 40) name = name.slice(0, 40) + "…";
 
-    return {
+    const track = {
       id: "gpx_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       name,
       fileName: String(fileName || "watch.gpx").slice(0, 80),
+      fileHash: fileHash ? String(fileHash) : null,
       importedAt: new Date().toISOString(),
       startTs,
+      endTs,
+      firstTs,
+      lastTs,
       durationSec,
       distKm: Math.round(distKm * 100) / 100,
       avgHr,
+      minHr,
       maxHr,
+      hrCount,
       eleMin,
       eleMax,
       rawCount: raw.length,
       pointCount: sampled.length,
       points: sampled
     };
+    // 물리 법칙 이상치 자동 판정 결과를 저장 (flags[] · verifyStatus: verified/review)
+    const verify = evaluateGpxVerification(track, Date.now());
+    track.flags = verify.flags;
+    track.verifyStatus = verify.verifyStatus;
+    track.avgSpeedKmh = verify.avgSpeedKmh;
+    track.verifiedAt = new Date().toISOString();
+    return track;
   }
 
   // 활동 로그·프로필·출수 기록에 나온 해변 → 종목별 색상 핀
@@ -4478,10 +4668,16 @@
     if (active && Array.isArray(active.points) && active.points.length) {
       const pts = active.points;
       const s = pts[0], e = pts[pts.length - 1];
-      trackEl.innerHTML = `GPX 경로 · <strong>${escHtml(active.name)}</strong><br>시작 ${Number(s[0]).toFixed(4)}, ${Number(s[1]).toFixed(4)} → 종료 ${Number(e[0]).toFixed(4)}, ${Number(e[1]).toFixed(4)}<br>${Number(active.distKm || 0).toFixed(2)}km · ${escHtml(fmtGpxDuration(active.durationSec))}${active.avgHr != null ? ` · 평균 ${active.avgHr}bpm` : ""}`;
+      trackEl.innerHTML = `GPX 경로 · <strong>${escHtml(active.name)}</strong><br>시작 ${Number(s[0]).toFixed(4)}, ${Number(s[1]).toFixed(4)} → 종료 ${Number(e[0]).toFixed(4)}, ${Number(e[1]).toFixed(4)}<br>${Number(active.distKm || 0).toFixed(2)}km · ${escHtml(fmtGpxDuration(active.durationSec))}${active.avgHr != null ? ` · 평균 ${active.avgHr}bpm` : ""}<br>${escHtml(verifyLineText(active))}`;
     } else {
       trackEl.textContent = "불러온 GPX 경로가 없습니다 · 15개 해변 핀만 표시 중";
     }
+  }
+
+  function verifyLineText(t) {
+    const v = getGpxVerify(t);
+    if (v.verifyStatus === "verified") return `✅ GPX 확인됨${t && t.fileHash ? ` · SHA-256 ${String(t.fileHash).slice(0, 8)}` : ""}`;
+    return `⚠️ 확인 필요 · ${(v.flags || []).map(f => f.text || "").join(" / ")}`;
   }
 
   function renderGpxTrackList(tracks) {
@@ -4497,10 +4693,18 @@
       const active = t.id === gpxActiveTrackId;
       const meta = `${Number(t.distKm || 0).toFixed(2)}km · ${fmtGpxDuration(t.durationSec)}${t.avgHr != null ? ` · 평균 ${t.avgHr}bpm` : ""} · ${fmtGpxClock(t.startTs || Date.parse(t.importedAt))}`;
       const delArmed = gpxPendingDeleteId === t.id;
+      const v = getGpxVerify(t);
+      const isOk = v.verifyStatus === "verified";
+      const flagsHtml = isOk ? "" : (v.flags || []).map(f => `<span class="gpx-track-flag">· ${escHtml(f.text || "")}</span>`).join("");
+      const hashRaw = t.fileHash ? String(t.fileHash) : "";
+      const hashHtml = hashRaw ? `<span class="gpx-track-hash">SHA-256 ${escHtml(hashRaw.slice(0, 16))}${hashRaw.length > 16 ? "…" : ""}</span>` : "";
       return `<div class="gpx-track-row${active ? " active" : ""}">
         <button type="button" class="gpx-track-pick" data-id="${escHtml(t.id)}" aria-label="${escHtml(t.name)} 지도에 표시">
           <span class="gpx-track-name">${active ? "📍 " : ""}${escHtml(t.name)}</span>
+          ${gpxVerifyBadgeHtml(t, v, { list: true })}
+          ${flagsHtml}
           <span class="gpx-track-meta">${escHtml(meta)}</span>
+          ${hashHtml}
         </button>
         <button type="button" class="gpx-del-btn${delArmed ? " confirm" : ""}" data-id="${escHtml(t.id)}">${delArmed ? "확인" : "삭제"}</button>
       </div>`;
@@ -4515,8 +4719,21 @@
     box.hidden = false;
     const startTxt = active.startTs ? fmtGpxClock(active.startTs) : "시작 시각 없음";
     const down = Number(active.rawCount) > Number(active.pointCount);
+    const v = getGpxVerify(active);
+    const isOk = v.verifyStatus === "verified";
+    const hashFull = active.fileHash ? String(active.fileHash) : "";
+    const hash16 = hashFull ? hashFull.slice(0, 16) : "";
+    const hashTxt = hash16 ? (escHtml(hash16) + (hashFull.length > 16 ? "…" : "")) : "해시 없음(구버전 저장)";
+    const speedTxt = gpxAvgSpeed(active, v);
+    const speedLine = speedTxt != null ? ` · 평균 속도 ${Number(speedTxt).toFixed(1)}km/h` : "";
+    const verifyHtml = isOk
+      ? `<span class="gpx-verify-hash">SHA-256 ${hashTxt}${escHtml(speedLine)}</span>`
+      : `<ul class="gpx-verify-flags">${(v.flags || []).map(f => `<li>· ${escHtml(f.text || "")}</li>`).join("")}</ul>`
+        + `<span class="gpx-verify-hash">SHA-256 ${hashTxt}${escHtml(speedLine)}</span>`
+        + `<span class="gpx-verify-note">삭제하지 않고 개인 확인용으로 보존 · 공식 랭킹(v2) 시 자동 격리 대상</span>`;
     box.innerHTML = `
       <div class="gpx-stat gpx-stat-name"><b>${escHtml(active.name)}</b><em>시작 ${escHtml(startTxt)}</em></div>
+      <div class="gpx-stat gpx-verify-card">${gpxVerifyBadgeHtml(active, v)}${verifyHtml}</div>
       <div class="gpx-stat"><b>${Number(active.distKm || 0).toFixed(2)}km</b><span>총 거리</span></div>
       <div class="gpx-stat"><b>${escHtml(fmtGpxDuration(active.durationSec))}</b><span>소요 시간</span></div>
       <div class="gpx-stat"><b>${active.avgHr != null ? active.avgHr + "bpm" : "—"}</b><span>평균 심박</span></div>
@@ -4551,15 +4768,28 @@
       if (!file) return;
       if (file.size > 8 * 1024 * 1024) { setGpxMsg("파일이 너무 커요 · 8MB 이하 .gpx 파일을 선택해 주세요.", true); return; }
       const reader = new FileReader();
-      reader.onerror = () => setGpxMsg("파일을 읽지 못했어요. 다시 시도해 주세요.", true);
-      reader.onload = () => {
+      reader.onerror = () => { try { gpxFileInput.value = ""; } catch {} setGpxMsg("파일을 읽지 못했어요. 다시 시도해 주세요.", true); };
+      reader.onload = async () => {
         try {
-          const track = parseGpxText(String(reader.result || ""), file.name || "watch.gpx");
+          const buf = reader.result;
+          let text = "";
+          try { text = new TextDecoder("utf-8").decode(new Uint8Array(buf)); }
+          catch { text = String(buf || ""); }
+          // ① SHA-256 파일 해시 — 같은 파일 재업로드·공유(중복) 차단
+          const fileHash = await sha256HexOfBuffer(buf);
           const tracks = loadGpxTracks();
+          if (tracks.some(t => t && t.fileHash && String(t.fileHash) === fileHash)) {
+            setGpxMsg(GPX_DUP_MSG, true);
+            try { gpxFileInput.value = ""; } catch {}
+            return;
+          }
+          // ② 물리 법칙 이상치 자동 판정은 parse 안에서 flags[]·verifyStatus 부여
+          const track = parseGpxText(text, file.name || "watch.gpx", fileHash);
           tracks.unshift(track);
           while (tracks.length > GPX_MAX_TRACKS) tracks.pop();
           if (!saveGpxTracks(tracks)) {
             setGpxMsg("기기 저장 공간이 부족해 저장하지 못했어요. 오래된 경로를 삭제한 뒤 다시 시도해 주세요.", true);
+            try { gpxFileInput.value = ""; } catch {}
             return;
           }
           gpxActiveTrackId = track.id;
@@ -4568,13 +4798,17 @@
           let m = `저장 완료 · ${track.name} · ${Number(track.distKm || 0).toFixed(2)}km · ${fmtGpxDuration(track.durationSec)}`;
           if (track.avgHr != null) m += ` · 평균 ${track.avgHr}bpm`;
           if (track.rawCount > track.pointCount) m += ` · 포인트 ${track.rawCount}개 → ${track.pointCount}개 자동 경량화`;
+          if (track.verifyStatus === "verified") m += ` · ✅ GPX 확인됨 (SHA-256 ${fileHash.slice(0, 8)})`;
+          else m += ` · ⚠️ 확인 필요 (${(track.flags || []).length}건)`;
           setGpxMsg(m, false);
-          logActivity("gpx", `GPX 경로 저장 · ${track.name} · ${Number(track.distKm || 0).toFixed(2)}km`);
+          logActivity("gpx", `GPX 경로 저장 · ${track.name} · ${Number(track.distKm || 0).toFixed(2)}km`, { verifyStatus: track.verifyStatus, fileHash: fileHash.slice(0, 16) });
+          try { gpxFileInput.value = ""; } catch {}
         } catch (err) {
           setGpxMsg((err && err.message) || "GPX 파일을 읽을 수 없어요.", true);
+          try { gpxFileInput.value = ""; } catch {}
         }
       };
-      reader.readAsText(file);
+      reader.readAsArrayBuffer(file);
     });
   }
 
