@@ -682,7 +682,7 @@
     border-radius: 16px 16px 0 0;
     padding: 6px 6px calc(16px + env(safe-area-inset-bottom));
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     gap: 2px;
     z-index: 20;
     box-shadow: 0 12px 32px rgba(7, 36, 48, 0.14);
@@ -1030,12 +1030,14 @@
   .sim-warn { font-size: 11.5px; color: #FFB84D; margin-top: 6px; font-weight: 700; }
   .tab-btn {
     min-height: 48px;
+    min-width: 0;
+    padding: 0 2px;
     border: 0;
     background: transparent;
     border-radius: 12px;
     color: var(--ink-muted);
     font-family: inherit;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
     display: flex;
     flex-direction: column;
@@ -1044,6 +1046,7 @@
     gap: 3px;
     cursor: pointer;
   }
+  .tab-btn > span:last-child { max-width: 100%; white-space: nowrap; }
   .tab-btn.active {
     background: var(--surface-soft);
     color: var(--accent-strong);
@@ -1651,6 +1654,120 @@
     .splash-priority { background: rgba(251, 191, 36, 0.14); color: #FDE68A; border-color: rgba(251, 191, 36, 0.35); }
     .stale-guard { background: rgba(232, 93, 42, 0.18); border-color: rgba(255, 140, 100, 0.5); color: #FFD7C8; }
   }
+  /* ═══ 🏆 랭킹 v2 (Firebase 익명 로그인 · 랭킹 탭 첫 진입 시에만 연결) ═══ */
+  .rk-priority {
+    margin: 10px 0 12px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: var(--surface-soft);
+    border: 1px dashed var(--line);
+    color: var(--ink-muted);
+    font-size: 11.5px;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  .rk-priority strong { color: var(--ink); }
+  .rk-status { margin-top: 2px; }
+  .rk-loading { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 0; color: var(--ink-muted); font-size: 12.5px; }
+  .rk-spin { width: 22px; height: 22px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: rk-spin .8s linear infinite; }
+  @keyframes rk-spin { to { transform: rotate(360deg); } }
+  .rk-offline { background: var(--surface-soft); border: 1px dashed var(--line); border-radius: 14px; padding: 14px; text-align: center; font-size: 12.5px; color: var(--ink-muted); line-height: 1.55; }
+  .rk-offline b { display: block; color: var(--ink); font-size: 14px; margin-bottom: 4px; }
+  .rk-offline p { margin: 0 0 8px; }
+  .rk-offline .rk-offline-sub { font-size: 11.5px; }
+  .rk-seg { display: flex; gap: 6px; padding: 4px; background: var(--surface-soft); border: 1px solid var(--line); border-radius: 16px; }
+  .rk-seg button { flex: 1 1 0; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 12px; font-weight: 800; color: var(--ink-muted); padding: 10px 2px; border-radius: 12px; cursor: pointer; white-space: nowrap; }
+  .rk-seg button.on { background: var(--surface); color: var(--accent-strong); box-shadow: var(--shadow); }
+  .rk-setup-title { font-weight: 900; font-size: 15px; margin: 0 0 3px; color: var(--ink); }
+  .rk-setup-sub { font-size: 11.5px; color: var(--ink-muted); margin: 0 0 10px; line-height: 1.5; }
+  .rk-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .rk-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; min-width: 0; }
+  .rk-field label { font-size: 12px; font-weight: 700; color: var(--ink-muted); }
+  .rk-field input, .rk-field select, .rk-field textarea { width: 100%; min-width: 0; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-soft); color: var(--ink); padding: 0 10px; font-family: inherit; font-size: 14px; font-weight: 700; }
+  .rk-field textarea { min-height: 70px; padding: 9px 10px; resize: vertical; line-height: 1.45; }
+  .rk-me-row { display: flex; align-items: center; gap: 12px; }
+  .rk-avatar { width: 44px; height: 44px; border-radius: 14px; background: rgba(0, 124, 145, 0.10); display: grid; place-items: center; font-size: 21px; flex: none; }
+  .rk-me-mid { min-width: 0; flex: 1; }
+  .rk-name { font-weight: 900; font-size: 15.5px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; color: var(--ink); }
+  .rk-meta { font-size: 11.5px; color: var(--ink-muted); margin-top: 2px; line-height: 1.45; }
+  .rk-me-score { text-align: right; flex: none; }
+  .rk-me-score b { font-size: 22px; font-weight: 900; color: var(--accent-strong); letter-spacing: -0.03em; }
+  .rk-me-score small { display: block; font-size: 10px; color: var(--ink-muted); margin-top: -3px; }
+  .rk-me-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .rk-me-actions .btn { flex: 1; min-height: 40px; font-size: 12.5px; padding: 8px 10px; }
+  .rk-pill { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: rgba(0, 124, 145, 0.10); color: var(--accent-strong); max-width: 100%; overflow-wrap: anywhere; }
+  .rk-pill.gray { background: var(--surface-soft); color: var(--ink-muted); border: 1px solid var(--line); }
+  .rk-pill.gold { background: var(--warn-soft); color: var(--warn); }
+  .rk-pill.red { background: var(--buoy-soft); color: var(--buoy); }
+  .rk-pill.green { background: var(--ok-soft); color: var(--ok); }
+  .rk-sec-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 6px; }
+  .rk-sec-title b { font-size: 15px; font-weight: 900; color: var(--ink); }
+  .rk-sec-title span { font-size: 11px; color: var(--ink-muted); text-align: right; }
+  .rk-hint { font-size: 11px; color: var(--ink-muted); margin: 0 0 10px; line-height: 1.5; }
+  .rk-rank-list { display: flex; flex-direction: column; gap: 7px; }
+  .rk-rank-row { display: flex; align-items: center; gap: 10px; background: var(--surface-soft); border: 1px solid var(--line); border-radius: 16px; padding: 10px 11px; min-width: 0; }
+  .rk-rank-row.me { border-color: var(--accent); background: var(--surface); box-shadow: var(--shadow); }
+  .rk-rank-no { width: 30px; height: 30px; border-radius: 11px; display: grid; place-items: center; font-weight: 900; font-size: 13px; background: var(--surface); border: 1px solid var(--line); color: var(--ink-muted); flex: none; }
+  .rk-rank-no.r1 { background: linear-gradient(150deg, #FFE08A, #E0A100); border-color: transparent; color: #5B3B00; }
+  .rk-rank-no.r2 { background: linear-gradient(150deg, #E7EEF2, #B2C4CC); border-color: transparent; color: #2C4550; }
+  .rk-rank-no.r3 { background: linear-gradient(150deg, #F2CDA8, #C98A4B); border-color: transparent; color: #5A3410; }
+  .rk-rank-mid { min-width: 0; flex: 1; }
+  .rk-rank-nick { font-weight: 900; font-size: 14px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rk-tags { display: flex; gap: 4px; margin-top: 3px; flex-wrap: wrap; }
+  .rk-rank-pts { text-align: right; flex: none; }
+  .rk-rank-pts b { font-size: 16px; font-weight: 900; color: var(--accent-strong); }
+  .rk-rank-pts small { display: block; font-size: 10px; color: var(--ink-muted); }
+  .rk-flag-btn { flex: none; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; width: 36px; height: 36px; display: grid; place-items: center; font-size: 15px; cursor: pointer; }
+  .rk-empty { background: var(--surface-soft); border: 1px dashed var(--line); border-radius: 16px; padding: 20px 14px; text-align: center; color: var(--ink-muted); font-size: 12.5px; line-height: 1.55; }
+  .rk-empty b { display: block; color: var(--ink); font-size: 14px; margin-bottom: 4px; }
+  .rk-team-card { background: var(--surface-soft); border: 1px solid var(--line); border-radius: 16px; padding: 12px 13px; margin-bottom: 8px; }
+  .rk-team-card.off { border-style: dashed; }
+  .rk-team-card.mine { border-color: var(--accent); box-shadow: var(--shadow); background: var(--surface); }
+  .rk-team-top { display: flex; align-items: center; gap: 10px; }
+  .rk-team-name { font-weight: 900; font-size: 14.5px; color: var(--ink); display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+  .rk-team-sub { font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
+  .rk-team-stats { display: flex; gap: 6px; margin-top: 10px; }
+  .rk-stat { flex: 1; background: var(--surface); border: 1px solid var(--line); border-radius: 11px; padding: 7px 4px; text-align: center; }
+  .rk-stat b { display: block; font-size: 15px; font-weight: 900; color: var(--ink); }
+  .rk-stat small { font-size: 9.5px; color: var(--ink-muted); font-weight: 700; }
+  .rk-team-lock { margin-top: 9px; font-size: 11px; color: var(--warn); font-weight: 800; background: var(--warn-soft); border-radius: 10px; padding: 7px 9px; line-height: 1.45; }
+  .rk-rec { background: var(--surface-soft); border: 1px solid var(--line); border-radius: 15px; padding: 10px 11px; display: flex; gap: 9px; align-items: flex-start; margin-bottom: 7px; }
+  .rk-rec-icon { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 16px; flex: none; background: var(--surface); border: 1px solid var(--line); }
+  .rk-rec-mid { flex: 1; min-width: 0; }
+  .rk-rec-title { font-weight: 900; font-size: 13px; color: var(--ink); }
+  .rk-rec-sub { font-size: 11px; color: var(--ink-muted); margin-top: 1px; line-height: 1.45; overflow-wrap: anywhere; }
+  .rk-rec-badges { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px; }
+  .rk-rec-right { flex: none; text-align: right; }
+  .rk-rec-pts { font-weight: 900; font-size: 14px; color: var(--accent-strong); }
+  .rk-rec-del { border: 0; background: transparent; color: var(--ink-muted); font-size: 15px; cursor: pointer; padding: 4px; }
+  .rk-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .rk-info-box { background: var(--surface-soft); border: 1px solid var(--line); border-radius: 12px; padding: 10px 11px; font-size: 11.5px; color: var(--ink-muted); margin-bottom: 10px; line-height: 1.55; }
+  .rk-info-box b { color: var(--ink); }
+  .rk-info-box ul { margin: 5px 0 0; padding-left: 16px; }
+  .rk-req-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; padding: 8px 0; border-top: 1px solid var(--line); min-width: 0; }
+  .rk-req-row:first-child { border-top: 0; }
+  .rk-req-row > div { min-width: 0; overflow-wrap: anywhere; }
+  .rk-gpx-result { border-radius: 12px; padding: 10px 11px; font-size: 11.5px; margin: 8px 0 10px; border: 1px solid var(--line); background: var(--surface-soft); color: var(--ink-muted); display: none; line-height: 1.55; overflow-wrap: anywhere; }
+  .rk-gpx-result.show { display: block; }
+  .rk-gpx-result.ok { background: var(--ok-soft); border-color: rgba(13, 148, 136, 0.4); color: var(--ok); }
+  .rk-gpx-result.warn { background: var(--warn-soft); border-color: rgba(201, 122, 0, 0.4); color: var(--warn); }
+  .rk-gpx-result.err { background: var(--buoy-soft); border-color: rgba(232, 93, 42, 0.4); color: var(--buoy); }
+  .rk-gpx-result b { display: block; font-size: 12.5px; margin-bottom: 3px; }
+  .rk-gpx-result ul { margin: 4px 0 0; padding-left: 16px; }
+  .rk-kv { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; padding: 2px 0; }
+  .rk-kv span { color: var(--ink-muted); }
+  .rk-reason-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .rk-reason { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 11px; font-size: 12.5px; font-weight: 700; cursor: pointer; color: var(--ink); }
+  .rk-reason input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); flex: none; }
+  .rk-sheet-bg { position: fixed; inset: 0; background: rgba(6, 25, 35, 0.5); z-index: 95; display: none; align-items: flex-end; justify-content: center; }
+  .rk-sheet-bg.show { display: flex; }
+  .rk-sheet { width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; background: var(--surface); border-radius: 22px 22px 0 0; padding: 16px 16px calc(22px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25); }
+  .rk-sheet-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .rk-sheet-head b { font-size: 16px; font-weight: 900; color: var(--ink); }
+  .rk-sheet-close { margin-left: auto; border: 1px solid var(--line); background: var(--surface-soft); border-radius: 999px; width: 34px; height: 34px; font-size: 15px; cursor: pointer; color: var(--ink-muted); }
+  .rk-toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(14px); background: #0A2530; color: #EAF7FA; font-size: 12.5px; font-weight: 800; padding: 11px 16px; border-radius: 14px; opacity: 0; pointer-events: none; transition: 0.25s; z-index: 120; max-width: 340px; text-align: center; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); }
+  .rk-toast.show { opacity: 1; transform: translateX(-50%); }
+  .rk-norm { font-size: 11px; color: var(--ink-muted); margin: 6px 0 0; min-height: 15px; }
 </style>
 </head>
 <body>
@@ -2282,6 +2399,26 @@
     </div>
 
   </section>
+
+  <!-- TAB 6: 🏆 랭킹 v2 (탭 첫 진입 시에만 Firebase 익명 로그인 · Firestore) -->
+  <section class="tab-panel" id="panel-ranking">
+    <div class="grid">
+      <div class="card" id="rkIntroCard">
+        <h3 class="card-title">🏆 입수전 랭킹</h3>
+        <p class="card-sub">GPX로 검증된 입수 기록만 점수로 · 100m = 1점 · 수동 기록은 개인 일지 전용</p>
+        <div class="rk-priority">🔐 이 탭을 처음 열 때만 <strong>익명 로그인</strong>으로 연결합니다. 이메일·전화번호·실명은 받지 않으며, 위치(GPS) 좌표도 보내지 않아요. 랭킹을 쓰지 않으면 서버에 아무것도 저장되지 않습니다.</div>
+        <div class="rk-status" id="rkStatus" aria-live="polite"><div class="rk-loading"><div class="rk-spin"></div>랭킹 연결 준비 중…</div></div>
+      </div>
+      <div class="card" id="rkMeCard" style="display:none;"></div>
+      <div class="rk-seg" id="rkSeg" role="tablist" aria-label="랭킹 보기" style="display:none;">
+        <button type="button" data-rkview="overall" class="on">전체 랭킹</button>
+        <button type="button" data-rkview="team">팀별 랭킹</button>
+        <button type="button" data-rkview="mine">내 기록</button>
+        <button type="button" data-rkview="teamjoin">팀 신청</button>
+      </div>
+      <div id="rkView"></div>
+    </div>
+  </section>
 </div>
 
 <nav class="tabs" aria-label="메뉴">
@@ -2305,6 +2442,10 @@
     <span style="font-size:18px;line-height:1;">🛒</span>
     <span>장비</span>
   </button>
+  <button class="tab-btn" data-tab="ranking" type="button">
+    <span style="font-size:18px;line-height:1;">🏆</span>
+    <span>랭킹</span>
+  </button>
 </nav>
 
 <div class="my-backdrop" id="myBackdrop" role="dialog" aria-modal="true" aria-label="내 프로필 (기기 저장)">
@@ -2315,7 +2456,7 @@
     </div>
 
     <div class="my-notice">
-      로그인·가입 없이 쓰는 앱입니다. <strong>비밀번호·실명·전화번호는 입력받지 않으며 전송하지 않습니다.</strong> 프로필과 기록은 <strong>이 기기에만</strong> 저장되고, 익명 이용 통계만 Google Analytics 4로 전송됩니다(개인정보처리방침 참고).
+      회원가입·비밀번호 없이 쓰는 앱입니다. <strong>실명·전화번호·이메일은 입력받지 않으며 전송하지 않습니다.</strong> 프로필과 기록은 <strong>이 기기에만</strong> 저장되고, <strong>「랭킹」 탭을 열 때만</strong> Firebase 익명 로그인으로 닉네임·종목·지역·팀·검증 기록 요약이 Google Cloud Firestore(서울)에 저장됩니다. 익명 이용 통계는 Google Analytics 4로 전송됩니다(개인정보처리방침 참고).
     </div>
 
     <div class="my-stats">
@@ -2419,7 +2560,7 @@
         <span class="gpx-head-chip" id="gpxTrackCount">경로 0개</span>
       </div>
       <p class="my-data-sub">기록된 해변 핀과 스마트워치 <strong>.gpx</strong> 경로를 이 기기에서만 읽어 그립니다. 파일·좌표는 서버나 GA4로 보내지 않습니다.</p>
-      <p class="gpx-rank-note" id="gpxRankNote">⚖️ v2 랭킹 도입 시 수동 기록은 개인 일지 전용, GPX 검증 기록만 집계됩니다.</p>
+      <p class="gpx-rank-note" id="gpxRankNote">⚖️ 랭킹에는 GPX 검증 기록만 집계됩니다 · 수동 기록은 개인 일지 전용</p>
       <div class="gpx-map-wrap">
         <div id="gpxMap" class="gpx-map" role="img" aria-label="해변 핀과 GPX 경로 지도"></div>
         <div id="gpxFallback" class="gpx-fallback" role="status">
@@ -2447,7 +2588,7 @@
       <div class="my-data-head">
         <div class="my-data-title">전체 데이터 삭제</div>
       </div>
-      <p class="my-data-sub">이 기기에 저장된 프로필 · 출수 기록 · 활동 로그 · 직접 만든 코스를 모두 지웁니다. 되돌릴 수 없습니다.</p>
+      <p class="my-data-sub">이 기기에 저장된 프로필 · 출수 기록 · 활동 로그 · 직접 만든 코스를 모두 지웁니다. 랭킹 탭을 사용한 적이 있으면 서버 랭킹 프로필·기록·GPX 해시·신고·팀 신청과 익명 계정도 함께 삭제됩니다. 되돌릴 수 없습니다.</p>
       <button type="button" class="my-danger-btn" id="myDeleteAllBtn">전체 데이터 삭제</button>
       <div class="my-delete-confirm" id="myDeleteConfirmBox" style="display:none;">
         <div>정말 모두 삭제할까요? 삭제한 데이터는 되돌릴 수 없습니다.</div>
@@ -2459,8 +2600,8 @@
     </div>
 
     <div class="my-legal">
-      <div class="my-legal-title">로그인·클라우드 백업은 아직 없어요</div>
-      <p>계정 서버 없이 <strong>이 기기에만</strong> 저장합니다. 익명 이용 통계(개인식별정보 없음)만 Google Analytics 4로 전송됩니다. 서버 로그인 · 클라우드 기록 백업 · 동호회 랭킹은 아직 지원하지 않습니다.</p>
+      <div class="my-legal-title">기기 저장 + 랭킹 탭 익명 연결</div>
+      <p>프로필과 기록은 <strong>이 기기에만</strong> 저장합니다. <strong>「랭킹」 탭</strong>을 열 때만 Firebase 익명 로그인으로 랭킹 정보(닉네임·종목·지역·팀·검증 기록 요약)가 Google Cloud Firestore(서울)에 저장되며, 이메일·전화번호·실명·위치 좌표는 수집하지 않습니다. 익명 이용 통계(개인식별정보 없음)만 Google Analytics 4로 전송됩니다.</p>
       <div class="my-legal-links">
         <a href="https://iouincruises-sweetharbor.github.io/privacy.html">개인정보처리방침</a>
         <a href="https://iouincruises-sweetharbor.github.io/terms.html">이용약관</a>
@@ -2470,6 +2611,16 @@
   </div>
 </div>
 
+<div class="rk-sheet-bg" id="rkSheetBg" aria-hidden="true">
+  <div class="rk-sheet" id="rkSheet" role="dialog" aria-modal="true">
+    <div class="rk-sheet-head"><b id="rkSheetTitle">제목</b><button type="button" class="rk-sheet-close" id="rkSheetClose" aria-label="닫기">✕</button></div>
+    <div id="rkSheetBody"></div>
+  </div>
+</div>
+<div class="rk-toast" id="rkToast" role="status" aria-live="polite"></div>
+
+<script src="firebase-config.js"></script>
+<script src="ranking-module.js"></script>
 <script>
 (function () {
   const BEACHES = [
@@ -3373,6 +3524,11 @@
     document.querySelectorAll(".tab-panel").forEach(p =>
       p.classList.toggle("active", p.id === `panel-${tab}`)
     );
+    // 🏆 랭킹 탭 첫 진입 시에만 Firebase 익명 로그인 · Firestore 연결 (Lazy Auth)
+    //  - 첫 화면(수온·물때)에서는 Firebase SDK·Auth·Firestore 요청 0건
+    if (tab === "ranking") {
+      try { rkOnTabOpen(); } catch (e) {}
+    }
   }
 
   // Bind controls
@@ -4089,7 +4245,9 @@
     });
   }
   if (myDeleteConfirmBtn) {
-    myDeleteConfirmBtn.addEventListener("click", () => {
+    myDeleteConfirmBtn.addEventListener("click", async () => {
+      // 랭킹 탭을 사용해 익명 연결이 있었으면 서버 랭킹 데이터 + 익명 계정까지 삭제
+      const hadRanking = !!(rk && rk.ok);
       wipeAllDeviceData();
       if (myDeleteConfirmBox) myDeleteConfirmBox.style.display = "none";
       if (myDeleteAllBtn) myDeleteAllBtn.style.display = "block";
@@ -4099,12 +4257,25 @@
       if (clubEl) clubEl.value = "";
       const sportEl = document.getElementById("mySport");
       if (sportEl) sportEl.value = "swim";
+      let rkNote = "";
+      if (hadRanking) {
+        try {
+          const R = rkR();
+          if (R) await R.deleteMyAuthAccount();
+          rk.profile = null; rk.ranking = null; rk.myRecords = []; rk.myRequests = [];
+          rk.ok = false; rk.booted = false; rk.booting = false; rk.bootPromise = null;
+          rkResetPanel();
+          rkNote = " 서버 랭킹 기록·익명 계정도 삭제했습니다.";
+        } catch (e) {
+          rkNote = " 서버 랭킹 데이터 삭제에 실패했어요. 랭킹 탭에서 다시 시도해 주세요.";
+        }
+      }
       refreshMyButton();
       refreshMySheet();
       gpxActiveTrackId = null;
       gpxPendingDeleteId = null;
       refreshGpxSheet();
-      if (myMsg) myMsg.textContent = "이 기기에 저장된 모든 데이터를 삭제했습니다.";
+      if (myMsg) myMsg.textContent = "이 기기에 저장된 모든 데이터를 삭제했습니다." + rkNote;
     });
   }
 
@@ -4681,7 +4852,7 @@
       ? `<span class="gpx-verify-hash">SHA-256 ${hashTxt}${escHtml(speedLine)}</span>`
       : `<ul class="gpx-verify-flags">${(v.flags || []).map(f => `<li>· ${escHtml(f.text || "")}</li>`).join("")}</ul>`
         + `<span class="gpx-verify-hash">SHA-256 ${hashTxt}${escHtml(speedLine)}</span>`
-        + `<span class="gpx-verify-note">삭제하지 않고 개인 확인용으로 보존 · 공식 랭킹(v2) 시 자동 격리 대상</span>`;
+        + `<span class="gpx-verify-note">삭제하지 않고 개인 확인용으로 보존 · 공식 랭킹에서 자동 격리 대상</span>`;
     box.innerHTML = `
       <div class="gpx-stat gpx-stat-name"><b>${escHtml(active.name)}</b><em>시작 ${escHtml(startTxt)}</em></div>
       <div class="gpx-stat gpx-verify-card">${gpxVerifyBadgeHtml(active, v)}${verifyHtml}</div>
@@ -4795,6 +4966,750 @@
       }
     });
   }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // 🏆 랭킹 v2 — Firebase 익명 로그인 + Cloud Firestore (프로젝트 ipsujeon-app · 서울 asia-northeast3)
+  //  · Lazy Auth: 앱 첫 실행에서는 Firebase SDK·Auth·Firestore 를 전혀 호출하지 않는다.
+  //    사용자가 「랭킹」 탭을 처음 열 때(switchTab("ranking") → rkOnTabOpen)에만
+  //    IpsujeonRanking.init() → 익명 로그인 → Firestore 조회가 실행된다.
+  //  · 허위 기록 4단계 차단: ① 수동=개인 일지(랭킹 제외) ② GPX SHA-256 전역 중복 차단·이상치 격리
+  //    ③ 신고 3건 자동 격리 ④ 차단 계정은 조용히 제외
+  // ═══════════════════════════════════════════════════════════════════
+  const RK_SPORTS = { swim: "바다수영", surf: "서핑", sup: "SUP" };
+  const RK_EMOJI = { swim: "🏊", surf: "🏄", sup: "🛶" };
+  const RK_REGIONS = ["부산", "울산", "경남", "경북", "강원", "전남", "충남", "제주", "기타"];
+  const RK_BEACHES = ["해운대", "광안리", "송정", "다대포", "일광", "임랑", "진하", "경포", "속초", "남해 상주", "여수 만성리", "대천", "을왕리", "함덕", "협재"];
+  const RK_REPORT_REASONS = ["거리·시간이 실제와 달라요", "같은 GPX 파일을 돌려썼어요", "남의 기록을 올렸어요", "확인되지 않는 기록이에요"];
+  const rk = {
+    booted: false, booting: false, ok: false, bootPromise: null, view: "overall",
+    profile: null, ranking: null, teams: [], myRecords: [], myRequests: [],
+    gpxCandidate: null, toastTimer: null
+  };
+
+  function rkR() { return window.IpsujeonRanking || null; }
+  function rkPad(n) { return String(n).padStart(2, "0"); }
+  function rkFmtDate(d) {
+    if (!d) return "";
+    const dt = (d instanceof Date) ? d : new Date(d);
+    if (isNaN(dt.getTime())) return "";
+    return `${dt.getFullYear()}.${rkPad(dt.getMonth() + 1)}.${rkPad(dt.getDate())} ${rkPad(dt.getHours())}:${rkPad(dt.getMinutes())}`;
+  }
+  function rkFmtDist(m) { return Number(m) >= 1000 ? (Number(m) / 1000).toFixed(2) + "km" : Math.round(Number(m) || 0) + "m"; }
+  function rkFmtDur(sec) {
+    const s = Math.max(0, Math.round(Number(sec) || 0));
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+    if (h > 0) return `${h}시간 ${m}분`;
+    if (m > 0) return r ? `${m}분 ${r}초` : `${m}분`;
+    return `${r}초`;
+  }
+  function rkErrMsg(e) {
+    const code = (e && e.code) || "";
+    const byCode = {
+      invalid_nickname: "닉네임은 2~12자로 입력해 주세요",
+      invalid_sport: "종목은 바다수영·서핑·SUP 중 하나여야 해요",
+      invalid_name: "팀명은 2자 이상 입력해 주세요",
+      team_exists: "이미 등록된 공식 팀명이에요. 아래 팀 목록에서 선택해 주세요",
+      request_exists: "같은 팀명으로 이미 등록 신청된 건이 있어요",
+      duplicate_gpx: "이미 등록된 동일한 GPX 파일입니다 (중복 차단)",
+      own_record: "본인 기록은 신고할 수 없어요",
+      already_reported: "이미 신고한 기록이에요",
+      no_profile: "먼저 내 랭킹 프로필을 만들어 주세요",
+      not_owner: "본인 기록만 삭제할 수 있어요",
+      invalid_gpx: "GPX 파일을 읽을 수 없어요 (XML 형식 또는 트랙 포인트 확인)",
+      invalid_hash: "GPX 파일 해시를 계산하지 못했어요",
+      not_found: "신고할 기록을 찾을 수 없어요",
+      not_reportable: "신고할 수 있는 상태의 기록이 아니에요",
+      invalid_reason: "신고 사유를 선택해 주세요",
+      permission_denied: "서버 규칙에 의해 거부되었어요 (값 형식·물리 상한 확인)",
+      rule_denied: "서버 규칙에 의해 거부되었어요 (값 형식·물리 상한 확인)"
+    };
+    if (byCode[code]) return byCode[code];
+    const m = String((e && e.message) || "");
+    if (m && /[가-힣]/.test(m)) return m;
+    return "처리에 실패했어요. 잠시 후 다시 시도해 주세요";
+  }
+  function rkToast(msg) {
+    const t = document.getElementById("rkToast");
+    if (!t) return;
+    t.textContent = msg || "";
+    t.classList.add("show");
+    clearTimeout(rk.toastTimer);
+    rk.toastTimer = setTimeout(() => t.classList.remove("show"), 2800);
+  }
+  function rkOpenSheet(title, html) {
+    const bg = document.getElementById("rkSheetBg");
+    const tt = document.getElementById("rkSheetTitle");
+    const body = document.getElementById("rkSheetBody");
+    if (!bg || !body) return;
+    if (tt) tt.textContent = title;
+    body.innerHTML = html;
+    bg.classList.add("show");
+    bg.setAttribute("aria-hidden", "false");
+  }
+  function rkCloseSheet() {
+    const bg = document.getElementById("rkSheetBg");
+    const body = document.getElementById("rkSheetBody");
+    if (bg) { bg.classList.remove("show"); bg.setAttribute("aria-hidden", "true"); }
+    if (body) body.innerHTML = "";
+    rk.gpxCandidate = null;
+  }
+
+  function rkStatusEl() { return document.getElementById("rkStatus"); }
+  function rkShowLoading(msg) {
+    const el = rkStatusEl(); if (!el) return;
+    el.style.display = "block";
+    el.innerHTML = `<div class="rk-loading"><div class="rk-spin"></div>${escHtml(msg || "연결 중…")}</div>`;
+  }
+  function rkHideStatus() { const el = rkStatusEl(); if (el) { el.style.display = "none"; el.innerHTML = ""; } }
+  function rkResetStatus() {
+    const el = rkStatusEl(); if (!el) return;
+    el.style.display = "block";
+    el.innerHTML = `<p class="rk-hint" style="margin:0;">랭킹 탭을 열면 익명 로그인으로 연결됩니다. 첫 화면에서는 서버에 아무 요청도 보내지 않아요.</p>`;
+  }
+  function rkShowOffline(msg) {
+    const el = rkStatusEl(); if (!el) return;
+    el.style.display = "block";
+    el.innerHTML = `<div class="rk-offline">
+      <b>랭킹 연결 대기</b>
+      <p>${escHtml(msg || "랭킹 서버에 연결하지 못했어요.")}</p>
+      <p class="rk-offline-sub">인터넷이 연결된 웹·설치 앱에서 다시 시도해 주세요. 연결 전에는 아무 정보도 서버로 보내지 않아요.</p>
+      <button type="button" class="btn" id="rkRetryBtn" style="width:100%;">다시 시도</button>
+    </div>`;
+    const b = document.getElementById("rkRetryBtn");
+    if (b) b.addEventListener("click", () => { rk.booted = false; rkEnsureBoot(); });
+    const seg = document.getElementById("rkSeg"); if (seg) seg.style.display = "none";
+    const host = document.getElementById("rkView"); if (host) host.innerHTML = "";
+    const me = document.getElementById("rkMeCard"); if (me) { me.style.display = "none"; me.innerHTML = ""; }
+  }
+  function rkResetPanel() {
+    const me = document.getElementById("rkMeCard"); if (me) { me.style.display = "none"; me.innerHTML = ""; }
+    const seg = document.getElementById("rkSeg"); if (seg) seg.style.display = "none";
+    const host = document.getElementById("rkView"); if (host) host.innerHTML = "";
+    rkResetStatus();
+  }
+
+  // 랭킹 탭 첫 진입 시 1회만 호출 — Firebase SDK 다운로드 + 익명 로그인은 이 안에서만 일어난다
+  function rkOnTabOpen() {
+    if (rk.ok || rk.booting) return;
+    rkEnsureBoot();
+  }
+  function rkEnsureBoot() {
+    if (rk.ok) return Promise.resolve(true);
+    if (rk.booting && rk.bootPromise) return rk.bootPromise;
+    const R = rkR();
+    const CFG = window.IPSUJEON_FIREBASE_CONFIG;
+    if (!R || !CFG) {
+      rkShowOffline("랭킹 모듈을 불러오지 못했어요.");
+      return Promise.resolve(false);
+    }
+    rk.booting = true;
+    rkShowLoading("랭킹 연결 중…");
+    rk.bootPromise = (async () => {
+      try {
+        await R.init(CFG);
+        await R.ensureAuth();
+        rk.profile = await R.getMyProfile();
+        if (rk.profile) {
+          try { await R.healMyTotals(); rk.profile = await R.getMyProfile(); } catch (e) {}
+        }
+        rk.teams = await R.listActiveTeams();
+        rk.ok = true;
+        rk.booted = true;
+        rkHideStatus();
+        const seg = document.getElementById("rkSeg");
+        if (seg) seg.style.display = "flex";
+        rkRenderMeCard();
+        await rkSwitchView(rk.view);
+        return true;
+      } catch (e) {
+        rk.ok = false;
+        rkShowOffline("랭킹 서버에 연결하지 못했어요. 네트워크 연결을 확인해 주세요.");
+        return false;
+      } finally {
+        rk.booting = false;
+      }
+    })();
+    return rk.bootPromise;
+  }
+
+  // ───────── 내 랭킹 프로필 카드 ─────────
+  function rkRenderMeCard() {
+    const el = document.getElementById("rkMeCard");
+    if (!el) return;
+    const p = rk.profile;
+    if (!p) {
+      const lp = loadMyProfile() || {};
+      const nick = String(lp.nick || "").slice(0, 12);
+      const sport = RK_SPORTS[lp.sport] ? lp.sport : (RK_SPORTS[currentSport] ? currentSport : "swim");
+      el.style.display = "block";
+      el.innerHTML = `
+        <div class="rk-setup-title">내 랭킹 프로필 만들기</div>
+        <p class="rk-setup-sub">닉네임만 정하면 바로 등수에 참여할 수 있어요 · 익명 로그인으로 연결됩니다</p>
+        <div class="rk-field"><label for="rkPfNick">닉네임 (2~12자)</label><input id="rkPfNick" type="text" maxlength="12" placeholder="예: 해운대 파도" value="${escHtml(nick)}" /></div>
+        <div class="rk-row2">
+          <div class="rk-field"><label for="rkPfSport">주 종목</label><select id="rkPfSport">${Object.keys(RK_SPORTS).map(s => `<option value="${s}" ${s === sport ? "selected" : ""}>${RK_EMOJI[s]} ${RK_SPORTS[s]}</option>`).join("")}</select></div>
+          <div class="rk-field"><label for="rkPfRegion">활동 지역</label><select id="rkPfRegion">${RK_REGIONS.map(r => `<option ${r === "부산" ? "selected" : ""}>${r}</option>`).join("")}</select></div>
+        </div>
+        <div class="rk-field"><label for="rkPfTeam">소속 팀 (공식 팀만 선택 가능)</label><select id="rkPfTeam"><option value="">소속 팀 없음</option>${rk.teams.map(t => `<option value="${escHtml(t.id)}">${escHtml(t.name)} (${escHtml(t.region || "지역 미정")})</option>`).join("")}</select></div>
+        <button type="button" class="btn primary" id="rkPfSave" style="width:100%;">시작하기</button>`;
+      const btn = document.getElementById("rkPfSave");
+      if (btn) btn.addEventListener("click", rkSaveSetupProfile);
+      return;
+    }
+    const team = rk.teams.find(t => t.id === p.teamId);
+    const myRow = rk.ranking && rk.ranking.myRow;
+    const score = myRow ? myRow.totalVerifiedScore : (p.totalVerifiedScore || 0);
+    const cnt = myRow ? myRow.verifiedCount : (p.verifiedCount || 0);
+    const rankTxt = myRow ? `전체 ${myRow.rank}위` : "아직 순위 없음";
+    el.style.display = "block";
+    el.innerHTML = `
+      <div class="rk-me-row">
+        <div class="rk-avatar">${RK_EMOJI[p.sport] || "🌊"}</div>
+        <div class="rk-me-mid">
+          <div class="rk-name">${escHtml(p.nickname)} <span class="rk-pill green">${escHtml(rankTxt)}</span></div>
+          <div class="rk-meta">${team ? escHtml(team.name) : "소속 팀 없음"} · ${escHtml(RK_SPORTS[p.sport] || p.sport)} · ${escHtml(p.region || "전국")}</div>
+        </div>
+        <div class="rk-me-score"><b>${score}</b><small>검증 점수 · ${cnt}건</small></div>
+      </div>
+      <div class="rk-me-actions">
+        <button type="button" class="btn" id="rkEditProfileBtn">프로필·팀 변경</button>
+        <button type="button" class="btn" id="rkRefreshBtn">순위 새로고침</button>
+      </div>`;
+    const editBtn = document.getElementById("rkEditProfileBtn");
+    if (editBtn) editBtn.addEventListener("click", rkOpenProfileEditSheet);
+    const refBtn = document.getElementById("rkRefreshBtn");
+    if (refBtn) refBtn.addEventListener("click", async () => {
+      refBtn.disabled = true;
+      try { await rkRefreshAll(); rkToast("순위를 새로 불러왔어요"); }
+      catch (e) { rkToast(rkErrMsg(e)); refBtn.disabled = false; }
+    });
+  }
+
+  async function rkSaveSetupProfile() {
+    const R = rkR();
+    const nickEl = document.getElementById("rkPfNick");
+    const nickname = ((nickEl && nickEl.value) || "").trim();
+    if (nickname.length < 2 || nickname.length > 12) { rkToast("닉네임은 2~12자로 입력해 주세요"); return; }
+    const btn = document.getElementById("rkPfSave");
+    if (btn) btn.disabled = true;
+    try {
+      rk.profile = await R.saveProfile({
+        nickname,
+        sport: document.getElementById("rkPfSport").value,
+        region: document.getElementById("rkPfRegion").value,
+        teamId: document.getElementById("rkPfTeam").value || null
+      });
+      rkToast(`${nickname} 님, 환영해요! 🏆`);
+      rkRenderMeCard();
+      await rkSwitchView("mine");
+    } catch (e) {
+      if (btn) btn.disabled = false;
+      rkToast(rkErrMsg(e));
+    }
+  }
+
+  function rkOpenProfileEditSheet() {
+    const p = rk.profile || {};
+    rkOpenSheet("내 랭킹 프로필 수정", `
+      <div class="rk-info-box">닉네임·종목·지역·소속 팀은 <b>랭킹에 표시</b>됩니다. 공식 팀은 운영자 승인을 거친 팀 목록에서만 고를 수 있어요.</div>
+      <div class="rk-field"><label for="rkEdNick">닉네임 (2~12자)</label><input id="rkEdNick" type="text" maxlength="12" value="${escHtml(p.nickname || "")}" /></div>
+      <div class="rk-row2">
+        <div class="rk-field"><label for="rkEdSport">주 종목</label><select id="rkEdSport">${Object.keys(RK_SPORTS).map(s => `<option value="${s}" ${s === p.sport ? "selected" : ""}>${RK_EMOJI[s]} ${RK_SPORTS[s]}</option>`).join("")}</select></div>
+        <div class="rk-field"><label for="rkEdRegion">활동 지역</label><select id="rkEdRegion">${RK_REGIONS.map(r => `<option ${r === (p.region || "부산") ? "selected" : ""}>${r}</option>`).join("")}</select></div>
+      </div>
+      <div class="rk-field"><label for="rkEdTeam">소속 팀 (공식 팀만 선택 가능)</label><select id="rkEdTeam"><option value="">소속 팀 없음</option>${rk.teams.map(t => `<option value="${escHtml(t.id)}" ${t.id === p.teamId ? "selected" : ""}>${escHtml(t.name)} (${escHtml(t.region || "지역 미정")})</option>`).join("")}</select></div>
+      <button type="button" class="btn primary" id="rkEdSave" style="width:100%;">저장</button>`);
+    const btn = document.getElementById("rkEdSave");
+    if (btn) btn.addEventListener("click", async () => {
+      const nickname = (document.getElementById("rkEdNick").value || "").trim();
+      if (nickname.length < 2 || nickname.length > 12) { rkToast("닉네임은 2~12자로 입력해 주세요"); return; }
+      btn.disabled = true;
+      try {
+        rk.profile = await rkR().saveProfile({
+          nickname,
+          sport: document.getElementById("rkEdSport").value,
+          region: document.getElementById("rkEdRegion").value,
+          teamId: document.getElementById("rkEdTeam").value || null
+        });
+        rkCloseSheet();
+        rkToast("프로필을 저장했어요");
+        await rkRefreshAll();
+      } catch (e) {
+        btn.disabled = false;
+        rkToast(rkErrMsg(e));
+      }
+    });
+  }
+
+  async function rkRefreshAll() {
+    const R = rkR();
+    rk.profile = await R.getMyProfile();
+    rk.teams = await R.listActiveTeams();
+    rk.ranking = rk.profile ? await R.loadRanking() : null;
+    rkRenderMeCard();
+    await rkSwitchView(rk.view);
+  }
+
+  // ───────── 보기 전환 ─────────
+  async function rkSwitchView(view) {
+    const R = rkR();
+    rk.view = view;
+    document.querySelectorAll("#rkSeg [data-rkview]").forEach(b => b.classList.toggle("on", b.dataset.rkview === view));
+    const host = document.getElementById("rkView");
+    if (!host) return;
+    host.innerHTML = `<div class="card"><div class="rk-loading"><div class="rk-spin"></div>불러오는 중…</div></div>`;
+    if (!rk.profile && view !== "teamjoin") {
+      host.innerHTML = `<div class="rk-empty"><b>프로필을 먼저 만들어 주세요</b>위 카드에서 닉네임을 입력하면 등수가 열려요.</div>`;
+      return;
+    }
+    try {
+      if (view === "overall") await rkRenderOverall();
+      else if (view === "team") await rkRenderTeam();
+      else if (view === "mine") await rkRenderMine();
+      else if (view === "teamjoin") await rkRenderTeamJoin();
+    } catch (e) {
+      host.innerHTML = `<div class="rk-empty"><b>불러오지 못했어요</b>${escHtml(rkErrMsg(e))}</div>`;
+    }
+  }
+
+  // ───────── 1) 전체 랭킹 ─────────
+  function rkRankRowsHtml(rows, opts) {
+    opts = opts || {};
+    if (!rows.length) return `<div class="rk-empty"><b>아직 검증된 기록이 없어요</b>첫 GPX 기록의 주인공이 되어 보세요!<br/><br/><button type="button" class="btn primary" id="rkEmptyGpxBtn" style="min-height:40px;font-size:12.5px;">＋ GPX 기록 올리기</button></div>`;
+    return `<div class="rk-rank-list">` + rows.map(r => {
+      const no = opts.teamRank ? r.teamRank : r.rank;
+      const noCls = no === 1 ? " r1" : no === 2 ? " r2" : no === 3 ? " r3" : "";
+      return `<div class="rk-rank-row${r.isMe ? " me" : ""}" data-uid="${escHtml(r.uid)}">
+        <div class="rk-rank-no${noCls}">${no}</div>
+        <div class="rk-rank-mid">
+          <div class="rk-rank-nick">${escHtml(r.nickname)}${r.isMe ? ' <span class="rk-pill">나</span>' : ""}</div>
+          <div class="rk-tags">
+            <span class="rk-pill gray">${RK_EMOJI[r.sport] || "🌊"} ${escHtml(RK_SPORTS[r.sport] || "-")}</span>
+            ${r.teamName ? `<span class="rk-pill">${escHtml(r.teamName)}</span>` : ""}
+            ${r.region ? `<span class="rk-pill gray">${escHtml(r.region)}</span>` : ""}
+          </div>
+        </div>
+        <div class="rk-rank-pts"><b>${r.totalVerifiedScore}점</b><small>검증 ${r.verifiedCount}건</small></div>
+        ${r.isMe ? "" : `<button type="button" class="rk-flag-btn" data-report-uid="${escHtml(r.uid)}" title="이상 신고" aria-label="이상 신고">🚩</button>`}
+      </div>`;
+    }).join("") + `</div>`;
+  }
+
+  function rkBindRankEvents() {
+    document.querySelectorAll("#rkView [data-report-uid]").forEach(btn => {
+      btn.addEventListener("click", () => rkOpenReportFlow(btn.dataset.reportUid));
+    });
+    const emptyBtn = document.getElementById("rkEmptyGpxBtn");
+    if (emptyBtn) emptyBtn.addEventListener("click", () => { rk.view = "mine"; rkSwitchView("mine").then(() => rkOpenGpxSheet()); });
+    const goJoin = document.getElementById("rkGoJoinBtn");
+    if (goJoin) goJoin.addEventListener("click", () => rkSwitchView("teamjoin"));
+    const goMine = document.getElementById("rkGoMineBtn");
+    if (goMine) goMine.addEventListener("click", () => rkSwitchView("mine"));
+  }
+
+  async function rkRenderOverall() {
+    const R = rkR();
+    rk.ranking = await R.loadRanking();
+    const rows = rk.ranking.overall;
+    const host = document.getElementById("rkView");
+    host.innerHTML = `
+      <div class="card">
+        <div class="rk-sec-title"><b>전체 랭킹</b><span>검증 기록 ${rows.length}명</span></div>
+        <p class="rk-hint">① 수동 입력은 개인 일지 · ② GPX SHA-256 중복 차단 · ③ 신고 3건 자동 격리 · ④ 차단 계정은 조용히 제외 · 점수 = 거리 100m당 1점</p>
+        ${rkRankRowsHtml(rows, {})}
+      </div>`;
+    rkBindRankEvents();
+    rkRenderMeCard();
+  }
+
+  async function rkOpenReportFlow(targetUid) {
+    const R = rkR();
+    try {
+      const all = await R.loadAllRecords();
+      const recs = all.filter(r => r.uid === targetUid);
+      if (!recs.length) { rkToast("신고할 검증 기록이 없어요"); return; }
+      rkOpenReportSheet(recs[0]);
+    } catch (e) { rkToast(rkErrMsg(e)); }
+  }
+  function rkOpenReportSheet(rec) {
+    rkOpenSheet("🚩 이상 기록 신고", `
+      <div class="rk-info-box">대상 기록: <b>${escHtml(rkFmtDist(rec.distanceM))} · ${escHtml(rkFmtDur(rec.durationSec))} · ${escHtml(rec.beach || "")}</b> (${escHtml(rkFmtDate(rec.recordedAt))})<br/>신고는 한 사람당 1회 · <b>3건이 모이면 자동으로 검토 대기 격리</b>돼 순위에서 빠져요.</div>
+      <div class="rk-reason-list" id="rkReasonList">
+        ${RK_REPORT_REASONS.map((t, i) => `<label class="rk-reason"><input type="radio" name="rkRp" value="${escHtml(t)}" ${i === 0 ? "checked" : ""}/> ${escHtml(t)}</label>`).join("")}
+      </div>
+      <button type="button" class="btn primary" id="rkRpSave" style="width:100%;">신고 접수</button>`);
+    const btn = document.getElementById("rkRpSave");
+    if (btn) btn.addEventListener("click", async () => {
+      const picked = document.querySelector('#rkSheetBody input[name="rkRp"]:checked');
+      if (!picked) { rkToast("사유를 선택해 주세요"); return; }
+      btn.disabled = true;
+      try {
+        const res = await rkR().reportRecord(rec.id, picked.value);
+        rkCloseSheet();
+        rkToast(res.quarantined ? "신고 3건 누적 → 기록이 검토 대기로 격리됐어요" : `신고 접수 · 누적 ${res.flagCount}건 (3건부터 자동 격리)`);
+        await rkRefreshAll();
+      } catch (e) {
+        btn.disabled = false;
+        rkToast(rkErrMsg(e));
+      }
+    });
+  }
+
+  // ───────── 2) 팀별 랭킹 ─────────
+  async function rkRenderTeam() {
+    const R = rkR();
+    rk.ranking = await R.loadRanking();
+    const ranking = rk.ranking;
+    const teams = ranking.teams, myTeamRows = ranking.myTeamRows, myTeamId = ranking.myTeamId, minTeamMembers = ranking.minTeamMembers;
+    const official = teams.filter(t => t.official);
+    const unofficial = teams.filter(t => !t.official);
+    const teamHtml = teams.length ? teams.map(t => {
+      if (t.official) {
+        const noCls = t.rank === 1 ? " r1" : t.rank === 2 ? " r2" : t.rank === 3 ? " r3" : "";
+        return `<div class="rk-team-card${t.isMine ? " mine" : ""}" data-team-id="${escHtml(t.id)}">
+          <div class="rk-team-top">
+            <div class="rk-rank-no${noCls}">${t.rank}</div>
+            <div style="min-width:0;flex:1;">
+              <div class="rk-team-name">${escHtml(t.name)}${t.isMine ? ' <span class="rk-pill">우리 팀</span>' : ""}</div>
+              <div class="rk-team-sub">${escHtml(t.region || "지역 미지정")} · 현재 구성원 ${t.memberCount}명</div>
+            </div>
+          </div>
+          <div class="rk-team-stats">
+            <div class="rk-stat"><b>${t.totalScore}</b><small>합산 점수</small></div>
+            <div class="rk-stat"><b>${t.avgScore}</b><small>1인 평균</small></div>
+            <div class="rk-stat"><b>${t.memberCount}</b><small>현재 인원</small></div>
+          </div>
+        </div>`;
+      }
+      return `<div class="rk-team-card off" data-team-id="${escHtml(t.id)}">
+        <div class="rk-team-top">
+          <div class="rk-rank-no">–</div>
+          <div style="min-width:0;flex:1;">
+            <div class="rk-team-name">${escHtml(t.name)}${t.isMine ? ' <span class="rk-pill">우리 팀</span>' : ""}</div>
+            <div class="rk-team-sub">${escHtml(t.region || "지역 미지정")} · 현재 구성원 ${t.memberCount}명</div>
+          </div>
+        </div>
+        <div class="rk-team-lock">🔒 공식 팀 순위는 ${minTeamMembers}명 이상일 때 올라가요 · 지금 ${t.memberCount}/${minTeamMembers}명 (${Math.max(0, minTeamMembers - t.memberCount)}명 더 모이면 공식 순위)</div>
+      </div>`;
+    }).join("") : `<div class="rk-empty"><b>아직 공식 팀이 없어요</b>「팀 신청」에서 첫 팀을 등록 신청해 보세요.</div>`;
+
+    let mineHtml;
+    if (!myTeamId) {
+      mineHtml = `<div class="rk-empty"><b>아직 소속 팀이 없어요</b>공식 팀에 합류하면 팀 내 등수가 보여요.<br/><br/><button type="button" class="btn primary" id="rkGoJoinBtn" style="min-height:40px;font-size:12.5px;">팀 선택하러 가기</button></div>`;
+    } else if (!myTeamRows.length) {
+      mineHtml = `<div class="rk-empty"><b>우리 팀에는 아직 검증 기록이 없어요</b>첫 GPX 기록을 올려 팀 점수를 만들어 보세요.<br/><br/><button type="button" class="btn primary" id="rkGoMineBtn" style="min-height:40px;font-size:12.5px;">＋ GPX 기록 올리기</button></div>`;
+    } else {
+      mineHtml = rkRankRowsHtml(myTeamRows, { teamRank: true });
+    }
+    const host = document.getElementById("rkView");
+    const myTeamName = myTeamId ? (teams.find(t => t.id === myTeamId) || {}).name || myTeamId : "소속 팀 없음";
+    host.innerHTML = `
+      <div class="card">
+        <div class="rk-sec-title"><b>공식 팀 순위</b><span>${official.length}팀 공식 · ${unofficial.length}팀 대기</span></div>
+        <p class="rk-hint">공식 팀은 <b>현재 구성원 3명 이상</b>일 때만 순위에 올라요 · 팀 합산 점수(검증 기록) → 1인 평균 순</p>
+        ${teamHtml}
+      </div>
+      <div class="card">
+        <div class="rk-sec-title"><b>우리 팀 내 등수</b><span>${escHtml(myTeamName)}</span></div>
+        ${mineHtml}
+      </div>`;
+    rkBindRankEvents();
+    rkRenderMeCard();
+  }
+
+  // ───────── 3) 내 기록 ─────────
+  function rkRecordBadge(r) {
+    if (r.source === "manual" || r.verifyStatus === "manual_only") return `<span class="rk-pill gray">📝 수동 기록 · 개인 일지용</span>`;
+    if (r.verifyStatus === "verified") return `<span class="rk-pill green">✅ GPX 검증됨</span>`;
+    if (r.verifyStatus === "pending_review") return `<span class="rk-pill red">⚠️ 검토 대기 · 랭킹 제외</span>`;
+    if (r.verifyStatus === "rejected") return `<span class="rk-pill red">⛔ 반려됨</span>`;
+    return `<span class="rk-pill gray">${escHtml(r.verifyStatus || "")}</span>`;
+  }
+  async function rkRenderMine() {
+    const R = rkR();
+    rk.myRecords = await R.loadMyRecords();
+    const recs = rk.myRecords;
+    const flagText = R.RANKING_FLAG_TEXT || {};
+    const html = recs.length ? recs.map(r => {
+      const flagTxt = (r.flags || []).map(c => flagText[c] || c).join(" / ");
+      return `<div class="rk-rec" data-id="${escHtml(r.id)}">
+        <div class="rk-rec-icon">${RK_EMOJI[r.sport] || (r.source === "manual" ? "📝" : "📍")}</div>
+        <div class="rk-rec-mid">
+          <div class="rk-rec-title">${escHtml(rkFmtDist(r.distanceM))} · ${escHtml(rkFmtDur(r.durationSec))}${r.avgHr ? ` <span style="font-weight:600;color:var(--ink-muted);">· ❤️ ${r.avgHr}</span>` : ""}</div>
+          <div class="rk-rec-sub">${escHtml(rkFmtDate(r.recordedAt))} · ${escHtml(r.beach || "")} · ${escHtml(RK_SPORTS[r.sport] || "")}${r.fileHash ? ` · SHA-256 ${escHtml(String(r.fileHash).slice(0, 8))}…` : ""}</div>
+          <div class="rk-rec-badges">${rkRecordBadge(r)}${r.flagCount ? `<span class="rk-pill red">🚩 신고 ${r.flagCount}</span>` : ""}${flagTxt ? `<span class="rk-pill gold">${escHtml(flagTxt)}</span>` : ""}</div>
+        </div>
+        <div class="rk-rec-right">
+          <div class="rk-rec-pts">${r.verifyStatus === "verified" ? "+" + (r.score || 0) + "점" : "0점"}</div>
+          <button type="button" class="rk-rec-del" data-del-id="${escHtml(r.id)}" title="내 기록 삭제" aria-label="내 기록 삭제">🗑</button>
+        </div>
+      </div>`;
+    }).join("") : `<div class="rk-empty"><b>아직 기록이 없어요</b>아래에서 첫 기록을 추가해 보세요.</div>`;
+    const host = document.getElementById("rkView");
+    host.innerHTML = `
+      <div class="card">
+        <div class="rk-sec-title"><b>내 기록</b><span>${recs.length}건</span></div>
+        <div class="rk-actions">
+          <button type="button" class="btn primary" id="rkOpenGpxBtn">＋ GPX 올리기</button>
+          <button type="button" class="btn" id="rkOpenManualBtn">＋ 수동 기록</button>
+        </div>
+        <div class="rk-info-box"><b>기록 등급 안내</b>
+          <ul>
+            <li><b>GPX 검증됨</b> — 순위·팀 점수에 반영 (100m = 1점)</li>
+            <li><b>검토 대기</b> — 속도·시각·심박 이상치 또는 신고 3건 누적 → 자동 격리(점수 0)</li>
+            <li><b>수동 기록</b> — 개인 일지 전용, 랭킹 제외</li>
+          </ul>
+        </div>
+        ${html}
+      </div>`;
+    const gpxBtn = document.getElementById("rkOpenGpxBtn");
+    if (gpxBtn) gpxBtn.addEventListener("click", rkOpenGpxSheet);
+    const manualBtn = document.getElementById("rkOpenManualBtn");
+    if (manualBtn) manualBtn.addEventListener("click", rkOpenManualSheet);
+    document.querySelectorAll("#rkView [data-del-id]").forEach(b => {
+      b.addEventListener("click", async () => {
+        const rec = rk.myRecords.find(r => r.id === b.dataset.delId);
+        if (!rec) return;
+        try { await R.deleteMyRecord(rec); rkToast("기록을 삭제했어요"); await rkRefreshAll(); }
+        catch (e) { rkToast(rkErrMsg(e)); }
+      });
+    });
+    rkRenderMeCard();
+  }
+
+  function rkOpenManualSheet() {
+    const p = rk.profile || {};
+    const lp = loadMyProfile() || {};
+    const home = RK_BEACHES.includes(lp.homeBeach) ? lp.homeBeach : "해운대";
+    rkOpenSheet("📝 수동 기록 추가", `
+      <div class="rk-info-box">수동 입력은 <b>개인 일지 전용</b>이에요. 점수 0 · 순위와 팀 점수에 <b>반영되지 않아요</b>. 랭킹에 올리려면 GPX 파일을 올려 주세요.</div>
+      <div class="rk-row2">
+        <div class="rk-field"><label for="rkMSport">종목</label><select id="rkMSport">${Object.keys(RK_SPORTS).map(s => `<option value="${s}" ${s === p.sport ? "selected" : ""}>${RK_SPORTS[s]}</option>`).join("")}</select></div>
+        <div class="rk-field"><label for="rkMBeach">해변</label><select id="rkMBeach">${RK_BEACHES.map(b => `<option ${b === home ? "selected" : ""}>${b}</option>`).join("")}</select></div>
+      </div>
+      <div class="rk-row2">
+        <div class="rk-field"><label for="rkMDist">거리 (m)</label><input id="rkMDist" type="number" inputmode="numeric" min="0" placeholder="예: 1500" /></div>
+        <div class="rk-field"><label for="rkMMin">시간 (분)</label><input id="rkMMin" type="number" inputmode="numeric" min="0" placeholder="예: 35" /></div>
+      </div>
+      <div class="rk-field"><label for="rkMHr">평균 심박 (선택)</label><input id="rkMHr" type="number" inputmode="numeric" min="30" max="250" placeholder="예: 132" /></div>
+      <button type="button" class="btn primary" id="rkMSave" style="width:100%;">개인 일지에 저장 (랭킹 제외)</button>`);
+    const btn = document.getElementById("rkMSave");
+    if (btn) btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      try {
+        await rkR().submitManualRecord({
+          sport: document.getElementById("rkMSport").value,
+          beach: document.getElementById("rkMBeach").value,
+          distanceM: Number(document.getElementById("rkMDist").value) || 0,
+          durationSec: Math.round((Number(document.getElementById("rkMMin").value) || 0) * 60),
+          avgHr: document.getElementById("rkMHr").value === "" ? null : Number(document.getElementById("rkMHr").value)
+        });
+        rkCloseSheet();
+        rkToast("수동 기록 저장 · 개인 일지 전용(랭킹 제외)");
+        await rkRefreshAll();
+      } catch (e) {
+        btn.disabled = false;
+        rkToast(rkErrMsg(e));
+      }
+    });
+  }
+
+  // GPX 검증 결과에 서버 규칙과 같은 추가 판정(최소 시간·거리, 8km/h 상한)을 반영해 미리보기와 저장을 일치시킨다
+  function rkEffectiveGpx(c) {
+    const codes = (c.flags || []).map(f => typeof f === "string" ? f : (f && f.code)).filter(Boolean);
+    const dur = Number(c.durationSec) || 0, dist = Number(c.distanceM) || 0;
+    const sp = dur > 0 ? (dist / 1000) / (dur / 3600) : Infinity;
+    if (!codes.includes("speed_strong") && sp > 15) codes.push("speed_strong");
+    if (!codes.includes("speed_check") && sp > 6 && !codes.includes("speed_strong")) codes.push("speed_check");
+    if (codes.length === 0 && (dist < 1 || dur < 60)) codes.push("too_short");
+    if (codes.length === 0 && sp > 8) codes.push("speed_check");
+    const verified = codes.length === 0;
+    return { codes, verified, score: verified ? Math.floor(dist / 100) : 0, avgSpeed: isFinite(sp) ? Math.round(sp * 10) / 10 : null };
+  }
+
+  function rkOpenGpxSheet() {
+    const p = rk.profile || {};
+    const lp = loadMyProfile() || {};
+    const home = RK_BEACHES.includes(lp.homeBeach) ? lp.homeBeach : "해운대";
+    rkOpenSheet("📍 GPX 기록 올리기", `
+      <div class="rk-info-box">GPX 파일의 <b>SHA-256 해시</b>로 같은 파일 재업로드를 전역 차단하고, 평균 속도·시각·심박 이상치가 있으면 <b>검토 대기</b>로 격리해요. 경로 좌표는 보내지 않고 거리·시간·평균 심박·파일 해시만 저장합니다.</div>
+      <div class="rk-field"><label for="rkGFile">GPX 파일 선택</label><input id="rkGFile" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml" /></div>
+      <div class="rk-row2">
+        <div class="rk-field"><label for="rkGSport">종목</label><select id="rkGSport">${Object.keys(RK_SPORTS).map(s => `<option value="${s}" ${s === p.sport ? "selected" : ""}>${RK_SPORTS[s]}</option>`).join("")}</select></div>
+        <div class="rk-field"><label for="rkGBeach">해변</label><select id="rkGBeach">${RK_BEACHES.map(b => `<option ${b === home ? "selected" : ""}>${b}</option>`).join("")}</select></div>
+      </div>
+      <div class="rk-gpx-result" id="rkGInfo"></div>
+      <button type="button" class="btn primary" id="rkGSave" style="width:100%;" disabled>GPX 기록 저장</button>`);
+    const info = document.getElementById("rkGInfo");
+    const saveBtn = document.getElementById("rkGSave");
+    const fileInput = document.getElementById("rkGFile");
+    if (!info || !saveBtn || !fileInput) return;
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      rk.gpxCandidate = null; saveBtn.disabled = true;
+      info.className = "rk-gpx-result show"; info.innerHTML = "GPX 읽는 중…";
+      try {
+        const buf = await file.arrayBuffer();
+        let hash = "";
+        try { hash = await rkR().sha256Hex(buf); } catch (e) { hash = await sha256HexOfBuffer(buf); }
+        const text = new TextDecoder("utf-8").decode(buf);
+        const parsed = rkR().parseGpxAndVerify(text, file.name);
+        const eff = rkEffectiveGpx(parsed);
+        parsed.fileHash = String(hash).toLowerCase();
+        parsed.eff = eff;
+        rk.gpxCandidate = parsed;
+        const flagText = rkR().RANKING_FLAG_TEXT || {};
+        info.className = "rk-gpx-result show " + (eff.verified ? "ok" : "warn");
+        info.innerHTML = `
+          <b>${eff.verified ? "✅ 이상 없음 → 검증됨 (verified)" : "⚠️ 이상치 감지 → 검토 대기 (랭킹 제외 · 0점)"}</b>
+          <div class="rk-kv"><span>파일</span><b>${escHtml(file.name)}</b></div>
+          <div class="rk-kv"><span>SHA-256</span><b>${escHtml(parsed.fileHash.slice(0, 16))}…</b></div>
+          <div class="rk-kv"><span>거리 · 시간</span><b>${rkFmtDist(parsed.distanceM)} · ${rkFmtDur(parsed.durationSec)}</b></div>
+          <div class="rk-kv"><span>평균 속도</span><b>${eff.avgSpeed == null ? "–" : eff.avgSpeed + " km/h"}</b></div>
+          <div class="rk-kv"><span>평균 심박 (선택)</span><b>${parsed.avgHr == null ? "–" : parsed.avgHr + " bpm"}</b></div>
+          ${eff.verified ? `<div class="rk-kv"><span>예상 점수</span><b>+${eff.score}점</b></div>` : `<ul>${eff.codes.map(c => `<li>${escHtml(flagText[c] || c)}</li>`).join("")}</ul>`}`;
+        saveBtn.disabled = false;
+      } catch (e) {
+        info.className = "rk-gpx-result show err";
+        info.innerHTML = `<b>읽을 수 없는 파일</b>${escHtml(rkErrMsg(e))}`;
+      }
+    });
+    saveBtn.addEventListener("click", async () => {
+      const c = rk.gpxCandidate;
+      if (!c) return;
+      saveBtn.disabled = true;
+      info.className = "rk-gpx-result show"; info.innerHTML = "저장 중…";
+      try {
+        const res = await rkR().submitGpxRecord({
+          fileHash: c.fileHash,
+          sport: document.getElementById("rkGSport").value,
+          beach: document.getElementById("rkGBeach").value,
+          distanceM: c.distanceM,
+          durationSec: c.durationSec,
+          avgHr: c.avgHr,
+          flags: c.eff.codes,
+          recordedAt: c.recordedAt
+        });
+        rkCloseSheet();
+        rkToast(res.verifyStatus === "verified" ? `✅ GPX 검증됨 · +${res.score}점` : `⚠️ 검토 대기로 격리됐어요 (랭킹 제외 · 이상치 ${res.flags.length}건)`);
+        await rkRefreshAll();
+      } catch (e) {
+        saveBtn.disabled = false;
+        info.className = "rk-gpx-result show err";
+        info.innerHTML = `<b>${(e && e.code) === "duplicate_gpx" ? "중복 차단" : "저장 실패"}</b>${escHtml(rkErrMsg(e))}`;
+        rkToast(rkErrMsg(e));
+      }
+    });
+  }
+
+  // ───────── 4) 팀 신청 (공식 팀명 등록 신청) ─────────
+  async function rkRenderTeamJoin() {
+    const R = rkR();
+    rk.teams = await R.listActiveTeams();
+    rk.myRequests = rk.profile ? await R.myTeamRequests() : [];
+    const myTeamId = rk.profile ? rk.profile.teamId : null;
+    const reqHtml = rk.myRequests.length ? rk.myRequests.map(r => {
+      const badge = r.status === "approved" ? '<span class="rk-pill green">승인됨</span>' : r.status === "rejected" ? '<span class="rk-pill red">반려됨</span>' : '<span class="rk-pill gold">검토 중</span>';
+      const withdrawBtn = r.status === "pending" ? `<button type="button" class="rk-rec-del" data-withdraw="${escHtml(r.id)}" style="font-size:12px;font-weight:800;">신청 철회</button>` : "";
+      return `<div class="rk-req-row"><div><b>${escHtml(r.requestedName)}</b> <span class="rk-pill gray">${escHtml(r.region || "")}</span></div><div style="display:flex;align-items:center;gap:4px;flex:none;">${badge}${withdrawBtn}</div></div>`;
+    }).join("") : `<div class="rk-hint" style="margin:0;">아직 등록 신청한 팀이 없어요.</div>`;
+
+    const host = document.getElementById("rkView");
+    host.innerHTML = `
+      <div class="card">
+        <div class="rk-sec-title"><b>내 소속 팀 선택</b><span>공식 승인 팀만</span></div>
+        <p class="rk-hint">운영자 승인을 거친 공식 팀 중에서만 고를 수 있어요 — 자유 입력·오타·중복 팀명을 원천 차단해요.</p>
+        <div class="rk-field"><label for="rkTeamSelect">공식 팀</label>
+          <select id="rkTeamSelect" ${rk.profile ? "" : "disabled"}>
+            <option value="">소속 팀 없음</option>
+            ${rk.teams.map(t => `<option value="${escHtml(t.id)}" ${myTeamId === t.id ? "selected" : ""}>${escHtml(t.name)} (${escHtml(t.region || "지역 미정")})</option>`).join("")}
+          </select>
+        </div>
+        <button type="button" class="btn primary" id="rkTeamApplyBtn" style="width:100%;" ${rk.profile ? "" : "disabled"}>${myTeamId ? "소속 팀 변경 저장" : "이 팀으로 설정"}</button>
+        ${rk.profile ? "" : `<p class="rk-hint" style="margin:8px 0 0;">프로필을 먼저 만들면 팀을 선택할 수 있어요.</p>`}
+      </div>
+      <div class="card">
+        <div class="rk-sec-title"><b>새 팀 공식명 등록 신청</b><span>운영자 승인제</span></div>
+        <p class="rk-hint">목록에 없는 동호회는 운영자 승인(수동)을 거쳐 공식 팀으로 올라와요. 같은 팀명은 한 번만 신청할 수 있어요.</p>
+        <div class="rk-field"><label for="rkReqName">팀명 (2~30자)</label><input id="rkReqName" type="text" maxlength="30" placeholder="예: 해운대 오픈워터" ${rk.profile ? "" : "disabled"} /></div>
+        <div class="rk-field"><label for="rkReqRegion">활동 지역</label><select id="rkReqRegion" ${rk.profile ? "" : "disabled"}>${RK_REGIONS.map(r => `<option ${r === "부산" ? "selected" : ""}>${r}</option>`).join("")}</select></div>
+        <div class="rk-field"><label for="rkReqReason">신청 사유 (선택)</label><textarea id="rkReqReason" maxlength="200" placeholder="예: 주 3회 해운대에서 바다수영하는 12명 동호회입니다" ${rk.profile ? "" : "disabled"}></textarea></div>
+        <button type="button" class="btn primary" id="rkReqSubmit" style="width:100%;" ${rk.profile ? "" : "disabled"}>새 팀 등록 신청</button>
+        <div class="rk-norm" id="rkReqNorm"></div>
+      </div>
+      <div class="card">
+        <div class="rk-sec-title"><b>내 신청 현황</b><span>${rk.myRequests.length}건</span></div>
+        ${reqHtml}
+      </div>`;
+
+    const sel = document.getElementById("rkTeamSelect");
+    const applyBtn = document.getElementById("rkTeamApplyBtn");
+    if (rk.profile && applyBtn && sel) {
+      applyBtn.addEventListener("click", async () => {
+        applyBtn.disabled = true;
+        try {
+          rk.profile = await R.saveProfile({
+            nickname: rk.profile.nickname, sport: rk.profile.sport, region: rk.profile.region,
+            teamId: sel.value || null
+          });
+          rkToast(sel.value ? "소속 팀을 저장했어요" : "소속 팀을 비웠어요");
+          await rkRefreshAll();
+        } catch (e) { applyBtn.disabled = false; rkToast(rkErrMsg(e)); }
+      });
+    }
+    const nameInput = document.getElementById("rkReqName");
+    const normEl = document.getElementById("rkReqNorm");
+    if (rk.profile && nameInput && normEl) {
+      nameInput.addEventListener("input", () => {
+        const nn = R.normalizeTeamName(nameInput.value);
+        normEl.textContent = nn ? `정규화 키: ${nn} (중복 방지용)` : "";
+      });
+      const submitBtn = document.getElementById("rkReqSubmit");
+      if (submitBtn) submitBtn.addEventListener("click", async () => {
+        submitBtn.disabled = true;
+        try {
+          const res = await R.requestTeam({
+            name: nameInput.value,
+            region: document.getElementById("rkReqRegion").value,
+            reason: document.getElementById("rkReqReason").value
+          });
+          rkToast(`‘${res.requestedName}’ 등록 신청이 접수됐어요! 운영자 승인 후 목록에 나타나요`);
+          await rkSwitchView("teamjoin");
+        } catch (e) {
+          submitBtn.disabled = false;
+          rkToast(rkErrMsg(e));
+        }
+      });
+    }
+    document.querySelectorAll("#rkView [data-withdraw]").forEach(b => {
+      b.addEventListener("click", async () => {
+        try {
+          await R.withdrawTeamRequest(b.dataset.withdraw);
+          rkToast("팀 등록 신청을 철회했어요");
+          await rkSwitchView("teamjoin");
+        } catch (e) { rkToast(rkErrMsg(e)); }
+      });
+    });
+    rkRenderMeCard();
+  }
+
+  // 랭킹 보기 탭 · 시트 닫기 이벤트 (정적 요소라 1회만 바인딩)
+  const rkSegNav = document.getElementById("rkSeg");
+  if (rkSegNav) {
+    rkSegNav.addEventListener("click", (ev) => {
+      const btn = ev.target && ev.target.closest ? ev.target.closest("button[data-rkview]") : null;
+      if (!btn) return;
+      rkSwitchView(btn.dataset.rkview);
+    });
+  }
+  const rkSheetCloseBtn = document.getElementById("rkSheetClose");
+  if (rkSheetCloseBtn) rkSheetCloseBtn.addEventListener("click", rkCloseSheet);
+  const rkSheetBgEl = document.getElementById("rkSheetBg");
+  if (rkSheetBgEl) {
+    rkSheetBgEl.addEventListener("click", (ev) => { if (ev.target === rkSheetBgEl) rkCloseSheet(); });
+  }
+  rkResetStatus();
 
   refreshMyButton();
 
