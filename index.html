@@ -1774,9 +1774,11 @@
   .rk-spin { width: 22px; height: 22px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: rk-spin .8s linear infinite; }
   @keyframes rk-spin { to { transform: rotate(360deg); } }
   .rk-offline { background: var(--surface-soft); border: 1px dashed var(--line); border-radius: 14px; padding: 14px; text-align: center; font-size: 12.5px; color: var(--ink-muted); line-height: 1.55; }
-  .rk-offline b { display: block; color: var(--ink); font-size: 14px; margin-bottom: 4px; }
+  .rk-offline[hidden], .rk-offline [hidden] { display: none; }
+  .rk-offline b, .rk-offline .rk-offline-title { display: block; color: var(--ink); font-size: 14px; font-weight: 800; margin: 0 0 4px; }
   .rk-offline p { margin: 0 0 8px; }
-  .rk-offline .rk-offline-sub { font-size: 11.5px; }
+  .rk-offline .rk-offline-reason { margin: 0 0 4px; font-weight: 700; color: var(--ink); }
+  .rk-offline .rk-offline-desc { font-size: 11.5px; }
   .rk-offline .rk-web-link { display: flex; width: 100%; text-decoration: none; margin-bottom: 8px; }
   .rk-offline .rk-retry-btn { display: flex; width: 100%; color: var(--ink-muted); font-weight: 700; font-size: 12.5px; min-height: 40px; }
   .rk-seg { display: flex; gap: 6px; padding: 4px; background: var(--surface-soft); border: 1px solid var(--line); border-radius: 16px; }
@@ -2504,6 +2506,14 @@
         <p class="card-sub">GPX로 검증된 입수 기록만 점수로 · 100m = 1점 · 수동 기록은 개인 일지 전용</p>
         <div class="rk-priority">🔐 이 탭을 처음 열 때만 <strong>익명 로그인</strong>으로 연결합니다. 이메일·전화번호·실명은 받지 않으며, 위치(GPS) 좌표도 보내지 않아요. 랭킹을 쓰지 않으면 서버에 아무것도 저장되지 않습니다.</div>
         <div class="rk-status" id="rkStatus" aria-live="polite"><div class="rk-loading"><div class="rk-spin"></div>랭킹 연결 준비 중…</div></div>
+        <!-- 랭킹 연결 대기 안내는 파일에 적힌 정적 HTML 그대로 둔다 (JS로 innerHTML 재생성 금지 · 피클 미니앱은 파일의 평범한 <a href> 만 외부 링크로 연다) -->
+        <div id="rkOfflineStatic" class="rk-offline" hidden>
+          <p class="rk-offline-title">랭킹 연결 대기</p>
+          <p class="rk-offline-reason" id="rkOfflineReason" hidden></p>
+          <p class="rk-offline-desc">피클 미리보기 등 외부망이 막힌 환경에선 연결되지 않아요. 아래 버튼으로 웹에서 열어 주세요.</p>
+          <a class="btn primary rk-web-link" href="https://iouincruises-sweetharbor.github.io/?tab=ranking">🌐 웹에서 랭킹 열기</a>
+          <button type="button" class="btn rk-retry-btn" id="rkRetryBtn">다시 시도</button>
+        </div>
       </div>
       <div class="card" id="rkMeCard" style="display:none;"></div>
       <div class="rk-seg" id="rkSeg" role="tablist" aria-label="랭킹 보기" style="display:none;">
@@ -5661,29 +5671,40 @@
   }
 
   function rkStatusEl() { return document.getElementById("rkStatus"); }
+  function rkOfflineEl() { return document.getElementById("rkOfflineStatic"); }
+  function rkHideOffline() { const o = rkOfflineEl(); if (o) o.hidden = true; }
   function rkShowLoading(msg) {
+    rkHideOffline();
     const el = rkStatusEl(); if (!el) return;
     el.style.display = "block";
     el.innerHTML = `<div class="rk-loading"><div class="rk-spin"></div>${escHtml(msg || "연결 중…")}</div>`;
   }
-  function rkHideStatus() { const el = rkStatusEl(); if (el) { el.style.display = "none"; el.innerHTML = ""; } }
+  function rkHideStatus() { rkHideOffline(); const el = rkStatusEl(); if (el) { el.style.display = "none"; el.innerHTML = ""; } }
   function rkResetStatus() {
+    rkHideOffline();
     const el = rkStatusEl(); if (!el) return;
     el.style.display = "block";
     el.innerHTML = `<p class="rk-hint" style="margin:0;">랭킹 탭을 열면 익명 로그인으로 연결됩니다. 첫 화면에서는 서버에 아무 요청도 보내지 않아요.</p>`;
   }
+  // 오프라인 안내는 index.html 에 적어 둔 정적 HTML(#rkOfflineStatic)을 hidden=false 로 보여 주기만 한다.
+  //  · 피클 미니앱 호스트는 "파일에 적힌 평범한 <a href>" 만 외부 링크로 열어 준다.
+  //  · innerHTML 로 새로 만든 <a> 는 눌러도 무반응이므로 여기서 <a> 를 다시 만들지 않는다.
   function rkShowOffline(msg) {
-    const el = rkStatusEl(); if (!el) return;
-    el.style.display = "block";
-    el.innerHTML = `<div class="rk-offline">
-      <b>랭킹 연결 대기</b>
-      <p>${escHtml(msg || "랭킹 서버에 연결하지 못했어요.")}</p>
-      <p class="rk-offline-sub">피클 미리보기 등 외부망이 막힌 환경에선 연결되지 않아요. 아래 버튼으로 웹에서 열어 주세요.</p>
-      <a class="btn primary rk-web-link" href="https://iouincruises-sweetharbor.github.io/?tab=ranking" target="_blank" rel="noopener">🌐 웹에서 랭킹 열기</a>
-      <button type="button" class="btn rk-retry-btn" id="rkRetryBtn">다시 시도</button>
-    </div>`;
+    const el = rkStatusEl();
+    if (el) { el.style.display = "none"; el.innerHTML = ""; }
+    const off = rkOfflineEl();
+    if (!off) return;
+    const reason = document.getElementById("rkOfflineReason");
+    if (reason) {
+      if (msg) { reason.textContent = msg; reason.hidden = false; }
+      else { reason.textContent = ""; reason.hidden = true; }
+    }
+    off.hidden = false;
     const b = document.getElementById("rkRetryBtn");
-    if (b) b.addEventListener("click", () => { rk.booted = false; rkEnsureBoot(); });
+    if (b && !b.dataset.rkBound) {
+      b.dataset.rkBound = "1";
+      b.addEventListener("click", () => { rk.booted = false; rkEnsureBoot(); });
+    }
     const seg = document.getElementById("rkSeg"); if (seg) seg.style.display = "none";
     const host = document.getElementById("rkView"); if (host) host.innerHTML = "";
     const me = document.getElementById("rkMeCard"); if (me) { me.style.display = "none"; me.innerHTML = ""; }
