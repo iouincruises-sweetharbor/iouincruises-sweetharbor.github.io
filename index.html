@@ -759,6 +759,38 @@
   .watch-link-msg { min-height: 0; font-size: 11px; font-weight: 700; color: #065b6b; line-height: 1.45; margin: -2px 0 8px; word-break: keep-all; }
   .watch-link-msg:empty { display: none; }
   .watch-link-msg.err { color: #b03a12; }
+  /* ❓ 기종별 3초 가이드 — 1줄 보조 버튼 + 바텀시트 */
+  .watch-guide-btn {
+    display: block; width: 100%; min-height: 44px; margin: 0 0 10px; padding: 8px 12px;
+    border: 1px dashed rgba(0, 124, 145, 0.34); border-radius: 12px; background: transparent;
+    color: var(--accent-strong); font-family: inherit; font-size: 12.5px; font-weight: 800;
+    letter-spacing: -0.01em; line-height: 1.3; text-align: center; cursor: pointer;
+  }
+  .watch-guide-btn:active { transform: scale(0.985); }
+  .wg-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 8px 0 12px; }
+  .wg-tab {
+    min-height: 44px; min-width: 0; padding: 6px 4px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--surface-soft); color: var(--ink-muted);
+    font-family: inherit; font-size: 12px; font-weight: 800; line-height: 1.2; cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .wg-tab.active { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--surface); }
+  .wg-panel { display: none; }
+  .wg-panel.active { display: block; }
+  .wg-steps { list-style: none; margin: 0; padding: 0; counter-reset: wg; display: flex; flex-direction: column; gap: 8px; }
+  .wg-steps li {
+    counter-increment: wg; position: relative; padding: 10px 12px 10px 42px;
+    border-radius: 12px; border: 1px solid var(--line); background: var(--surface-soft);
+    font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.45; word-break: keep-all;
+  }
+  .wg-steps li::before {
+    content: counter(wg); position: absolute; left: 10px; top: 10px;
+    width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--surface);
+    font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+  }
+  .wg-steps b { font-weight: 800; color: var(--accent-strong); }
+  .wg-alt { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 600; color: var(--ink-muted); }
+  .wg-foot { margin: 12px 0 0; font-size: 11px; font-weight: 700; color: var(--ink-muted); line-height: 1.45; word-break: keep-all; }
   .timer-check-note { margin: 8px 0 0; font-size: 11px; line-height: 1.45; color: var(--ink-muted); word-break: keep-all; }
   .info-item {
     border: 1px solid var(--line); border-radius: 13px; background: var(--surface-soft);
@@ -2088,6 +2120,7 @@
           <input type="file" id="watchGpxInput" accept=".gpx,application/gpx+xml,text/xml" style="display:none;" />
         </div>
         <div class="watch-link-msg" id="watchLinkMsg" aria-live="polite"></div>
+        <button type="button" class="watch-guide-btn" id="watchGuideBtn" aria-haspopup="dialog" aria-controls="watchGuideSheet">❓ 파일 어디 있어요? 기종별 3초 가이드</button>
         <div class="backup-row">
           <button id="exportCsvBtn" type="button">📥 CSV 백업</button>
         </div>
@@ -2694,6 +2727,53 @@
   </div>
 </div>
 
+<div class="logmap-backdrop" id="watchGuideBackdrop" role="dialog" aria-modal="true" aria-labelledby="watchGuideTitle">
+  <div class="logmap-sheet" id="watchGuideSheet">
+    <div class="logmap-head">
+      <div>
+        <div class="logmap-title" id="watchGuideTitle">⌚ 기종별 3초 연동</div>
+        <div class="logmap-sub">운동앱에서 공유 → 입수전 · 파일 선택도 똑같이 돼요</div>
+      </div>
+      <button type="button" class="my-close" id="watchGuideClose" aria-label="가이드 닫기">✕</button>
+    </div>
+    <div class="wg-tabs" role="tablist" aria-label="기종 선택">
+      <button type="button" class="wg-tab active" role="tab" aria-selected="true" data-wg="galaxy">갤럭시워치</button>
+      <button type="button" class="wg-tab" role="tab" aria-selected="false" data-wg="garmin">가민</button>
+      <button type="button" class="wg-tab" role="tab" aria-selected="false" data-wg="strava">스트라바</button>
+      <button type="button" class="wg-tab" role="tab" aria-selected="false" data-wg="apple">애플워치</button>
+    </div>
+    <div class="wg-panel active" data-wg-panel="galaxy" role="tabpanel">
+      <ol class="wg-steps">
+        <li>삼성헬스 → <b>운동 기록</b> → 방금 수영 기록 열기</li>
+        <li>오른쪽 위 <b>⋮</b> → <b>GPX로 내보내기</b></li>
+        <li>공유 창에서 <b>입수전</b> 선택<span class="wg-alt">목록에 없으면 파일 저장 → 입수전 「⌚ 워치 연동 (GPX)」</span></li>
+      </ol>
+    </div>
+    <div class="wg-panel" data-wg-panel="garmin" role="tabpanel">
+      <ol class="wg-steps">
+        <li>Garmin Connect → <b>활동</b> 열기</li>
+        <li>오른쪽 위 <b>설정·공유</b> → <b>GPX 내보내기</b></li>
+        <li>공유 창에서 <b>입수전</b> 선택<span class="wg-alt">파일 저장 후 입수전 「⌚ 워치 연동 (GPX)」도 OK</span></li>
+      </ol>
+    </div>
+    <div class="wg-panel" data-wg-panel="strava" role="tabpanel">
+      <ol class="wg-steps">
+        <li>스트라바 웹·앱 → <b>활동</b> 열기</li>
+        <li><b>GPX 내보내기</b> 누르기<span class="wg-alt">앱에 없으면 strava.com 활동 화면의 ··· 메뉴에서</span></li>
+        <li>공유 창에서 <b>입수전</b> 선택</li>
+      </ol>
+    </div>
+    <div class="wg-panel" data-wg-panel="apple" role="tabpanel">
+      <ol class="wg-steps">
+        <li>애플 기본 운동 앱은 GPX 내보내기 없음</li>
+        <li><b>HealthFit</b>·<b>WorkOutDoors</b>에서 운동 → <b>GPX 내보내기</b></li>
+        <li>공유 창에서 <b>입수전</b> 선택</li>
+      </ol>
+    </div>
+    <p class="wg-foot">※ 버튼 한 번 완전 자동 연동(Health Connect/HealthKit)은 정식 출시 후 v2 예정</p>
+  </div>
+</div>
+
 <div class="rk-sheet-bg" id="rkSheetBg" aria-hidden="true">
   <div class="rk-sheet" id="rkSheet" role="dialog" aria-modal="true">
     <div class="rk-sheet-head"><b id="rkSheetTitle">제목</b><button type="button" class="rk-sheet-close" id="rkSheetClose" aria-label="닫기">✕</button></div>
@@ -3129,10 +3209,15 @@
   const LOG_PREFIX = "swim_log_";
   let currentBeachId = sessionStorage.getItem("swim_selected_beach") || "haeundae";
   let currentTab = sessionStorage.getItem("swim_selected_tab") || "sea";
-  // URL 파라미터 ?tab=ranking (또는 #ranking) → 로드 직후 🏆 랭킹 탭 자동 전환 (일반 접속 시 Lazy Auth 유지)
+  // URL 파라미터 ?tab=ranking|timer (또는 #ranking) → 로드 직후 해당 탭 자동 전환 (일반 접속 시 Lazy Auth 유지)
+  //  ?tab=timer&shared=1 은 운동앱 「공유 → 입수전」으로 넘어온 .gpx 를 타이머 탭에서 자동 연동
+  let sharedParam = "";
   try {
-    const qTab = new URLSearchParams(location.search).get("tab");
+    const qs = new URLSearchParams(location.search);
+    const qTab = qs.get("tab");
+    sharedParam = qs.get("shared") || "";
     if (qTab === "ranking" || location.hash === "#ranking") currentTab = "ranking";
+    else if (qTab === "timer" || sharedParam) currentTab = "timer";
   } catch {}
 
   // Timer state (2026-12-30: 프리셋 30·60·90·120분 · 기본 30분)
@@ -3771,6 +3856,111 @@
     }
   }
 
+  // GPX 버퍼 → 기존 파서·기종 자동 인식·SHA-256 중복 차단·이상치 판정·자동 저장(swim_log_*) 파이프라인
+  //  · 파일 선택(.gpx)과 공유(Web Share Target)가 이 함수 하나를 같이 쓴다
+  //  · opts.viaShare === true 이면 완료 메시지에 "공유로 워치 연동 완료!" 를 표시
+  async function importWatchGpxBuffer(buf, fileName, opts) {
+    const viaShare = !!(opts && opts.viaShare);
+    let text = "";
+    try { text = new TextDecoder("utf-8").decode(new Uint8Array(buf)); }
+    catch { text = String(buf || ""); }
+    // ① SHA-256 파일 해시 — 같은 파일 재연동·중복 차단
+    const fileHash = await sha256HexOfBuffer(buf);
+    const tracks = loadGpxTracks();
+    if (tracks.some(t => t && t.fileHash && String(t.fileHash) === fileHash)) {
+      setWatchLinkMsg(GPX_DUP_MSG + (viaShare ? " · 공유한 파일이 이미 연동돼 있어요." : " · 이미 연동된 파일이에요."), true);
+      return { ok: false, reason: "duplicate" };
+    }
+    // ② 기존 GPX 파서 · 이상치 판정 재사용
+    const track = parseGpxText(text, fileName || "watch.gpx", fileHash);
+    tracks.unshift(track);
+    while (tracks.length > GPX_MAX_TRACKS) tracks.pop();
+    if (!saveGpxTracks(tracks)) {
+      setWatchLinkMsg("기기 저장 공간이 부족해 저장하지 못했어요. 오래된 경로를 삭제한 뒤 다시 시도해 주세요.", true);
+      return { ok: false, reason: "storage" };
+    }
+    gpxActiveTrackId = track.id;
+    gpxPendingDeleteId = null;
+    const model = track.watchModel || "GPX 파일 연동됨";
+    setWatchLinkSlot(model);
+
+    const b = getBeach();
+    const distM = Math.round((Number(track.distKm) || 0) * 1000);
+    const minutes = (track.durationSec != null && track.durationSec > 0) ? Math.max(1, Math.round(track.durationSec / 60)) : 0;
+    const hr = track.avgHr != null ? track.avgHr : 0;
+
+    const now = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    const dateStr = `${now.getFullYear()}.${pad(now.getMonth()+1)}.${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    localStorage.setItem(`${LOG_PREFIX}${now.getTime()}`, JSON.stringify({
+      ts: now.getTime(),
+      beach: b.name,
+      temp: b.temp,
+      minutes,
+      distM,
+      hr,
+      device: model,
+      date: dateStr,
+      sport: currentSport,
+      trackId: track.id,
+      source: "gpx-watch",
+      verifyStatus: track.verifyStatus
+    }));
+    logActivity("gpx", `${viaShare ? "공유 연동" : "워치 연동"} · ${model} · ${Number(track.distKm || 0).toFixed(2)}km · ${minutes ? minutes + "분" : "시간 미상"}`, { verifyStatus: track.verifyStatus, fileHash: fileHash.slice(0, 16) });
+    renderLogs();
+    const verifyTxt = track.verifyStatus === "verified" ? "✅ GPX 확인됨" : `⚠️ 확인 필요 ${(track.flags || []).length}건`;
+    const sumTxt = `${distM ? distM.toLocaleString() + "m" : "거리 미상"} · ${minutes ? minutes + "분" : "시간 미상"}${hr ? ` · 평균 ${hr}bpm` : ""} · ${verifyTxt}`;
+    setWatchLinkMsg(viaShare ? `공유로 워치 연동 완료! · ${model} · ${sumTxt}` : `${model} 연동 완료 · ${sumTxt} — 누적 기록에 저장됐어요`, false);
+    const toast = document.getElementById("saveToast");
+    if (toast) {
+      toast.textContent = viaShare ? `공유로 워치 연동 완료! (${model})` : `${model} 연동 · 누적 기록에 저장했어요!`;
+      toast.classList.add("show");
+      setTimeout(() => { toast.classList.remove("show"); toast.textContent = "출수 일지에 저장했어요!"; }, 2600);
+    }
+    return { ok: true, track, model };
+  }
+
+  // ── 📤 공유 대상(Web Share Target) — 운동앱 「공유 → 입수전」으로 넘어온 .gpx 임시 캐시 소비 ──
+  //  · sw.js 가 POST /share-target 을 가로채 Cache(ipsujeon-share-v1)에 파일을 넣고 /?tab=timer&shared=1 로 보냄
+  //  · 여기서 꺼내 위 파이프라인(파서·기종 인식·SHA-256·이상치·자동 저장)에 그대로 통과 → 임시 캐시 삭제
+  const SHARE_CACHE_NAME = "ipsujeon-share-v1";
+  const SHARE_CACHE_KEY = "/__ipsujeon_shared_gpx__";
+  async function consumeSharedGpx() {
+    if (typeof caches === "undefined" || !caches.open) {
+      setWatchLinkMsg("이 환경에서는 공유 연동을 쓸 수 없어요 · 파일 선택으로 불러와 주세요.", true);
+      return;
+    }
+    let cache = null;
+    try { cache = await caches.open(SHARE_CACHE_NAME); } catch {}
+    if (!cache) {
+      setWatchLinkMsg("공유 연동을 준비하지 못했어요 · 파일 선택으로 불러와 주세요.", true);
+      return;
+    }
+    const key = location.origin + SHARE_CACHE_KEY;
+    let hit = null;
+    try { hit = await cache.match(key); } catch {}
+    if (!hit) {
+      setWatchLinkMsg("공유된 GPX 파일이 없어요 · 파일 선택으로 불러와 주세요.", true);
+      return;
+    }
+    setWatchLinkMsg("공유된 워치 기록을 읽는 중…", false);
+    try {
+      let fname = "shared.gpx";
+      try {
+        const enc = hit.headers.get("x-ipsujeon-filename");
+        if (enc) fname = decodeURIComponent(enc);
+      } catch {}
+      const buf = await hit.arrayBuffer();
+      if (!buf || buf.byteLength === 0) throw new Error("공유된 파일이 비어 있어요 · 파일 선택으로 불러와 주세요.");
+      if (buf.byteLength > 8 * 1024 * 1024) throw new Error("파일이 너무 커요 · 8MB 이하 .gpx 파일을 선택해 주세요.");
+      await importWatchGpxBuffer(buf, fname, { viaShare: true });
+    } catch (err) {
+      setWatchLinkMsg((err && err.message) || "공유된 GPX 파일을 읽을 수 없어요.", true);
+    } finally {
+      try { await cache.delete(key); } catch {}
+    }
+  }
+
   const watchLinkBtn = document.getElementById("watchLinkBtn");
   const watchGpxInput = document.getElementById("watchGpxInput");
   if (watchLinkBtn && watchGpxInput) {
@@ -3791,72 +3981,34 @@
       reader.onerror = () => { try { watchGpxInput.value = ""; } catch {} setWatchLinkMsg("파일을 읽지 못했어요. 다시 시도해 주세요.", true); };
       reader.onload = async () => {
         try {
-          const buf = reader.result;
-          let text = "";
-          try { text = new TextDecoder("utf-8").decode(new Uint8Array(buf)); }
-          catch { text = String(buf || ""); }
-          // ① SHA-256 파일 해시 — 같은 파일 재연동·중복 차단
-          const fileHash = await sha256HexOfBuffer(buf);
-          const tracks = loadGpxTracks();
-          if (tracks.some(t => t && t.fileHash && String(t.fileHash) === fileHash)) {
-            setWatchLinkMsg(GPX_DUP_MSG + " · 이미 연동된 파일이에요.", true);
-            try { watchGpxInput.value = ""; } catch {}
-            return;
-          }
-          // ② 기존 GPX 파서 · 이상치 판정 재사용
-          const track = parseGpxText(text, file.name || "watch.gpx", fileHash);
-          tracks.unshift(track);
-          while (tracks.length > GPX_MAX_TRACKS) tracks.pop();
-          if (!saveGpxTracks(tracks)) {
-            setWatchLinkMsg("기기 저장 공간이 부족해 저장하지 못했어요. 오래된 경로를 삭제한 뒤 다시 시도해 주세요.", true);
-            try { watchGpxInput.value = ""; } catch {}
-            return;
-          }
-          gpxActiveTrackId = track.id;
-          gpxPendingDeleteId = null;
-          const model = track.watchModel || "GPX 파일 연동됨";
-          setWatchLinkSlot(model);
-
-          const b = getBeach();
-          const distM = Math.round((Number(track.distKm) || 0) * 1000);
-          const minutes = (track.durationSec != null && track.durationSec > 0) ? Math.max(1, Math.round(track.durationSec / 60)) : 0;
-          const hr = track.avgHr != null ? track.avgHr : 0;
-
-          const now = new Date();
-          const pad = n => String(n).padStart(2, "0");
-          const dateStr = `${now.getFullYear()}.${pad(now.getMonth()+1)}.${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
-          localStorage.setItem(`${LOG_PREFIX}${now.getTime()}`, JSON.stringify({
-            ts: now.getTime(),
-            beach: b.name,
-            temp: b.temp,
-            minutes,
-            distM,
-            hr,
-            device: model,
-            date: dateStr,
-            sport: currentSport,
-            trackId: track.id,
-            source: "gpx-watch",
-            verifyStatus: track.verifyStatus
-          }));
-          logActivity("gpx", `워치 연동 · ${model} · ${Number(track.distKm || 0).toFixed(2)}km · ${minutes ? minutes + "분" : "시간 미상"}`, { verifyStatus: track.verifyStatus, fileHash: fileHash.slice(0, 16) });
-          renderLogs();
-          const verifyTxt = track.verifyStatus === "verified" ? "✅ GPX 확인됨" : `⚠️ 확인 필요 ${(track.flags || []).length}건`;
-          setWatchLinkMsg(`${model} 연동 완료 · ${distM ? distM.toLocaleString() + "m" : "거리 미상"} · ${minutes ? minutes + "분" : "시간 미상"}${hr ? ` · 평균 ${hr}bpm` : ""} · ${verifyTxt} — 누적 기록에 저장됐어요`, false);
-          const toast = document.getElementById("saveToast");
-          if (toast) {
-            toast.textContent = `${model} 연동 · 누적 기록에 저장했어요!`;
-            toast.classList.add("show");
-            setTimeout(() => { toast.classList.remove("show"); toast.textContent = "출수 일지에 저장했어요!"; }, 2600);
-          }
-          try { watchGpxInput.value = ""; } catch {}
+          await importWatchGpxBuffer(reader.result, file.name);
         } catch (err) {
           setWatchLinkMsg((err && err.message) || "GPX 파일을 읽을 수 없어요.", true);
-          try { watchGpxInput.value = ""; } catch {}
         }
+        try { watchGpxInput.value = ""; } catch {}
       };
       reader.readAsArrayBuffer(file);
     });
+  }
+
+  // ❓ 기종별 3초 가이드 바텀시트 — 열기/닫기 + 4개 기종 탭 전환
+  const watchGuideBtn = document.getElementById("watchGuideBtn");
+  const watchGuideBackdrop = document.getElementById("watchGuideBackdrop");
+  if (watchGuideBtn && watchGuideBackdrop) {
+    const guideClose = document.getElementById("watchGuideClose");
+    watchGuideBtn.addEventListener("click", () => watchGuideBackdrop.classList.add("open"));
+    if (guideClose) guideClose.addEventListener("click", () => watchGuideBackdrop.classList.remove("open"));
+    watchGuideBackdrop.addEventListener("click", (ev) => { if (ev.target === watchGuideBackdrop) watchGuideBackdrop.classList.remove("open"); });
+    watchGuideBackdrop.querySelectorAll(".wg-tab").forEach(t => t.addEventListener("click", () => {
+      const key = t.dataset.wg;
+      watchGuideBackdrop.querySelectorAll(".wg-tab").forEach(x => {
+        const on = x === t;
+        x.classList.toggle("active", on);
+        x.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      watchGuideBackdrop.querySelectorAll(".wg-panel").forEach(pan => pan.classList.toggle("active", pan.dataset.wgPanel === key));
+    }));
+    document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") watchGuideBackdrop.classList.remove("open"); });
   }
 
   const exportCsvBtn = document.getElementById("exportCsvBtn");
@@ -6177,6 +6329,14 @@
   refreshMyButton();
 
   renderAll();
+
+  // 📤 공유로 넘어온 .gpx 처리 (?tab=timer&shared=1) — 주소창 파라미터 정리 후 임시 캐시 소비
+  if (sharedParam === "1" || sharedParam === "empty") {
+    try { history.replaceState(null, "", location.pathname + location.hash); } catch {}
+    try { const sm = document.getElementById("splashModal"); if (sm) sm.classList.add("hidden"); } catch {}
+    if (sharedParam === "1") consumeSharedGpx().catch(() => {});
+    else setWatchLinkMsg("공유된 GPX 파일이 없어요 · 파일 선택으로 불러와 주세요.", true);
+  }
 
   // Opening Splash Popup: 입수전 - 3초 브리핑
   try {

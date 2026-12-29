@@ -11,8 +11,29 @@
   "orientation": "portrait",
   "background_color": "#F3F6F8",
   "theme_color": "#0A2530",
-  "categories": ["sports", "weather"],
+  "categories": [
+    "sports",
+    "weather"
+  ],
   "prefer_related_applications": false,
+  "share_target": {
+    "action": "/share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        {
+          "name": "gpx",
+          "accept": [
+            "application/gpx+xml",
+            "application/xml",
+            "text/xml",
+            ".gpx"
+          ]
+        }
+      ]
+    }
+  },
   "icons": [
     {
       "src": "/icons/icon-192.png",

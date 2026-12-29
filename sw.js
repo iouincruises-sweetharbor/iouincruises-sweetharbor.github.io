@@ -1,9 +1,14 @@
-/* 입수전 - 바다수영·서핑·SUP · 최소 서비스 워커 (2026-12-30 · 해변별 주변 쿠팡 링크)
+/* 입수전 - 바다수영·서핑·SUP · 최소 서비스 워커 (2026-12-30 · Web Share Target + 기종별 3초 가이드)
+ * - POST /share-target: 운동앱 「공유 → 입수전」으로 넘어온 .gpx 를 임시 캐시(ipsujeon-share-v1)에 넣고
+ *   /?tab=timer&shared=1 로 303 리다이렉트 (페이지가 꺼내 기존 GPX 파이프라인에 통과 → 임시 캐시 삭제)
  * - HTML/문서: 네트워크 우선 → 실패 시 캐시 폴백 (매일 갱신되는 실측 데이터가 바로 반영되도록)
  * - 같은 출처 이미지·아이콘·랭킹 모듈: 캐시 우선 → 없으면 네트워크 후 캐시 저장
  * - 외부 출처(쿠팡·지도·OpenStreetMap·Firebase 등) 요청은 가로채지 않음
  */
-const CACHE_NAME = "ipsujeon-shell-v12";
+const CACHE_NAME = "ipsujeon-shell-v13";
+const SHARE_CACHE_NAME = "ipsujeon-share-v1";
+const SHARE_CACHE_URL = "/__ipsujeon_shared_gpx__";
+const SHARE_MAX_BYTES = 8 * 1024 * 1024;
 
 const SHELL = [
   "index.html",
@@ -67,12 +72,48 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// 📤 Web Share Target — 운동앱 「공유 → 입수전」으로 넘어온 .gpx 를 임시 캐시에 저장 후 타이머 탭으로 303
+function shareTargetRedirect(flag) {
+  return Response.redirect(new URL("/?tab=timer&shared=" + flag, self.location.origin).href, 303);
+}
+
+async function handleShareTarget(request) {
+  try {
+    const form = await request.formData();
+    let file = null;
+    try { file = form.get("gpx"); } catch (e) { file = null; }
+    // 파일 대신 문자열/없음으로 넘어오면 오류 없이 빈 공유로 안내
+    if (file && typeof file === "object" && typeof file.arrayBuffer === "function" && file.size > 0 && file.size <= SHARE_MAX_BYTES) {
+      const buf = await file.arrayBuffer();
+      const name = encodeURIComponent(String(file.name || "shared.gpx").slice(0, 120)).slice(0, 300);
+      const cache = await caches.open(SHARE_CACHE_NAME);
+      await cache.put(
+        new Request(new URL(SHARE_CACHE_URL, self.location.origin).href),
+        new Response(buf, {
+          headers: {
+            "content-type": "application/octet-stream",
+            "x-ipsujeon-filename": name
+          }
+        })
+      );
+      return shareTargetRedirect("1");
+    }
+  } catch (e) {}
+  return shareTargetRedirect("empty");
+}
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
-  if (req.method !== "GET") return;
-
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // 외부 서비스는 브라우저 기본 처리
+
+  // 📤 공유 대상: POST /share-target (또는 .../share-target) — multipart .gpx 수신
+  if (req.method === "POST" && (url.pathname === "/share-target" || url.pathname.endsWith("/share-target"))) {
+    event.respondWith(handleShareTarget(req));
+    return;
+  }
+
+  if (req.method !== "GET") return;
 
   // 문서(HTML): 네트워크 우선 → 오프라인일 때만 캐시
   if (req.mode === "navigate" || (req.headers.get("accept") || "").includes("text/html")) {
