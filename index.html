@@ -617,19 +617,20 @@
 
   /* Swim log */
   .log-summary {
-    display: flex;
-    gap: 10px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
     margin-bottom: 12px;
   }
   .sum-pill {
-    flex: 1;
+    min-width: 0;
     background: var(--surface-soft);
     border: 1px solid var(--line);
     border-radius: 12px;
-    padding: 10px 12px;
+    padding: 10px 10px;
   }
-  .sum-k { font-size: 11.5px; color: var(--ink-muted); }
-  .sum-v { font-size: 20px; font-weight: 800; color: var(--ink); margin-top: 2px; }
+  .sum-k { font-size: 11.5px; color: var(--ink-muted); word-break: keep-all; }
+  .sum-v { font-size: 18px; font-weight: 800; color: var(--ink); margin-top: 2px; letter-spacing: -0.02em; white-space: nowrap; }
   .log-list { display: flex; flex-direction: column; gap: 8px; }
   .log-row {
     display: flex;
@@ -642,8 +643,8 @@
     border: 1px solid var(--line);
   }
   .log-info { display: block; min-width: 0; }
-  .log-main { display: block; font-size: 14px; font-weight: 700; }
-  .log-meta { display: block; font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+  .log-main { display: block; font-size: 14px; font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
+  .log-meta { display: block; font-size: 12px; color: var(--ink-muted); margin-top: 2px; word-break: keep-all; overflow-wrap: anywhere; }
   /* 누적 기록 한 줄 전체가 탭 → GPS 지도 모달 */
   .log-open {
     flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center;
@@ -2157,6 +2158,10 @@
             <div class="sum-k">누적 시간</div>
             <div class="sum-v" id="sumMin">0분</div>
           </div>
+          <div class="sum-pill">
+            <div class="sum-k">누적 거리</div>
+            <div class="sum-v" id="sumDist">0.0km</div>
+          </div>
         </div>
         <div class="log-list" id="logList"></div>
       </div>
@@ -2266,7 +2271,7 @@
   <section class="tab-panel" id="panel-local">
     <div class="grid">
       <div class="card" id="localCoupangCard">
-        <h3 class="card-title" id="localCoupangTitle">(추천) 해운대 맛집 · 사우나 · 숙소</h3>
+        <h3 class="card-title" id="localCoupangTitle">♨️ (추천) 해운대 맛집 · 사우나 · 숙소</h3>
         <p class="card-sub">※ 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
         <div class="info-item">
           <div class="info-head">
@@ -3548,7 +3553,7 @@
   function renderLocalCoupang(beachId) {
     const lb = NEARBY_LOCAL_LINKS[beachId] || NEARBY_LOCAL_LINKS.haeundae;
     const t = document.getElementById("localCoupangTitle");
-    if (t) t.textContent = `(추천) ${lb.label} 맛집 · 사우나 · 숙소`;
+    if (t) t.textContent = `♨️ (추천) ${lb.label} 맛집 · 사우나 · 숙소`;
     // 2026-12-30 #25797: 카드 안 3행은 맛집 → 사우나 → 숙소 순서 (DOM 순서도 index.html 정적 마크업과 동일)
     const rows = [
       { k: "Food", cat: "food", icon: "🍜", word: "맛집" },
@@ -3717,20 +3722,21 @@
   function renderLogs() {
     const rows = getSavedLogs();
     const totalMin = rows.reduce((s, r) => s + (r.minutes || 0), 0);
+    // 2026-12-30 #25879: 누적 거리 = 저장된 swim_log_* 기록의 distM(m) 합산 → km (기존 누적 기록 카드와 동일 계산식)
+    const totalM = rows.reduce((s, r) => s + (Number(r.distM) || 0), 0);
+    const totalKmTxt = `${(totalM / 1000).toFixed(1)}km`;
     const sc = document.getElementById("statCount");
     const sd = document.getElementById("statDist");
     const sb = document.getElementById("statBest");
     if (sc) sc.textContent = `${rows.length}회`;
-    if (sd) {
-      const totalM = rows.reduce((s, r) => s + (Number(r.distM) || 0), 0);
-      sd.textContent = `${(totalM / 1000).toFixed(1)}km`;
-    }
+    if (sd) sd.textContent = totalKmTxt;
     if (sb) {
       const bestM = rows.reduce((m, r) => Math.max(m, Number(r.distM) || 0), 0);
       sb.textContent = `${bestM.toLocaleString()}m`;
     }
     document.getElementById("sumCount").textContent = `${rows.length}회`;
     document.getElementById("sumMin").textContent = `${totalMin}분`;
+    document.getElementById("sumDist").textContent = totalKmTxt;
     const list = document.getElementById("logList");
     if (rows.length === 0) {
       list.innerHTML = `<div class="empty">아직 기록 없음 · ⌚ 워치 연동(GPX)으로 추가!</div>`;
