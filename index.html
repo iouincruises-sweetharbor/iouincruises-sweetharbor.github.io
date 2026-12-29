@@ -109,7 +109,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
   }
   .brand {
     display: flex;
@@ -1627,6 +1627,10 @@
   }
   .data-basis-row + .data-basis-row { margin-top: 3px; }
   .data-basis strong { color: var(--ink); }
+  /* 안전 안내 2박스 — 수온·물때 탭 하단(푸터 위) 배치 (2026-12-29) */
+  .panel-bottom-notices { margin-top: 16px; }
+  .panel-bottom-notices .notice { margin-bottom: 10px; }
+  .panel-bottom-notices .data-basis { margin-bottom: 0; }
   .stale-guard {
     display: none;
     align-items: center;
@@ -1720,15 +1724,7 @@
     </div>
   </div>
 
-  <div class="notice" style="padding:7px 11px;font-size:11.5px;align-items:center;">
-    <span>🛡️</span>
-    <div><strong>기상특보·해양경찰·현장 안전요원 지시가 최우선</strong> · 이 앱의 수치는 <strong>참고용 보조 지표</strong>입니다.<br>국립해양조사원 수온·조위 · 기상청 파고·바람·기온 · <strong>입수 전 기상특보 확인</strong></div>
-  </div>
-
-  <div class="data-basis" id="dataBasis">
-    <div class="data-basis-row"><strong>📊 참고 지표</strong> · <span id="dataBasisTime">기준 시각 확인</span> · <span>유효 24시간(경과 시 등급 숨김)</span></div>
-    <div class="data-basis-row">산식: 수온·조위=국립해양조사원 실측 / 파고·바람·기온=기상청 초단기실황·단기예보(격자) / 등급=수온·체감·파고·풍속 단순 규칙(현장 확인 전제) · 출처: 공공데이터포털(공공누리 제1유형)</div>
-  </div>
+  <!-- 안전 안내 2박스(특보 우선·참고 지표)는 수온·물때 탭 맨 아래(푸터 위)로 이동 (2026-12-29) -->
   <div class="stale-guard" id="staleGuard" role="alert">⚠️ <span>데이터 갱신 필요 · 공식 기상·바다정보 직접 확인 <small id="staleGuardDetail"></small></span></div>
 
   <div class="mode-switch" id="modeSwitch" role="group" aria-label="종목 선택">
@@ -1838,6 +1834,18 @@
       </div>
     </div>
 
+    <div class="panel-bottom-notices">
+      <div class="notice" style="padding:7px 11px;font-size:11.5px;align-items:center;">
+        <span>🛡️</span>
+        <div><strong>기상특보·해양경찰·현장 안전요원 지시가 최우선</strong> · 이 앱의 수치는 <strong>참고용 보조 지표</strong>입니다.<br>국립해양조사원 수온·조위 · 기상청 파고·바람·기온 · <strong>입수 전 기상특보 확인</strong></div>
+      </div>
+
+      <div class="data-basis" id="dataBasis">
+        <div class="data-basis-row"><strong>📊 참고 지표</strong> · <span id="dataBasisTime">기준 시각 확인</span> · <span>유효 24시간(경과 시 등급 숨김)</span></div>
+        <div class="data-basis-row">산식: 수온·조위=국립해양조사원 실측 / 파고·바람·기온=기상청 초단기실황·단기예보(격자) / 등급=수온·체감·파고·풍속 단순 규칙(현장 확인 전제) · 출처: 공공데이터포털(공공누리 제1유형)</div>
+      </div>
+    </div>
+
     <div class="footer-cta">
       <span>데이터 출처: 국립해양조사원(실측 수온·조위 API) · 기상청(초단기실황·단기예보 API · 파고·바람·기온) · 공공데이터포털(공공누리 제1유형)</span>
       <a class="ask-link" href="https://iouincruises-sweetharbor.github.io/privacy.html">개인정보처리방침</a>
@@ -1923,38 +1931,6 @@
         <h3 class="card-title" id="courseCardTitle">🧭 추천 코스</h3>
         <p class="card-sub" id="courseCardSub">탭하면 거리 자동 입력</p>
         <div class="course-list" id="courseList"></div>
-        <div style="border-top:1px dashed var(--line);padding-top:12px;margin-top:6px;">
-          <div style="font-size:13px;font-weight:800;color:var(--ink);margin-bottom:8px;">➕ 코스 직접 입력</div>
-          <div class="sim-grid">
-            <div class="sim-field" style="grid-column:1 / -1;">
-              <label for="ccName">코스명</label>
-              <input id="ccName" type="text" placeholder="예: 일광 해수욕장 ↔ 이동항 왕복" maxlength="40" />
-            </div>
-            <div class="sim-field">
-              <label for="ccDist">거리 (km)</label>
-              <input id="ccDist" type="number" step="0.1" min="0.2" max="20" value="1.5" />
-            </div>
-            <div class="sim-field">
-              <label for="ccLevel">난이도</label>
-              <select id="ccLevel">
-                <option value="초급">초급</option>
-                <option value="초·중급">초·중급</option>
-                <option value="중급" selected>중급</option>
-                <option value="상급">상급</option>
-              </select>
-            </div>
-            <div class="sim-field" style="grid-column:1 / -1;">
-              <label for="ccPros">장점·특징 (선택)</label>
-              <input id="ccPros" type="text" placeholder="예: 아침 수온 안정적, 주차 편리" maxlength="80" />
-            </div>
-            <div class="sim-field" style="grid-column:1 / -1;">
-              <label for="ccCons">주의사항 (선택)</label>
-              <input id="ccCons" type="text" placeholder="예: 간조 시 수심 얕음, 너울 확인" maxlength="80" />
-            </div>
-          </div>
-          <button type="button" class="btn primary" id="ccAddBtn" style="width:100%;margin-top:10px;min-height:44px;font-weight:800;">코스 추가하고 시뮬레이터에 반영</button>
-          <div id="ccMsg" style="font-size:12px;color:var(--ink-muted);margin-top:6px;text-align:center;"></div>
-        </div>
       </div>
 
       <div class="card">
@@ -3634,33 +3610,8 @@
     });
   }
 
-  const ccAddBtn = document.getElementById("ccAddBtn");
-  if (ccAddBtn) {
-    ccAddBtn.addEventListener("click", () => {
-      const name = (document.getElementById("ccName").value || "").trim();
-      const dist = Math.max(0.2, Math.min(20, Number(document.getElementById("ccDist").value) || 1.5));
-      const level = document.getElementById("ccLevel").value || "중급";
-      const pros = (document.getElementById("ccPros").value || "").trim();
-      const cons = (document.getElementById("ccCons").value || "").trim();
-      const msg = document.getElementById("ccMsg");
-      if (!name) {
-        if (msg) msg.textContent = "코스명을 입력해 주세요.";
-        return;
-      }
-      const id = "cc-" + Date.now();
-      const list = loadCustomCourses();
-      list.push({ id, name, dist, level, pros, cons });
-      saveCustomCourses(list);
-      selectedCourseId = id;
-      document.getElementById("simDist").value = dist.toFixed(1);
-      document.getElementById("ccName").value = "";
-      document.getElementById("ccPros").value = "";
-      document.getElementById("ccCons").value = "";
-      if (msg) msg.textContent = `"${name}" 코스가 저장되고 시뮬레이터 거리에 반영되었습니다.`;
-      renderCourses();
-      calcSim();
-    });
-  }
+  // 2026-12-29: 커스텀 코스 추가 입력 UI 제거 — 저장된 badaro_custom_courses 값은 그대로 두고
+  // getAllCourses()/renderCourses()가 기존 커스텀 코스 목록 표시·삭제를 계속 처리한다.
 
   function calcSim() {
     const dist = Math.max(0.2, Number(document.getElementById("simDist").value) || 1.5);
