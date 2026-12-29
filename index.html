@@ -5082,6 +5082,8 @@
     const me = document.getElementById("rkMeCard"); if (me) { me.style.display = "none"; me.innerHTML = ""; }
   }
   function rkResetPanel() {
+    rk.view = "overall";
+    document.querySelectorAll("#rkSeg [data-rkview]").forEach(b => b.classList.toggle("on", b.dataset.rkview === "overall"));
     const me = document.getElementById("rkMeCard"); if (me) { me.style.display = "none"; me.innerHTML = ""; }
     const seg = document.getElementById("rkSeg"); if (seg) seg.style.display = "none";
     const host = document.getElementById("rkView"); if (host) host.innerHTML = "";
@@ -5250,11 +5252,17 @@
     await rkSwitchView(rk.view);
   }
 
-  // ───────── 보기 전환 ─────────
-  async function rkSwitchView(view) {
-    const R = rkR();
+  // ───────── 보기 전환 (순서대로 1개씩 렌더 — 빠른 연속 탭에도 마지막 보기가 이김) ─────────
+  let rkViewChain = Promise.resolve();
+  function rkSwitchView(view) {
     rk.view = view;
     document.querySelectorAll("#rkSeg [data-rkview]").forEach(b => b.classList.toggle("on", b.dataset.rkview === view));
+    rkViewChain = rkViewChain.then(() => rkRenderView(view)).catch(() => {});
+    return rkViewChain;
+  }
+  async function rkRenderView(view) {
+    if (rk.view !== view) return;
+    const R = rkR();
     const host = document.getElementById("rkView");
     if (!host) return;
     host.innerHTML = `<div class="card"><div class="rk-loading"><div class="rk-spin"></div>불러오는 중…</div></div>`;
