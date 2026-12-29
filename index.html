@@ -5389,7 +5389,7 @@
           </div>
         </div>`;
       }
-      return `<div class="rk-team-card off" data-team-id="${escHtml(t.id)}">
+      return `<div class="rk-team-card off${t.isMine ? " mine" : ""}" data-team-id="${escHtml(t.id)}">
         <div class="rk-team-top">
           <div class="rk-rank-no">–</div>
           <div style="min-width:0;flex:1;">
