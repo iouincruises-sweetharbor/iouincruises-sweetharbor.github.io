@@ -680,7 +680,24 @@
   .logmap-map .leaflet-control-attribution a { color: #065b6b; font-weight: 700; }
   .logmap-map .leaflet-bar a { width: 34px; height: 34px; line-height: 34px; color: #0b2c3b; }
   .logmap-fallback { border-radius: 14px; border: 1px solid var(--line); }
-  .logmap-fallback.show { min-height: 0; padding-bottom: 12px; }
+  .logmap-fallback.show { min-height: 0; margin-top: 8px; padding: 10px 12px; }
+  .logmap-fallback.show .gpx-fallback-title,
+  .logmap-fallback.show .gpx-fallback-sub { display: none; }
+  .logmap-fallback.show .gpx-fallback-track { margin-top: 0; padding-top: 0; border-top: 0; }
+  /* 누적 기록 지도 타일 차단(피클 미니앱 등) → 하얀 빈 칸 대신 정적 폴백 카드 + 정적 <a href> 버튼 */
+  .map-static-fallback {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    width: 100%; min-height: 200px; box-sizing: border-box; padding: 20px 14px;
+    border-radius: 14px; border: 1px solid var(--line);
+    background:
+      radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.24), transparent 52%),
+      linear-gradient(160deg, #e7f5fa 0%, #f7fcfd 100%);
+    text-align: center;
+  }
+  .map-static-fallback[hidden] { display: none; }
+  .map-static-title { font-size: 14px; font-weight: 800; color: #065b6b; margin-bottom: 3px; }
+  .map-static-desc { margin: 0 0 12px; font-size: 11.5px; font-weight: 600; color: var(--ink-muted); line-height: 1.5; word-break: keep-all; }
+  .map-static-fallback .rk-web-link { display: flex; width: 100%; text-decoration: none; }
   .logmap-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
   .del-btn {
     min-height: 38px;
@@ -2728,6 +2745,12 @@
     </div>
     <div class="logmap-badge" id="logMapBadge"></div>
     <div id="logMap" class="logmap-map" role="img" aria-label="입수 기록 GPS 경로 지도"></div>
+    <!-- 지도 타일 차단 폴백: 정적 HTML 그대로 (JS innerHTML <a> 생성 금지 · 피클 미니앱은 파일의 평범한 <a href> 만 외부 링크로 연다) -->
+    <div id="logMapStaticFallback" class="map-static-fallback" hidden>
+      <div class="map-static-title">🗺️ 지도 연결 대기</div>
+      <p class="map-static-desc">피클 미리보기 등 외부망이 막힌 환경에선 지도 타일이 보이지 않아요.</p>
+      <a class="btn primary rk-web-link" href="https://iouincruises-sweetharbor.github.io/?tab=timer">🌐 웹에서 지도 열기</a>
+    </div>
     <div id="logMapFallback" class="gpx-fallback logmap-fallback" role="status">
       <div class="gpx-fallback-title">🗺️ 지도 연결 대기 · 좌표 요약 표시</div>
       <div class="gpx-fallback-sub" id="logMapFallbackSub">지도 타일을 불러오지 못해 좌표 요약으로 대신 표시합니다.</div>
@@ -5384,9 +5407,11 @@
   let logMapWatchdog = null;
   let logMapData = null;
   let logMapFallbackReason = "";
+  const LOG_MAP_TILE_WAIT_MS = 1800;
 
   function logMapSetFallback(reason) {
     const fb = document.getElementById("logMapFallback");
+    const sf = document.getElementById("logMapStaticFallback");
     const mapEl = document.getElementById("logMap");
     const sub = document.getElementById("logMapFallbackSub");
     if (!fb) return;
@@ -5399,15 +5424,26 @@
       "no-coords": "좌표 정보가 없어 지도를 표시할 수 없습니다."
     }[reason] || "지도 타일을 불러오지 못해 좌표 요약으로 대신 표시합니다.";
     if (sub) sub.textContent = subTxt;
+    if (sf) sf.hidden = false;
     fb.classList.add("show");
     if (mapEl) mapEl.style.display = "none";
     renderLogMapFallback();
   }
   function logMapHideFallback() {
     const fb = document.getElementById("logMapFallback");
+    const sf = document.getElementById("logMapStaticFallback");
     const mapEl = document.getElementById("logMap");
+    if (sf) sf.hidden = true;
     if (fb) fb.classList.remove("show");
     if (mapEl) mapEl.style.display = "";
+  }
+  // 타일이 1장도 로드되지 않은 채 1.8초가 지나면 하얀 빈 칸 대신 정적 폴백 카드를 즉시 표시
+  function armLogMapTileWatchdog() {
+    clearTimeout(logMapWatchdog);
+    if (logMapTileOk) return;
+    logMapWatchdog = setTimeout(() => {
+      if (!logMapTileOk) logMapSetFallback(logMapTileErr > 0 ? "tile-fail" : "tile-slow");
+    }, LOG_MAP_TILE_WAIT_MS);
   }
 
   function renderLogMapFallback() {
@@ -5433,7 +5469,7 @@
   function ensureLogMap() {
     const el = document.getElementById("logMap");
     if (!el) return;
-    if (logMapReady) { try { logMap.invalidateSize(); } catch {} return; }
+    if (logMapReady) { try { logMap.invalidateSize(); } catch {} if (!logMapTileOk) armLogMapTileWatchdog(); return; }
     if (logMapLibMissing) return;
     if (typeof window.L === "undefined" || !window.L.map) { logMapLibMissing = true; logMapSetFallback("no-lib"); return; }
     try {
@@ -5447,17 +5483,17 @@
       });
       tiles.on("tileload", () => {
         logMapTileOk = true;
+        clearTimeout(logMapWatchdog);
         if (logMapFallbackReason !== "no-coords") { logMapHideFallback(); try { logMap.invalidateSize(); } catch {} }
       });
       tiles.on("tileerror", () => {
         logMapTileErr += 1;
-        if (!logMapTileOk && logMapTileErr >= 3) logMapSetFallback("tile-fail");
+        if (!logMapTileOk) logMapSetFallback("tile-fail");
       });
       tiles.addTo(logMap);
       logMapLayer = L.layerGroup().addTo(logMap);
       logMapReady = true;
-      clearTimeout(logMapWatchdog);
-      logMapWatchdog = setTimeout(() => { if (!logMapTileOk) logMapSetFallback("tile-slow"); }, 7000);
+      armLogMapTileWatchdog();
     } catch (e) {
       logMapReady = false; logMap = null; logMapLibMissing = true;
       logMapSetFallback("init-fail");
@@ -5556,10 +5592,7 @@
     }
     backdrop.classList.add("open");
     logMapFallbackReason = "";
-    const fb = document.getElementById("logMapFallback");
-    if (fb) fb.classList.remove("show");
-    const mapEl = document.getElementById("logMap");
-    if (mapEl) mapEl.style.display = "";
+    logMapHideFallback();
     ensureLogMap();
     if (!hasPoints && !b) { logMapSetFallback("no-coords"); return; }
     if (!logMapReady) { renderLogMapFallback(); return; }
@@ -5571,6 +5604,7 @@
   function closeLogMap() {
     const backdrop = document.getElementById("logMapBackdrop");
     if (backdrop) backdrop.classList.remove("open");
+    clearTimeout(logMapWatchdog);
     logMapData = null;
   }
 
