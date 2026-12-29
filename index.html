@@ -1618,6 +1618,26 @@
     line-height: 1.5;
   }
   .splash-priority strong { font-weight: 900; }
+  /* 안전 점수 1줄 요약 (2026-12-29) — 등급 배지 바로 위 · 11px muted · 박스·아이콘 없음 */
+  .safety-oneline {
+    margin: 0 0 8px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    color: #5b6b7c;
+    text-align: center;
+    word-break: keep-all;
+  }
+  .hero-safety-line {
+    margin: 0 0 10px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    color: rgba(255, 255, 255, 0.74);
+    word-break: keep-all;
+  }
   .data-basis {
     margin: 0 0 12px;
     padding: 8px 11px;
@@ -1652,6 +1672,7 @@
   .stale-guard small { font-weight: 600; opacity: 0.85; }
   @media (prefers-color-scheme: dark) {
     .splash-priority { background: rgba(251, 191, 36, 0.14); color: #FDE68A; border-color: rgba(251, 191, 36, 0.35); }
+    .safety-oneline { color: #93b4c0; }
     .stale-guard { background: rgba(232, 93, 42, 0.18); border-color: rgba(255, 140, 100, 0.5); color: #FFD7C8; }
   }
   /* ═══ 🏆 랭킹 v2 (Firebase 익명 로그인 · 랭킹 탭 첫 진입 시에만 연결) ═══ */
@@ -1783,6 +1804,7 @@
         <p class="splash-sub">오늘 바다, 안전하게 다녀와요</p>
       </div>
     </div>
+    <p class="safety-oneline" id="splashSafetyLine">※ 기상특보·현장 통제 우선 · 일 1회 관측 참고용</p>
     <div class="splash-priority" role="note">
       ⚠️ <strong>기상특보 · 해양경찰 · 현장 안전요원 지시가 최우선</strong><br />이 앱의 수온·물때·등급은 <strong>참고용 보조 지표</strong>입니다.
     </div>
@@ -1857,6 +1879,7 @@
     <div class="grid">
       <div class="hero">
         <div class="hero-inner">
+          <p class="hero-safety-line" id="heroSafetyLine">※ 기상특보·현장 통제 우선 · 일 1회 관측 참고용</p>
           <div class="hero-top">
             <div>
               <h2 class="hero-beach" id="heroBeach">해운대 해수욕장</h2>
