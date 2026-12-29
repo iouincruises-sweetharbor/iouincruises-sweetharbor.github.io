@@ -53,12 +53,13 @@
     box-shadow: 0 10px 28px rgba(7, 36, 48, 0.05);
   }
   .card h2 { margin: 0 0 10px; font-size: 17.5px; font-weight: 800; letter-spacing: -0.02em; }
+  .card h3 { margin: 14px 0 6px; font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; }
   .card p { margin: 0 0 10px; font-size: 14.5px; }
   .card p:last-child { margin-bottom: 0; }
   .card ul, .card ol { margin: 0 0 10px; padding-left: 20px; font-size: 14.5px; }
   .card li { margin: 4px 0; }
   .card li:last-child { margin-bottom: 0; }
-  table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 6px 0 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 6px 0 10px; }
   th, td { border: 1px solid var(--line); padding: 8px 9px; text-align: left; vertical-align: top; }
   th { background: var(--soft); font-weight: 800; }
   a { color: var(--accent-strong); font-weight: 700; }
@@ -92,89 +93,113 @@
 <main>
   <section class="card">
     <p><strong>「입수전 - 바다수영·서핑·SUP」</strong>(이하 "앱")는 <strong>스위트하버(최수태)</strong>이(가) 제공합니다.<br />
-    문의: <a href="mailto:iouincruises@gmail.com">iouincruises@gmail.com</a> · 전화 010-3564-1009</p>
-    <p>이 방침은 앱이 어떤 정보를 다루고, 어디에 저장하며, 어떻게 삭제할 수 있는지 설명합니다.</p>
+    문의: <a href="mailto:iouincruises@gmail.com">iouincruises@gmail.com</a></p>
+    <p>이 방침은 앱이 어떤 정보를 <strong>기기에만 저장</strong>하는지, 어떤 <strong>익명 이용 정보</strong>가 외부 분석 도구(Google Analytics 4)로 전송되는지, 그리고 저장된 정보를 어떻게 확인·삭제할 수 있는지 설명합니다.</p>
   </section>
 
   <section class="card">
-    <h2>1. 수집하는 개인정보</h2>
-    <p>앱은 <strong>이름 · 전화번호 · 이메일 · 위치 · 계정 정보 등 개인정보를 수집하거나 외부로 전송하지 않습니다.</strong> 회원가입과 서버 계정이 없으며, 개발자 서버로 보내는 데이터도 없습니다.</p>
-    <p>다음 정보는 사용자의 기기 저장소(<code>localStorage</code> / <code>sessionStorage</code>)에만 남습니다.</p>
+    <h2>1. 기기에만 저장되는 정보 (서버 전송 없음)</h2>
+    <p>앱은 <strong>회원가입·로그인·서버 계정이 없으며</strong>, 개발자 서버로 보내는 개인정보가 없습니다. 아래 정보는 사용자의 기기 저장소(<code>localStorage</code> / <code>sessionStorage</code>)에만 저장되며 외부로 전송되지 않습니다.</p>
+    <table>
+      <tr><th style="width:24%;">항목</th><th>내용</th></tr>
+      <tr><td><strong>내 프로필</strong></td><td>닉네임, 주 종목(바다수영·서핑·SUP), 소속 동호회(선택), 주 수영 해변(15개 해변 중 선택), 연간 목표 거리, 사용 스마트워치·기기(선택)</td></tr>
+      <tr><td><strong>입수 기록</strong></td><td>안전 타이머 저장 기록, 직접 입력한 운동 기록(거리·시간·평균 심박(선택)·기기), 직접 만든 코스(이름·거리·난이도)</td></tr>
+      <tr><td><strong>활동 로그</strong></td><td>앱 열기·해변 조회·종목 전환·타이머·입수 체크 기록(최근 최대 1,000건)</td></tr>
+      <tr><td><strong>화면 설정</strong></td><td>선택한 종목 모드, 오늘 팝업 숨김 여부 등</td></tr>
+    </table>
+    <p>위 정보는 기기 밖으로 나가지 않으며, 앱을 삭제하거나 브라우저의 사이트 데이터를 지우거나 앱 내 <strong>[전체 데이터 삭제]</strong>를 누르면 함께 삭제됩니다.</p>
+  </section>
+
+  <section class="card">
+    <h2>2. Google Analytics 4로 전송되는 익명 이용 정보</h2>
+    <p>앱은 방문·기능 이용 현황 분석과 서비스 개선을 위해 <strong>Google Analytics 4</strong>(GA4, 측정 ID <strong>G-LR60K0FHC4</strong>, 제공: Google LLC)를 사용합니다. 아래 이벤트가 <strong>개인을 식별할 수 없는 익명 정보</strong>로 Google에 전송됩니다.</p>
+    <table>
+      <tr><th style="width:34%;">이벤트</th><th>전송 내용</th></tr>
+      <tr><td><code>page_view</code></td><td>앱 화면 방문(방문 시각, 페이지 경로)</td></tr>
+      <tr><td><code>ipsujeon_signup</code></td><td>프로필 저장 시 — 종목 코드(<code>swim</code>·<code>surf</code>·<code>sup</code>)와 선택한 해변 이름만</td></tr>
+      <tr><td><code>ipsujeon_install</code></td><td>홈 화면에 앱 설치(설치 버튼 수락) — 이벤트 이름만</td></tr>
+      <tr><td><code>ipsujeon_affiliate_click</code></td><td>쿠팡 제휴 링크 클릭 시 — 링크가 있는 구역 코드만(예: <code>gear</code>, <code>local</code>)</td></tr>
+      <tr><td><code>ipsujeon_sport_switch</code></td><td>종목 모드 전환 — 종목 코드만</td></tr>
+    </table>
+    <p>또한 GA4의 표준 동작으로 <strong>브라우저·기기 정보</strong>(운영체제, 브라우저 종류, 화면 크기, 언어)와 <strong>IP 주소 기반의 대략적인 지역</strong>(도시 수준)이 Google에 수집될 수 있습니다.</p>
+    <p><strong>전송하지 않는 정보</strong> — 닉네임, 소속 동호회, 전화번호, 이메일, 기기 GPS·정확한 좌표, 활동 로그 문자열, 직접 입력한 운동 기록(거리·심박 등)</p>
     <ul>
-      <li><strong>내 프로필(기기 저장)</strong> — 닉네임, 주 종목(바다수영·서핑·SUP), 소속 동호회(선택), 주 수영 해변, 연간 목표 거리, 사용 스마트워치·기기(선택)</li>
-      <li><strong>입수 기록</strong> — 안전 타이머 저장 기록, 워치·GPS 수동 기록(거리·시간·심박·기기), 직접 만든 코스</li>
-      <li><strong>활동 로그</strong> — 앱 열기·해변 조회·종목 전환·타이머·입수 체크 기록(최근 100건)</li>
-      <li><strong>화면 설정</strong> — 선택한 종목 모드, 오늘 팝업 숨김 여부 등</li>
+      <li><strong>이용 목적</strong>: 방문·기능 이용 현황 분석 및 앱 개선(맞춤형 광고 목적 아님)</li>
+      <li><strong>보관</strong>: Google Analytics 보관 정책에 따라 최대 14개월(기본값)</li>
+      <li><strong>거부 방법</strong>: 브라우저·기기의 추적 차단 설정, 추적 방지 확장 프로그램, 브라우저 사이트 데이터 삭제로 전송을 차단할 수 있습니다. 차단해도 해양 정보 열람·타이머 등 앱 기능은 그대로 동작합니다.</li>
     </ul>
-    <p>위 정보는 기기 밖으로 나가지 않으며, 앱을 삭제하거나 기기 저장 데이터를 지우면 함께 삭제됩니다.</p>
-    <p>다만 앱 이용 현황(방문·종목 전환·프로필 저장·설치·제휴 링크 클릭 수)은 개인을 식별할 수 없는 <strong>익명 통계</strong>로만 Google Analytics 4에 전송되며, 닉네임·연락처·위치 등 개인식별정보는 전송하지 않습니다.</p>
   </section>
 
   <section class="card">
-    <h2>2. 위치 정보</h2>
-    <p>앱은 기기의 GPS 위치 권한을 요청하거나 위치 정보를 수집하지 않습니다. 해변 위치는 미리 정해진 좌표를 사용합니다.</p>
+    <h2>3. 위치 정보</h2>
+    <p>앱은 <strong>기기의 GPS 위치 권한을 요청하거나 위치 정보를 수집하지 않습니다.</strong> 해변 위치는 미리 정해진 15개 해변의 좌표를 사용합니다.</p>
+    <ul>
+      <li><strong>주 수영 해변</strong>은 15개 해변 중 사용자가 직접 고르는 설정값이며, 기기 위치나 GPS 좌표가 아닙니다.</li>
+      <li>운동 기록의 <strong>"스마트폰(방수팩)·폰 GPS"</strong> 항목은 사용자가 기록한 기기 종류를 표시하는 이름일 뿐이며, 앱이 기기 위치에 접근하지 않습니다.</li>
+    </ul>
   </section>
 
   <section class="card">
-    <h2>3. 기기 저장 데이터의 확인 · 내보내기 · 삭제</h2>
+    <h2>4. 기기 저장 데이터의 확인 · 내보내기 · 삭제</h2>
     <ul>
       <li>앱의 <strong>「내 프로필」</strong> 화면에서 프로필 저장, 활동 로그 확인, JSON 내보내기, 로그 전체 삭제를 할 수 있습니다.</li>
       <li><strong>전체 데이터 삭제</strong> — 「내 프로필」 화면 맨 아래의 <strong>[전체 데이터 삭제]</strong>를 누르고 확인 화면에서 <strong>[삭제 확정]</strong>을 누르면, 기기에 저장된 프로필·입수 기록·활동 로그·직접 만든 코스·화면 설정이 모두 즉시 삭제됩니다.</li>
-      <li>전체 삭제·계정 삭제 방법은 별도 안내 페이지(<a href="delete-account.html">계정·데이터 삭제 안내</a>)에도 정리되어 있습니다.</li>
+      <li>전체 삭제·계정 삭제 방법은 별도 안내 페이지(<a href="https://iouincruises-sweetharbor.github.io/delete-account.html">계정·데이터 삭제 안내</a>)에도 정리되어 있습니다.</li>
       <li>앱을 삭제하거나 브라우저의 사이트 데이터를 지워도 위 데이터가 함께 삭제됩니다.</li>
     </ul>
   </section>
 
   <section class="card">
-    <h2>4. 제3자 서비스 연결</h2>
-    <p>앱 안에는 다음 외부 서비스로 이동하는 링크와 지도 화면이 있습니다. 사용자가 누르거나 화면을 열 때 해당 서비스에 접속하며, 그때부터는 각 서비스의 개인정보처리방침이 적용됩니다.</p>
+    <h2>5. 제3자 서비스 연결</h2>
+    <p>앱은 다음 외부 서비스와 연결되어 있습니다. 앱을 열면 <strong>Google Analytics 4</strong>와 <strong>OpenStreetMap 지도 화면</strong>이 자동으로 접속하며, 사용자가 링크를 누르면 <strong>쿠팡 파트너스</strong>·지도·공공·관광 사이트가 외부 브라우저 또는 외부 앱에서 열립니다. 이때 IP 주소·브라우저 정보 등 해당 서비스가 기본으로 받는 정보가 전달되며, 그때부터는 각 서비스의 개인정보처리방침이 적용됩니다. 앱은 사용자의 프로필·기록·연락처를 외부 서비스로 대신 전달하지 않습니다.</p>
     <ul>
+      <li><strong>Google Analytics 4</strong> — 익명 이용 통계(위 2항 참고, 개인식별정보 미전송)</li>
+      <li><strong>OpenStreetMap</strong> — 해변 위치 지도 임베드(지도 타일 요청 시 IP 주소 등 일반 접속 정보 전달)</li>
       <li><strong>쿠팡 파트너스</strong> — 장비·숙소·여행 제휴 링크(외부 브라우저 또는 쿠팡 앱으로 이동)</li>
-      <li><strong>Google Analytics 4</strong> — 앱 이용 현황을 익명으로 집계하는 통계 도구(개인식별정보 미전송)</li>
-      <li><strong>지도</strong> — 지도 화면은 OpenStreetMap 임베드로 표시되며, 주변 맛집·숙소·주차장 링크는 Google 지도·카카오 지도로 이동합니다.</li>
-      <li><strong>외부 사이트·관광 안내</strong> — 바다낚시 CCTV 모음, 바다길(CCTV 지도), 지자체·관광 안내, 보조금24 등 외부 링크</li>
+      <li><strong>지도·관광 안내</strong> — Google 지도·카카오 지도, 바다낚시 CCTV 모음, 바다길(CCTV 지도), 지자체·관광 안내, 보조금24 등 외부 링크</li>
     </ul>
-    <p>외부 서비스로 전달되는 정보는 사용자가 직접 이동·검색할 때 브라우저가 보내는 일반 정보(IP 주소 등)뿐이며, 앱이 개인정보를 대신 전달하지 않습니다.</p>
   </section>
 
   <section class="card">
-    <h2>5. 데이터 출처</h2>
+    <h2>6. 데이터 출처와 산식</h2>
     <ul>
-      <li>기상청 초단기실황·단기예보(기온·바람·파고), 국립해양조사원 실측 수온·조위 — 공공데이터포털(<strong>공공누리 제1유형: 출처표시</strong>)</li>
-      <li>해양기상 값은 기상청 단기예보 격자(동네예보) 기준이며, 관측소 실황이 없는 일부 격자는 단기예보 값으로 대체합니다.</li>
-      <li>조류 세기·±1일 보정 등 일부 값은 <strong>참고용 추정치</strong>입니다.</li>
+      <li><strong>수온·조위</strong> — 국립해양조사원 실측 수온·조위 관측(공공데이터포털, <strong>공공누리 제1유형: 출처표시</strong>). 해변 가까운 관측소의 최신 실측값을 표시합니다.</li>
+      <li><strong>기온·바람·파고</strong> — 기상청 초단기실황·단기예보(공공데이터포털, 공공누리 제1유형). 격자(동네예보) 기준이며, 관측소 실황이 없는 일부 격자는 단기예보 값으로 대체합니다.</li>
+      <li><strong>등급·판정</strong> — 수온·체감온도·파고·풍속을 정해진 단순 규칙으로 분류한 <strong>참고용 보조 지표</strong>입니다. 기상특보·해양경찰·현장 안전요원의 지시가 항상 우선합니다.</li>
+      <li><strong>조류 세기·±1일 보정·체감온도·시뮬레이션</strong> 등 일부 값은 <strong>참고용 추정치</strong>입니다.</li>
+      <li><strong>갱신 주기</strong> — 매일 06:30경 하루 1회 자동 갱신하며, 상단에 데이터 기준 시각을 표시합니다. 기준 시각으로부터 24시간이 지나면 등급·판정 숫자를 숨기고 "데이터 갱신 필요 · 공식 기상·바다정보 직접 확인" 안내로 대체합니다.</li>
     </ul>
     <p>공개된 공공데이터를 바탕으로 제공하며, 원 제공 기관의 사정에 따라 값이 지연·변경·중단될 수 있습니다.</p>
   </section>
 
   <section class="card">
-    <h2>6. 광고 · 제휴 고지</h2>
+    <h2>7. 광고 · 제휴 고지</h2>
     <p>앱은 <strong>쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받을 수 있으며</strong>, 해당 링크에는 이 사실을 표시합니다(공정거래위원회 추천·보증 등에 관한 표시·광고 심사지침).</p>
     <p>현재 앱에는 광고 SDK(예: AdMob)가 포함되어 있지 않으며, 광고 식별자(AD_ID)를 수집하지 않습니다.</p>
   </section>
 
   <section class="card">
-    <h2>7. 아동</h2>
-    <p>앱은 <strong>만 18세 이상</strong>을 대상으로 하며, 아동의 개인정보를 수집하지 않습니다.</p>
+    <h2>8. 아동 · 연령</h2>
+    <p>앱은 <strong>만 18세 이상</strong> 이용자를 대상으로 하며, 아동(만 14세 미만)을 주 대상으로 하지 않고 아동의 개인정보를 수집하지 않습니다.</p>
   </section>
 
   <section class="card">
-    <h2>8. 면책</h2>
-    <p class="note">앱의 수온·물때·파고·바람·날씨 정보는 <strong>참고용</strong>이며, 공식 안전 판단을 대체하지 않습니다. 입수 여부는 반드시 현장 상황, 기상청·해양경찰 등 공식 정보와 본인의 컨디션을 확인해 결정하시기 바랍니다. 데이터의 지연·오류로 인한 손해에 대해 개발자는 책임지지 않습니다.</p>
+    <h2>9. 면책</h2>
+    <p class="note">앱의 수온·물때·파고·바람·날씨·등급은 <strong>참고용 보조 지표</strong>이며, 공식 안전 판단을 대체하지 않습니다. 기상특보·해양경찰·현장 안전요원의 지시가 최우선입니다. 입수 여부는 반드시 현장 상황과 본인의 컨디션을 확인해 결정하시기 바랍니다. 정보의 지연·오류로 인한 손해는 개발자의 고의 또는 중과실이 없는 한 책임지지 않습니다.</p>
   </section>
 
   <section class="card">
-    <h2>9. 변경 안내</h2>
+    <h2>10. 변경 안내</h2>
     <p>이 방침이 바뀌면 앱 또는 본 페이지를 통해 공지하며, 최종 수정일을 함께 갱신합니다.</p>
   </section>
 
   <section class="card">
     <h2>문의처</h2>
-    <p>개발자: 스위트하버(최수태) · 문의: <a href="mailto:iouincruises@gmail.com">iouincruises@gmail.com</a> · 전화 010-3564-1009</p>
+    <p>개발자: 스위트하버(최수태) · 문의: <a href="mailto:iouincruises@gmail.com">iouincruises@gmail.com</a></p>
     <div class="links">
       <a href="./">앱으로 돌아가기</a>
       <a href="terms.html">이용약관</a>
-      <a href="delete-account.html">계정·데이터 삭제 안내</a>
+      <a href="https://iouincruises-sweetharbor.github.io/delete-account.html">계정·데이터 삭제 안내</a>
     </div>
   </section>
 </main>

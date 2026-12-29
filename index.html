@@ -1490,6 +1490,51 @@
     .splash-chip { background: rgba(12, 31, 41, 0.72); border-color: rgba(52, 211, 153, 0.3); color: #6ee7b7; }
     .splash-hide { color: #9ec0d0; }
   }
+  /* 기준시각·유효시간·오래된 데이터 가드 (2026-12-29) */
+  .splash-priority {
+    margin: 0 0 12px;
+    padding: 9px 12px;
+    border-radius: 14px;
+    background: #fff6e0;
+    border: 1px solid rgba(184, 101, 0, 0.28);
+    color: #7a4b00;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .splash-priority strong { font-weight: 900; }
+  .data-basis {
+    margin: 0 0 12px;
+    padding: 8px 11px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px dashed var(--line);
+    color: var(--ink-muted);
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .data-basis-row + .data-basis-row { margin-top: 3px; }
+  .data-basis strong { color: var(--ink); }
+  .stale-guard {
+    display: none;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #fff1ec;
+    border: 1px solid rgba(232, 93, 42, 0.45);
+    color: #8a2a0b;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.45;
+  }
+  .stale-guard.show { display: flex; }
+  .stale-guard small { font-weight: 600; opacity: 0.85; }
+  @media (prefers-color-scheme: dark) {
+    .splash-priority { background: rgba(251, 191, 36, 0.14); color: #FDE68A; border-color: rgba(251, 191, 36, 0.35); }
+    .stale-guard { background: rgba(232, 93, 42, 0.18); border-color: rgba(255, 140, 100, 0.5); color: #FFD7C8; }
+  }
 </style>
 </head>
 <body>
@@ -1504,6 +1549,9 @@
         <h2 class="splash-title" id="splashTitle">입수전 - 3초 브리핑</h2>
         <p class="splash-sub">오늘 바다, 안전하게 다녀와요</p>
       </div>
+    </div>
+    <div class="splash-priority" role="note">
+      ⚠️ <strong>기상특보 · 해양경찰 · 현장 안전요원 지시가 최우선</strong><br />이 앱의 수온·물때·등급은 <strong>참고용 보조 지표</strong>입니다.
     </div>
     <div class="splash-cards">
       <div class="splash-card weather">
@@ -1562,8 +1610,14 @@
 
   <div class="notice" style="padding:7px 11px;font-size:11.5px;align-items:center;">
     <span>🛡️</span>
-    <div>국립해양조사원 수온·조위 · 기상청 파고·바람·기온 · <strong>입수 전 기상특보 확인</strong></div>
+    <div><strong>기상특보·해양경찰·현장 안전요원 지시가 최우선</strong> · 이 앱의 수치는 <strong>참고용 보조 지표</strong>입니다.<br>국립해양조사원 수온·조위 · 기상청 파고·바람·기온 · <strong>입수 전 기상특보 확인</strong></div>
   </div>
+
+  <div class="data-basis" id="dataBasis">
+    <div class="data-basis-row"><strong>📊 참고 지표</strong> · <span id="dataBasisTime">기준 시각 확인</span> · <span>유효 24시간(경과 시 등급 숨김)</span></div>
+    <div class="data-basis-row">산식: 수온·조위=국립해양조사원 실측 / 파고·바람·기온=기상청 초단기실황·단기예보(격자) / 등급=수온·체감·파고·풍속 단순 규칙(현장 확인 전제) · 출처: 공공데이터포털(공공누리 제1유형)</div>
+  </div>
+  <div class="stale-guard" id="staleGuard" role="alert">⚠️ <span>데이터 갱신 필요 · 공식 기상·바다정보 직접 확인 <small id="staleGuardDetail"></small></span></div>
 
   <div class="mode-switch" id="modeSwitch" role="group" aria-label="종목 선택">
     <button type="button" class="mode-btn active" data-mode="swim">🏊 바다수영</button>
@@ -1674,11 +1728,11 @@
 
     <div class="footer-cta">
       <span>데이터 출처: 국립해양조사원(실측 수온·조위 API) · 기상청(초단기실황·단기예보 API · 파고·바람·기온) · 공공데이터포털(공공누리 제1유형)</span>
-      <a class="ask-link" href="privacy.html">개인정보처리방침</a>
-      <a class="ask-link" href="terms.html">이용약관</a>
-      <a class="ask-link" href="delete-account.html">계정·데이터 삭제</a>
+      <a class="ask-link" href="https://iouincruises-sweetharbor.github.io/privacy.html">개인정보처리방침</a>
+      <a class="ask-link" href="https://iouincruises-sweetharbor.github.io/terms.html">이용약관</a>
+      <a class="ask-link" href="https://iouincruises-sweetharbor.github.io/delete-account.html">계정·데이터 삭제</a>
     </div>
-    <p style="font-size:11.5px;color:var(--ink-muted);margin:8px 0 0;line-height:1.5;">※ 참고용 정보입니다. 입수 전 기상특보·현장 상황·본인 컨디션을 꼭 확인하세요. 안전 판단의 책임은 사용자에게 있습니다. 앱은 쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받을 수 있습니다.</p>
+    <p style="font-size:11.5px;color:var(--ink-muted);margin:8px 0 0;line-height:1.5;">※ 수온·물때·파고·등급은 참고용 보조 지표입니다. 기상특보·해양경찰·현장 안전요원 지시가 최우선입니다. 입수 전 현장 상황·본인 컨디션을 꼭 확인하세요. 앱은 쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받을 수 있습니다.</p>
   </section>
 
   <!-- TAB 2: 입수 타이머 & 출수 일지 -->
@@ -1707,22 +1761,22 @@
         </div>
         <div class="save-toast" id="saveToast">저장했어요!</div>
 
-        <h3 class="card-title" style="margin-top:20px;">⌚ 누적 기록 · GPS 워치</h3>
+        <h3 class="card-title" style="margin-top:20px;">⌚ 누적 기록 · 워치 수동 입력</h3>
         <div class="lockin-grid">
           <div class="lockin-stat"><div class="lv" id="statCount">0회</div><div class="lk">🏊 입수</div></div>
           <div class="lockin-stat"><div class="lv" id="statDist">0.0km</div><div class="lk">📏 거리</div></div>
           <div class="lockin-stat"><div class="lv" id="statBest">0m</div><div class="lk">🏆 최장</div></div>
         </div>
-        <p class="card-sub" style="margin-bottom:8px;">워치·폰 GPS 수동 기록</p>
+        <p class="card-sub" style="margin-bottom:8px;">워치·폰 기록 직접 입력 · 이 기기에만 저장 · 앱은 위치(GPS) 권한을 쓰지 않습니다</p>
         <div class="watch-form">
           <input id="wDist" type="number" inputmode="numeric" placeholder="거리 (m) 예: 1500" />
           <input id="wMin" type="number" inputmode="numeric" placeholder="시간 (분) 예: 42" />
-          <input id="wHr" type="number" inputmode="numeric" placeholder="평균 심박 (bpm)" />
+          <input id="wHr" type="number" inputmode="numeric" placeholder="평균 심박 (bpm, 선택)" />
           <select id="wDevice">
             <option value="갤럭시워치">갤럭시워치</option>
             <option value="가민(Garmin)">가민(Garmin)</option>
             <option value="애플워치">애플워치</option>
-            <option value="폰 GPS">폰 GPS(방수팩)</option>
+            <option value="폰 GPS">스마트폰(방수팩)</option>
           </select>
         </div>
         <button class="action-btn save" id="saveWatchBtn" style="width:100%;" type="button">💾 워치 기록 저장</button>
@@ -2173,7 +2227,7 @@
     </div>
 
     <div class="my-notice">
-      로그인·가입 없이 쓰는 앱입니다. <strong>비밀번호·실명·전화번호는 수집·전송하지 않습니다.</strong> 프로필과 기록은 <strong>이 기기에만</strong> 저장됩니다.
+      로그인·가입 없이 쓰는 앱입니다. <strong>비밀번호·실명·전화번호는 입력받지 않으며 전송하지 않습니다.</strong> 프로필과 기록은 <strong>이 기기에만</strong> 저장되고, 익명 이용 통계만 Google Analytics 4로 전송됩니다(개인정보처리방침 참고).
     </div>
 
     <div class="my-stats">
@@ -2217,7 +2271,7 @@
         <input id="myClub" type="text" placeholder="예: 프리핀바다수영클럽" maxlength="30" />
       </div>
       <div class="sim-field">
-        <label for="myHomeBeach">주 수영 해변</label>
+        <label for="myHomeBeach">주 수영 해변 (15개 중 선택 · 기기 위치 아님)</label>
         <select id="myHomeBeach">
           <option value="해운대">해운대</option>
           <option value="광안리">광안리</option>
@@ -2247,7 +2301,7 @@
           <option value="갤럭시워치 울트라">갤럭시워치 울트라</option>
           <option value="애플워치 Ultra">애플워치 Ultra</option>
           <option value="가민 포러너/피닉스">가민 포러너/피닉스</option>
-          <option value="스마트폰 GPS">스마트폰 GPS</option>
+          <option value="스마트폰 GPS">스마트폰(기록용)</option>
         </select>
       </div>
     </div>
@@ -2263,7 +2317,7 @@
         <div class="my-data-title">활동 로그 · <span id="myLogCount">0건</span></div>
         <button type="button" class="my-mini-btn" id="myClearLogBtn">로그 전체 삭제</button>
       </div>
-      <p class="my-data-sub">앱 열기 · 해변 조회 · 타이머 · 입수 체크 기록을 이 기기에 최근 100건까지 보관합니다.</p>
+      <p class="my-data-sub">앱 열기 · 해변 조회 · 타이머 · 입수 체크 기록을 이 기기에 최근 1,000건까지 보관합니다.</p>
       <div class="my-activity-list" id="myActivityList"><div class="my-activity-empty">아직 활동 로그가 없습니다.</div></div>
       <div class="my-data-actions">
         <button type="button" class="my-data-btn" id="myExportLogBtn">로그 JSON 내보내기</button>
@@ -2288,11 +2342,11 @@
 
     <div class="my-legal">
       <div class="my-legal-title">로그인·클라우드 백업은 아직 없어요</div>
-      <p>계정 서버 없이 <strong>이 기기에만</strong> 저장합니다. 서버 로그인 · 클라우드 기록 백업 · 동호회 랭킹은 아직 지원하지 않습니다.</p>
+      <p>계정 서버 없이 <strong>이 기기에만</strong> 저장합니다. 익명 이용 통계(개인식별정보 없음)만 Google Analytics 4로 전송됩니다. 서버 로그인 · 클라우드 기록 백업 · 동호회 랭킹은 아직 지원하지 않습니다.</p>
       <div class="my-legal-links">
-        <a href="privacy.html">개인정보처리방침</a>
-        <a href="terms.html">이용약관</a>
-        <a href="delete-account.html">계정·데이터 삭제 안내</a>
+        <a href="https://iouincruises-sweetharbor.github.io/privacy.html">개인정보처리방침</a>
+        <a href="https://iouincruises-sweetharbor.github.io/terms.html">이용약관</a>
+        <a href="https://iouincruises-sweetharbor.github.io/delete-account.html">계정·데이터 삭제 안내</a>
       </div>
     </div>
   </div>
@@ -2690,30 +2744,30 @@
       max: 12.0,
       label: "12℃ 이하 · 겨울수영 보온 세트",
       items: [
-        { name: "스쿠버베이 다이빙 부츠 5MM", why: "겨울 발 저림·바닥 상처 예방 필수!", est: "쿠팡 실시간가 확인", img: "assets/gear/gloves.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8523125381&itemId=24675862141&vendorItemId=91629960661&traceid=V0-153-c193267015ab606f&clickBeacon=9d4b7f70-0132-11f2-ba8a-a0888f224fc9%7E3&requestid=20261226224529999113380072&token=31850C%7CMIXED&pt=1&slot=1" },
-        { name: "키밍 다이빙 글러브 잠수장갑 3MM", why: "저수온 손 시림 방어·그립감 확보", est: "쿠팡 실시간가 확인", img: "assets/gear/gloves.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=9882916464&itemId=29610039680&vendorItemId=96512686685&traceid=V0-153-8d13c92fcf9f2a35&clickBeacon=a5f5ab00-0132-11f2-b2b3-8106857a3c93%7E3&requestid=20261226224544547082868950&token=31850C%7CMIXED&pt=1&slot=1" },
-        { name: "아로펙 스위밍 에어백 안전부이 15L", why: "시인성 확보 & 비상 휴식용 필수 안전장비", est: "쿠팡 실시간가 확인", img: "assets/gear/buoy.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=9885394907&itemId=29618385070&vendorItemId=96520178431&traceid=V0-153-aea686076e602918&requestid=20261226224543890315998990&token=31850C%7CGM&pt=0&slot=7" },
-        { name: "베랄롤 대형 비치 바스타올 (속건)", why: "출수 직후 물기 제거·체온 회복", est: "쿠팡 실시간가 확인", img: "assets/gear/towels.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=9264428752&itemId=27414529713&vendorItemId=94380750114&traceid=V0-153-b8ad09f3ae4df88a&requestid=20261226224530673076381035&token=31850C%7CMIXED&pt=0&slot=1" }
+        { name: "스쿠버베이 다이빙 부츠 5MM", why: "겨울 발 저림·바닥 상처 예방 필수!", est: "쿠팡 판매가 확인", img: "assets/gear/gloves.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8523125381&itemId=24675862141&vendorItemId=91629960661&traceid=V0-153-c193267015ab606f&clickBeacon=9d4b7f70-0132-11f2-ba8a-a0888f224fc9%7E3&requestid=20261226224529999113380072&token=31850C%7CMIXED&pt=1&slot=1" },
+        { name: "키밍 다이빙 글러브 잠수장갑 3MM", why: "저수온 손 시림 방어·그립감 확보", est: "쿠팡 판매가 확인", img: "assets/gear/gloves.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=9882916464&itemId=29610039680&vendorItemId=96512686685&traceid=V0-153-8d13c92fcf9f2a35&clickBeacon=a5f5ab00-0132-11f2-b2b3-8106857a3c93%7E3&requestid=20261226224544547082868950&token=31850C%7CMIXED&pt=1&slot=1" },
+        { name: "아로펙 스위밍 에어백 안전부이 15L", why: "시인성 확보 & 비상 휴식용 필수 안전장비", est: "쿠팡 판매가 확인", img: "assets/gear/buoy.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=9885394907&itemId=29618385070&vendorItemId=96520178431&traceid=V0-153-aea686076e602918&requestid=20261226224543890315998990&token=31850C%7CGM&pt=0&slot=7" },
+        { name: "베랄롤 대형 비치 바스타올 (속건)", why: "출수 직후 물기 제거·체온 회복", est: "쿠팡 판매가 확인", img: "assets/gear/towels.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=9264428752&itemId=27414529713&vendorItemId=94380750114&traceid=V0-153-b8ad09f3ae4df88a&requestid=20261226224530673076381035&token=31850C%7CMIXED&pt=0&slot=1" }
       ]
     },
     {
       max: 18.9,
       label: "13~18℃ · 봄·가을 오픈워터 세트",
       items: [
-        { name: "씨다이브 3mm 오픈워터 웻슈트", why: "부력 + 적정 보온으로 장거리 유리", est: "쿠팡 실시간가 확인", img: "assets/gear/wetsuit.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8885638345&itemId=25938443852&vendorItemId=92921727621&traceid=V0-153-6625120a94398dfa&requestid=20261226224545231305883996&token=31850C%7CMIXED&pt=0&slot=4" },
-        { name: "아로펙 스위밍 에어백 안전부이 15L", why: "선박·서퍼 시인성 확보 & 비상 휴식", est: "쿠팡 실시간가 확인", img: "assets/gear/buoy.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=9885394907&itemId=29618385070&vendorItemId=96520178431&traceid=V0-153-aea686076e602918&requestid=20261226224543890315998990&token=31850C%7CGM&pt=0&slot=7" },
-        { name: "피닉스 수경 김서림방지 PNA-500 2개", why: "시야 확보 필수", est: "쿠팡 실시간가 확인", img: "assets/gear/antifog.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8508532070&itemId=28302497613&vendorItemId=70466990371&traceid=V0-153-841be45e3b493412&clickBeacon=a72c2f30-0132-11f2-906f-f79eea2632bf%7E3&requestid=20261226224546587204054850&token=31850C%7CMIXED&pt=1&slot=1" },
-        { name: "키밍 다이빙 글러브 잠수장갑 3MM", why: "환절기 손 보온 & 안전", est: "쿠팡 실시간가 확인", img: "assets/gear/gloves.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=9882916464&itemId=29610039680&vendorItemId=96512686685&traceid=V0-153-8d13c92fcf9f2a35&clickBeacon=a5f5ab00-0132-11f2-b2b3-8106857a3c93%7E3&requestid=20261226224544547082868950&token=31850C%7CMIXED&pt=1&slot=1" }
+        { name: "씨다이브 3mm 오픈워터 웻슈트", why: "부력 + 적정 보온으로 장거리 유리", est: "쿠팡 판매가 확인", img: "assets/gear/wetsuit.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8885638345&itemId=25938443852&vendorItemId=92921727621&traceid=V0-153-6625120a94398dfa&requestid=20261226224545231305883996&token=31850C%7CMIXED&pt=0&slot=4" },
+        { name: "아로펙 스위밍 에어백 안전부이 15L", why: "선박·서퍼 시인성 확보 & 비상 휴식", est: "쿠팡 판매가 확인", img: "assets/gear/buoy.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=9885394907&itemId=29618385070&vendorItemId=96520178431&traceid=V0-153-aea686076e602918&requestid=20261226224543890315998990&token=31850C%7CGM&pt=0&slot=7" },
+        { name: "피닉스 수경 김서림방지 PNA-500 2개", why: "시야 확보 필수", est: "쿠팡 판매가 확인", img: "assets/gear/antifog.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8508532070&itemId=28302497613&vendorItemId=70466990371&traceid=V0-153-841be45e3b493412&clickBeacon=a72c2f30-0132-11f2-906f-f79eea2632bf%7E3&requestid=20261226224546587204054850&token=31850C%7CMIXED&pt=1&slot=1" },
+        { name: "키밍 다이빙 글러브 잠수장갑 3MM", why: "환절기 손 보온 & 안전", est: "쿠팡 판매가 확인", img: "assets/gear/gloves.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=9882916464&itemId=29610039680&vendorItemId=96512686685&traceid=V0-153-8d13c92fcf9f2a35&clickBeacon=a5f5ab00-0132-11f2-b2b3-8106857a3c93%7E3&requestid=20261226224544547082868950&token=31850C%7CMIXED&pt=1&slot=1" }
       ]
     },
     {
       max: 99,
       label: "19℃ 이상 · 여름 바다수영 세트",
       items: [
-        { name: "튜브트리 남성용 긴팔 래쉬가드", why: "해파리·자외선 차단 필수", est: "쿠팡 실시간가 확인", img: "assets/gear/striped-t-shirt.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=6624023116&itemId=15072674473&vendorItemId=82294922406&traceid=V0-153-2bc8b0ed4583dcb8&requestid=20261226224532007308079020&token=31850C%7CGM&pt=0&slot=1" },
-        { name: "아로펙 스위밍 에어백 안전부이 15L", why: "안전 부표 & 방수 수납", est: "쿠팡 실시간가 확인", img: "assets/gear/buoy.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=9885394907&itemId=29618385070&vendorItemId=96520178431&traceid=V0-153-aea686076e602918&requestid=20261226224543890315998990&token=31850C%7CGM&pt=0&slot=7" },
-        { name: "토라스 IPX8 빅사이즈 터치 방수팩", why: "폰 GPS 기록 & 비상 연락용", est: "쿠팡 실시간가 확인", img: "assets/gear/smartphone.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8745185718&itemId=25417818419&vendorItemId=92411068811&traceid=V0-153-57846a0198c43944&clickBeacon=9b3549a0-0132-11f2-9590-7f563a27fcce%7E3&requestid=20261226224526479193183717&token=31850C%7CMIXED&pt=1&slot=1" },
-        { name: "피닉스 수경 김서림방지 PNA-500 2개", why: "장거리 깨끗한 시야 확보", est: "쿠팡 실시간가 확인", img: "assets/gear/antifog.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8508532070&itemId=28302497613&vendorItemId=70466990371&traceid=V0-153-841be45e3b493412&clickBeacon=a72c2f30-0132-11f2-906f-f79eea2632bf%7E3&requestid=20261226224546587204054850&token=31850C%7CMIXED&pt=1&slot=1" }
+        { name: "튜브트리 남성용 긴팔 래쉬가드", why: "해파리·자외선 차단 필수", est: "쿠팡 판매가 확인", img: "assets/gear/striped-t-shirt.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=6624023116&itemId=15072674473&vendorItemId=82294922406&traceid=V0-153-2bc8b0ed4583dcb8&requestid=20261226224532007308079020&token=31850C%7CGM&pt=0&slot=1" },
+        { name: "아로펙 스위밍 에어백 안전부이 15L", why: "안전 부표 & 방수 수납", est: "쿠팡 판매가 확인", img: "assets/gear/buoy.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=9885394907&itemId=29618385070&vendorItemId=96520178431&traceid=V0-153-aea686076e602918&requestid=20261226224543890315998990&token=31850C%7CGM&pt=0&slot=7" },
+        { name: "토라스 IPX8 빅사이즈 터치 방수팩", why: "폰 GPS 기록 & 비상 연락용", est: "쿠팡 판매가 확인", img: "assets/gear/smartphone.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8745185718&itemId=25417818419&vendorItemId=92411068811&traceid=V0-153-57846a0198c43944&clickBeacon=9b3549a0-0132-11f2-9590-7f563a27fcce%7E3&requestid=20261226224526479193183717&token=31850C%7CMIXED&pt=1&slot=1" },
+        { name: "피닉스 수경 김서림방지 PNA-500 2개", why: "장거리 깨끗한 시야 확보", est: "쿠팡 판매가 확인", img: "assets/gear/antifog.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8508532070&itemId=28302497613&vendorItemId=70466990371&traceid=V0-153-841be45e3b493412&clickBeacon=a72c2f30-0132-11f2-906f-f79eea2632bf%7E3&requestid=20261226224546587204054850&token=31850C%7CMIXED&pt=1&slot=1" }
       ]
     }
   ];
@@ -2751,6 +2805,38 @@
   }
   // 마지막 데이터 갱신 기준일 (매일 아침 자동 갱신 때 함께 바뀜)
   const DATA_DATE = "2026-12-29";
+
+  // 일 1회 갱신 데이터 유효시간 가드 (2026-12-29)
+  // 데이터 기준 시각 = DATA_DATE + 상단 배지("기준 MM/DD HH:MM") — 매일 06:30 자동 갱신이 둘 다 갱신한다.
+  // 24시간 이상 지나면 등급·종목 판정 숫자를 숨기고 "데이터 갱신 필요" 안내로 대체한다.
+  const DATA_VALID_HOURS = 24;
+  function getDataRefTime() {
+    const badgeEl = document.querySelector(".proto-badge");
+    const bt = badgeEl ? badgeEl.textContent : "";
+    const tm = /(\d{2})\/(\d{2})\s+(\d{2}):(\d{2})/.exec(bt);
+    const dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(DATA_DATE || "");
+    if (tm && dm) return new Date(Number(dm[1]), Number(tm[1]) - 1, Number(tm[2]), Number(tm[3]), Number(tm[4]), 0);
+    if (dm) return new Date(Number(dm[1]), Number(dm[2]) - 1, Number(dm[3]), 6, 30, 0);
+    return null;
+  }
+  function getDataAgeHours() {
+    const ref = getDataRefTime();
+    if (!ref || isNaN(ref.getTime())) return 0;
+    return (Date.now() - ref.getTime()) / 3600000;
+  }
+  function isDataStale() { return getDataAgeHours() >= DATA_VALID_HOURS; }
+  function refreshDataGuard() {
+    const stale = isDataStale();
+    const badgeEl = document.querySelector(".proto-badge");
+    const badgeTxt = badgeEl ? badgeEl.textContent.replace(/\s+/g, " ").trim() : "";
+    const basisEl = document.getElementById("dataBasisTime");
+    if (basisEl) basisEl.textContent = badgeTxt || "기준 시각 확인";
+    const guard = document.getElementById("staleGuard");
+    const detail = document.getElementById("staleGuardDetail");
+    if (guard) guard.classList.toggle("show", stale);
+    if (detail) detail.textContent = stale ? `(마지막 갱신 ${badgeTxt.replace(" · 일 1회 갱신", "").replace(/^기준\s*/, "")} · 약 ${Math.floor(getDataAgeHours())}시간 경과)` : "";
+    return stale;
+  }
 
   function renderTideTimeline(b, dayOffset) {
     const meta = document.getElementById("tideMetaBar");
@@ -2922,29 +3008,29 @@
     const slack = getSlackWindow(b);
     if (mode === "surf") {
       if (w >= 0.6 && w <= 1.8) {
-        return { grade: "서핑 GO", cls: "grade-ok", tip: `<strong>서핑 적합</strong> · 파고 ${w.toFixed(2)}m (추천 구간 0.6~1.8m) · 강습·렌탈 샵 이용하기 좋은 날` };
+        return { grade: "서핑 참고 양호", cls: "grade-ok", tip: `<strong>참고: 서핑 파도 조건 양호</strong> · 파고 ${w.toFixed(2)}m (참고 구간 0.6~1.8m) · 현장 파도·이안류·기상특보 확인 후 결정` };
       }
       if (w <= 0.35) {
-        return { grade: "장판 · 패스", cls: "grade-cool", tip: `<strong>파도 부족</strong> · 파고 ${w.toFixed(2)}m (서핑 권장 0.6m+) · 오늘은 SUP나 바다수영을 추천해요` };
+        return { grade: "파도 부족 (참고)", cls: "grade-cool", tip: `<strong>참고: 파도 부족</strong> · 파고 ${w.toFixed(2)}m (참고 기준 0.6m+) · SUP·바다수영 쪽 파도가 더 맞을 수 있어요` };
       }
       if (w > 1.8) {
-        return { grade: "큰 파도 주의", cls: "grade-cold", tip: `<strong>상급자 주의</strong> · 파고 ${w.toFixed(2)}m · 이안류·기상특보를 꼭 확인하세요` };
+        return { grade: "큰 파도 주의", cls: "grade-cold", tip: `<strong>상급자 주의</strong> · 파고 ${w.toFixed(2)}m · 이안류·기상특보를 꼭 확인하세요(현장 확인)` };
       }
-      return { grade: "입문 파도", cls: "grade-cool", tip: `<strong>작은 파도</strong> · 파고 ${w.toFixed(2)}m · 롱보드·초보 강습용으로 무난한 구간` };
+      return { grade: "작은 파도 (참고)", cls: "grade-cool", tip: `<strong>참고: 작은 파도</strong> · 파고 ${w.toFixed(2)}m · 롱보드·초보 강습에 무난한 구간(현장 확인)` };
     }
     if (mode === "sup") {
       if (w <= 0.35 && wind <= 4.0) {
-        return { grade: "SUP GO", cls: "grade-ok", tip: `<strong>유리판 장판</strong> · 파고 ${w.toFixed(2)}m · 바람 ${wind.toFixed(1)}m/s · 패들보드 타기 최적 조건` };
+        return { grade: "SUP 참고 양호", cls: "grade-ok", tip: `<strong>참고: 파고·바람 조건 양호</strong> · 파고 ${w.toFixed(2)}m · 바람 ${wind.toFixed(1)}m/s · 현장 바람·조류 확인 후 결정` };
       }
       if (wind >= 6.0) {
-        return { grade: "표류 주의", cls: "grade-cold", tip: `<strong>강풍 주의</strong> · 바람 ${wind.toFixed(1)}m/s (6m/s↑ 표류 위험) · 입수 자제·리쉬 필수` };
+        return { grade: "표류 주의", cls: "grade-cold", tip: `<strong>강풍 주의</strong> · 바람 ${wind.toFixed(1)}m/s (6m/s↑ 표류 위험) · 입수 자제·리쉬 필수(현장 확인)` };
       }
-      return { grade: "연안 권장", cls: "grade-cool", tip: `<strong>보통 조건</strong> · 파고 ${w.toFixed(2)}m · 바람 ${wind.toFixed(1)}m/s · 해안 가까운 안전선 안에서 즐기세요` };
+      return { grade: "연안 참고", cls: "grade-cool", tip: `<strong>참고: 보통 조건</strong> · 파고 ${w.toFixed(2)}m · 바람 ${wind.toFixed(1)}m/s · 해안 가까운 안전선 안에서 즐기세요(현장 확인)` };
     }
     return {
       grade: b.grade,
       cls: b.gradeClass,
-      tip: `<strong>정조(물돌이) 골든타임</strong> ${slack} · 안전부이 착용·단독 입수 금지`
+      tip: `<strong>참고: 정조(물돌이) 골든타임</strong> ${slack} · 안전부이 착용·단독 입수 금지 · 현장 안전요원 지시 우선`
     };
   }
   function renderModeSwitch() {
@@ -2966,20 +3052,28 @@
 
   function renderSea() {
     renderModeSwitch();
+    const stale = refreshDataGuard();
     const b = getBeach();
     const sp = judgeSport(b, currentSport);
     document.getElementById("heroBeach").textContent = b.fullName;
     document.getElementById("heroSub").textContent = b.station;
     const g = document.getElementById("heroGrade");
-    g.textContent = sp.grade;
-    g.className = `grade-pill ${sp.cls}`;
+    if (stale) {
+      g.textContent = "데이터 갱신 필요";
+      g.className = "grade-pill grade-cold";
+    } else {
+      g.textContent = sp.grade;
+      g.className = `grade-pill ${sp.cls}`;
+    }
     document.getElementById("heroTemp").textContent = b.temp.toFixed(1);
     document.getElementById("heroCompare").innerHTML = `연안 실측 수온 · <strong>${b.airDiff}</strong>`;
     document.getElementById("heroWave").textContent = b.wave;
     document.getElementById("heroWind").textContent = b.wind;
     document.getElementById("heroAir").textContent = b.air;
     const tipEl = document.getElementById("heroSportTip");
-    if (tipEl) tipEl.innerHTML = sp.tip;
+    if (tipEl) tipEl.innerHTML = stale
+      ? `<strong>⚠️ 데이터 갱신 필요</strong> · 공식 기상·바다정보 직접 확인 (마지막 갱신 기준 ${DATA_DATE})`
+      : sp.tip;
 
     document.getElementById("forecastChart").innerHTML = renderForecastSVG(b.forecast);
     document.getElementById("forecastGrid").innerHTML = b.forecast.map(f => `
@@ -3021,19 +3115,19 @@
     surf: {
       label: "🏄 서핑 필수 장비",
       items: [
-        { name: "아넥스 서프 리쉬코드 9.0", why: "보드 유실·충돌 방지 필수", est: "쿠팡 실시간가 확인", img: "assets/gear/surfboard.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=96485479&itemId=297009242&vendorItemId=3730743781&traceid=V0-153-0c179d41ee49c2c6&requestid=20261227142223990104400229&token=31850C%7CGM&pt=0&slot=1" },
-        { name: "스티키범프 서핑왁스 COLD", why: "겨울 수온 전용 미끄럼 방지", est: "쿠팡 실시간가 확인", img: "assets/gear/gloves.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8704101389&itemId=27147219713&vendorItemId=94115064591&traceid=V0-153-2c7ab854fa52a37a&requestid=20261227142224455264101939&token=31850C%7CGM&pt=0&slot=2" },
-        { name: "막심 서핑 후드 판초타월", why: "출수 직후 환복·체온 보호", est: "쿠팡 실시간가 확인", img: "assets/gear/towels.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=7335035439&itemId=18839833234&vendorItemId=85970001141&traceid=V0-153-b311bae6c95a04af&requestid=20261227142231379147298488&token=31850C%7CMIXED&pt=0&slot=2" },
-        { name: "스티키범프 서핑왁스 COOL", why: "봄·가을 수온용 기본 왁스", est: "쿠팡 실시간가 확인", img: "assets/gear/gloves.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8083714138&itemId=25681997935&vendorItemId=92671322212&traceid=V0-153-447a38a5fd2b4eb5&requestid=20261227142224455264101939&token=31850C%7CGM&pt=0&slot=1" }
+        { name: "아넥스 서프 리쉬코드 9.0", why: "보드 유실·충돌 방지 필수", est: "쿠팡 판매가 확인", img: "assets/gear/surfboard.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=96485479&itemId=297009242&vendorItemId=3730743781&traceid=V0-153-0c179d41ee49c2c6&requestid=20261227142223990104400229&token=31850C%7CGM&pt=0&slot=1" },
+        { name: "스티키범프 서핑왁스 COLD", why: "겨울 수온 전용 미끄럼 방지", est: "쿠팡 판매가 확인", img: "assets/gear/gloves.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8704101389&itemId=27147219713&vendorItemId=94115064591&traceid=V0-153-2c7ab854fa52a37a&requestid=20261227142224455264101939&token=31850C%7CGM&pt=0&slot=2" },
+        { name: "막심 서핑 후드 판초타월", why: "출수 직후 환복·체온 보호", est: "쿠팡 판매가 확인", img: "assets/gear/towels.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=7335035439&itemId=18839833234&vendorItemId=85970001141&traceid=V0-153-b311bae6c95a04af&requestid=20261227142231379147298488&token=31850C%7CMIXED&pt=0&slot=2" },
+        { name: "스티키범프 서핑왁스 COOL", why: "봄·가을 수온용 기본 왁스", est: "쿠팡 판매가 확인", img: "assets/gear/gloves.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8083714138&itemId=25681997935&vendorItemId=92671322212&traceid=V0-153-447a38a5fd2b4eb5&requestid=20261227142224455264101939&token=31850C%7CGM&pt=0&slot=1" }
       ]
     },
     sup: {
       label: "🛶 SUP 필수 장비",
       items: [
-        { name: "피쉬클럽 자동팽창 구명조끼", why: "KC인증 안전 PFD · 원정 필수", est: "쿠팡 실시간가 확인", img: "assets/gear/water-bottle.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8002978503&itemId=22295643513&vendorItemId=89359600044&traceid=V0-153-46d9a3b018bf32e1&requestid=20261227142230885160498878&token=31850C%7CGM&pt=0&slot=1" },
-        { name: "밸류엠 방수 드라이백 10L", why: "폰·차키·수건 완전 방수 수납", est: "쿠팡 실시간가 확인", img: "assets/gear/smartphone.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8067615692&itemId=22696937442&vendorItemId=90727612682&traceid=V0-153-04e8ffce5601bb8e&requestid=20261227142225444274222436&token=31850C%7CGM&pt=0&slot=2" },
-        { name: "Zoomland 허리벨트 구명조끼", why: "슬림·경량 패들링 활동성 최고", est: "쿠팡 실시간가 확인", img: "assets/gear/water-bottle.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=9337577190&itemId=27689435333&vendorItemId=94651306691&traceid=V0-153-311db7e1c006b859&requestid=20261227142230885160498878&token=31850C%7CGM&pt=0&slot=2" },
-        { name: "막심 극세사 후드 판초타월", why: "바람 차단 · 출수 후 체온 회복", est: "쿠팡 실시간가 확인", img: "assets/gear/towels.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=6460824395&itemId=25592681658&vendorItemId=92583448960&traceid=V0-153-7dc35c37c2ef8bc2&clickBeacon=83dcca20-01b5-11f2-93e5-193447709f61%7E3&requestid=20261227142231379147298488&token=31850C%7CMIXED&pt=1&slot=1" }
+        { name: "피쉬클럽 자동팽창 구명조끼", why: "KC인증 안전 PFD · 원정 필수", est: "쿠팡 판매가 확인", img: "assets/gear/water-bottle.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8002978503&itemId=22295643513&vendorItemId=89359600044&traceid=V0-153-46d9a3b018bf32e1&requestid=20261227142230885160498878&token=31850C%7CGM&pt=0&slot=1" },
+        { name: "밸류엠 방수 드라이백 10L", why: "폰·차키·수건 완전 방수 수납", est: "쿠팡 판매가 확인", img: "assets/gear/smartphone.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=8067615692&itemId=22696937442&vendorItemId=90727612682&traceid=V0-153-04e8ffce5601bb8e&requestid=20261227142225444274222436&token=31850C%7CGM&pt=0&slot=2" },
+        { name: "Zoomland 허리벨트 구명조끼", why: "슬림·경량 패들링 활동성 최고", est: "쿠팡 판매가 확인", img: "assets/gear/water-bottle.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=9337577190&itemId=27689435333&vendorItemId=94651306691&traceid=V0-153-311db7e1c006b859&requestid=20261227142230885160498878&token=31850C%7CGM&pt=0&slot=2" },
+        { name: "막심 극세사 후드 판초타월", why: "바람 차단 · 출수 후 체온 회복", est: "쿠팡 판매가 확인", img: "assets/gear/towels.png", url: "https://link.coupang.com/re/AFFSDP?lptag=AF8487345&subid=seaswimapp&pageKey=6460824395&itemId=25592681658&vendorItemId=92583448960&traceid=V0-153-7dc35c37c2ef8bc2&clickBeacon=83dcca20-01b5-11f2-93e5-193447709f61%7E3&requestid=20261227142231379147298488&token=31850C%7CMIXED&pt=1&slot=1" }
       ]
     }
   };
@@ -3462,7 +3556,7 @@
 
     if (currentSport === "sup") {
       if (titleEl) titleEl.textContent = "SUP 패들보드 소요시간 시뮬레이터";
-      if (subEl) subEl.textContent = `${beach.name} 실시간 풍속(${wind.toFixed(1)}m/s)·파고 반영 (역풍 보정)`;
+      if (subEl) subEl.textContent = `${beach.name} 기준 풍속(${wind.toFixed(1)}m/s)·파고 반영 (역풍 보정)`;
       if (lblEl) lblEl.textContent = "예상 총 패들링 시간 (왕복·휴식 포함)";
       let kmh = 5.0; // standard recreational/inflatable SUP
       if (gear === "fins") kmh = 5.8;
@@ -3925,7 +4019,9 @@
       const tempPart = (busan && jeju)
         ? `부산 ${busan.temp}℃ · 제주 ${jeju.temp}℃`
         : "전국 15개 해변 연동";
-      wEl.textContent = `${tempPart} · 입수 전 파고·바람·기상특보 확인`;
+      wEl.textContent = isDataStale()
+        ? "데이터 갱신 필요 · 공식 기상·바다정보 직접 확인"
+        : `${tempPart} · 입수 전 파고·바람·기상특보 확인`;
     }
     if (modal && sessionStorage.getItem(todayKey) === "1") {
       modal.classList.add("hidden");
