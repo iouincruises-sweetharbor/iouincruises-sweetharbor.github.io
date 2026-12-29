@@ -743,28 +743,23 @@
     margin-bottom: 10px;
   }
   .link-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-  .watch-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
-  .watch-form input, .watch-form select {
-    min-height: 42px; border-radius: 10px; border: 1px solid var(--line);
-    background: var(--surface-soft); color: var(--ink); padding: 0 10px;
-    font-family: inherit; font-size: 13.5px; font-weight: 600; width: 100%;
-    min-width: 0;
-  }
-  /* ⌚ 워치 연동(GPX) — 기존 워치 선택 드롭다운 자리. 연동하면 기종명이 이 칸에 표시된다 */
+  .watch-form { display: block; margin: 10px 0; }
+  /* ⌚ 워치 연동(GPX) — 워치(GPX) 전용 풀폭 버튼. 연동하면 기종명이 이 칸에 표시된다 */
   .watch-link-btn {
-    min-height: 42px; width: 100%; min-width: 0; border-radius: 10px;
+    min-height: 58px; width: 100%; min-width: 0; border-radius: 14px;
     border: 1px solid rgba(0, 124, 145, 0.36); background: rgba(0, 124, 145, 0.08);
-    color: var(--deep); padding: 4px 10px; font-family: inherit; cursor: pointer;
-    display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px;
-    text-align: left;
+    color: var(--deep); padding: 12px 14px; font-family: inherit; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    text-align: center;
   }
   .watch-link-btn:active { transform: scale(0.985); }
   .watch-link-btn.linked { border-color: rgba(13, 148, 136, 0.6); background: #e3f6f1; }
-  .watch-link-main { display: block; max-width: 100%; font-size: 13px; font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .watch-link-sub { display: block; max-width: 100%; font-size: 10px; font-weight: 700; line-height: 1.2; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .watch-link-main { display: block; max-width: 100%; font-size: 16px; font-weight: 800; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .watch-link-sub { display: block; max-width: 100%; font-size: 11.5px; font-weight: 700; line-height: 1.2; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .watch-link-msg { min-height: 0; font-size: 11px; font-weight: 700; color: #065b6b; line-height: 1.45; margin: -2px 0 8px; word-break: keep-all; }
   .watch-link-msg:empty { display: none; }
   .watch-link-msg.err { color: #b03a12; }
+  .timer-check-note { margin: 8px 0 0; font-size: 11px; line-height: 1.45; color: var(--ink-muted); word-break: keep-all; }
   .info-item {
     border: 1px solid var(--line); border-radius: 13px; background: var(--surface-soft);
     padding: 12px; margin-bottom: 9px;
@@ -2074,26 +2069,23 @@
           <button class="action-btn save" id="saveLogBtn" type="button">💾 기록</button>
         </div>
         <div class="save-toast" id="saveToast">저장했어요!</div>
+        <p class="timer-check-note">※ 타이머 기록은 개인 체크용 · 공식 랭킹은 GPX만 반영</p>
 
-        <h3 class="card-title" style="margin-top:20px;">⌚ 누적 기록 · 워치 수동 입력</h3>
+        <h3 class="card-title" style="margin-top:20px;">⌚ 누적 기록 · 워치 연동 (GPX)</h3>
         <div class="lockin-grid">
           <div class="lockin-stat"><div class="lv" id="statCount">0회</div><div class="lk">🏊 입수</div></div>
           <div class="lockin-stat"><div class="lv" id="statDist">0.0km</div><div class="lk">📏 거리</div></div>
           <div class="lockin-stat"><div class="lv" id="statBest">0m</div><div class="lk">🏆 최장</div></div>
         </div>
-        <p class="card-sub" style="margin-bottom:8px;">워치 기록 직접 입력 또는 <strong>워치 연동(GPX)</strong>으로 기종·거리·시간·심박 자동 저장 · 이 기기에만 저장</p>
+        <p class="card-sub" style="margin-bottom:8px;"><strong>워치 연동(GPX)</strong> 파일을 불러오면 기종·거리·시간·심박이 자동 저장 · 이 기기에만 저장</p>
         <div class="watch-form">
-          <input id="wDist" type="number" inputmode="numeric" placeholder="거리 (m) 예: 1500" />
-          <input id="wMin" type="number" inputmode="numeric" placeholder="시간 (분) 예: 42" />
-          <input id="wHr" type="number" inputmode="numeric" placeholder="평균 심박 (bpm, 선택)" />
           <button type="button" class="watch-link-btn" id="watchLinkBtn" aria-label="워치 연동 (GPX 파일 불러오기)">
-            <span class="watch-link-main" id="watchLinkMain">⌚ 워치 연동</span>
-            <span class="watch-link-sub" id="watchLinkSub">GPX 파일 선택</span>
+            <span class="watch-link-main" id="watchLinkMain">⌚ 워치 연동 (GPX)</span>
+            <span class="watch-link-sub" id="watchLinkSub">GPX 파일 선택 · 기종 자동 인식</span>
           </button>
           <input type="file" id="watchGpxInput" accept=".gpx,application/gpx+xml,text/xml" style="display:none;" />
         </div>
         <div class="watch-link-msg" id="watchLinkMsg" aria-live="polite"></div>
-        <button class="action-btn save" id="saveWatchBtn" style="width:100%;" type="button">💾 워치 기록 저장</button>
         <div class="backup-row">
           <button id="exportCsvBtn" type="button">📥 CSV 백업</button>
         </div>
@@ -3579,7 +3571,7 @@
     document.getElementById("sumMin").textContent = `${totalMin}분`;
     const list = document.getElementById("logList");
     if (rows.length === 0) {
-      list.innerHTML = `<div class="empty">아직 기록 없음 · 타이머 [💾 기록] 탭!</div>`;
+      list.innerHTML = `<div class="empty">아직 기록 없음 · ⌚ 워치 연동(GPX)으로 추가!</div>`;
       return;
     }
     list.innerHTML = rows.map(r => {
@@ -3709,49 +3701,10 @@
     setTimeout(() => toast.classList.remove("show"), 2600);
   });
 
-  const watchBtn = document.getElementById("saveWatchBtn");
-  if (watchBtn) {
-    watchBtn.addEventListener("click", () => {
-      const b = getBeach();
-      const distM = Number(document.getElementById("wDist").value) || 0;
-      const min = Math.max(1, Number(document.getElementById("wMin").value) || 20);
-      const hr = Number(document.getElementById("wHr").value) || 0;
-      const device = watchLinkedModel || "수동 입력";
-      const now = new Date();
-      const pad = n => String(n).padStart(2, "0");
-      const dateStr = `${now.getFullYear()}.${pad(now.getMonth()+1)}.${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
-      localStorage.setItem(`${LOG_PREFIX}${now.getTime()}`, JSON.stringify({
-        ts: now.getTime(),
-        beach: b.name,
-        temp: b.temp,
-        minutes: min,
-        distM,
-        hr,
-        device,
-        date: dateStr
-      }));
-      document.getElementById("wDist").value = "";
-      document.getElementById("wMin").value = "";
-      document.getElementById("wHr").value = "";
-      logActivity("record", `워치 기록 저장 · ${b.name} · ${device} · ${min}분`);
-      renderLogs();
-      const toast = document.getElementById("saveToast");
-      toast.textContent = `${device} 기록(${min}분${distM ? ` · ${distM}m` : ""})을 저장했어요!`;
-      toast.classList.add("show");
-      setTimeout(() => {
-        toast.classList.remove("show");
-        toast.textContent = "출수 일지에 저장했어요!";
-      }, 2600);
-    });
-  }
-
-  // ── ⌚ 워치 연동 (GPX) — 기존 워치 선택 드롭다운 자리 ──
+  // ── ⌚ 워치 연동 (GPX) — 워치(GPX) 전용 ──
   //  · 누르면 .gpx 파일 선택 → parseGpxText(기존 파서) → <gpx creator>/<trk><src>/<metadata><name> 에서
   //    실제로 적힌 기종명만 추출해 그 칸에 표시 (메타정보 없으면 "GPX 파일 연동됨" · 기종을 지어내지 않음)
-  //  · 같은 파일은 SHA-256 해시로 중복 차단 · 거리(m)·시간(분)·평균 심박(bpm)이 입력란과 누적 기록에 자동 저장
-  let watchLinkedModel = "";
-  let watchLinkedTrackId = null;
-
+  //  · 같은 파일은 SHA-256 해시로 중복 차단 · 거리(m)·시간(분)·평균 심박(bpm)이 누적 기록에 자동 저장
   function setWatchLinkMsg(text, isErr) {
     const el = document.getElementById("watchLinkMsg");
     if (!el) return;
@@ -3769,8 +3722,8 @@
       sub.textContent = "연동됨 · 다시 누르면 변경";
       btn.classList.add("linked");
     } else {
-      main.textContent = "⌚ 워치 연동";
-      sub.textContent = "GPX 파일 선택";
+      main.textContent = "⌚ 워치 연동 (GPX)";
+      sub.textContent = "GPX 파일 선택 · 기종 자동 인식";
       btn.classList.remove("linked");
     }
   }
@@ -3819,17 +3772,12 @@
           gpxActiveTrackId = track.id;
           gpxPendingDeleteId = null;
           const model = track.watchModel || "GPX 파일 연동됨";
-          watchLinkedModel = model;
-          watchLinkedTrackId = track.id;
           setWatchLinkSlot(model);
 
           const b = getBeach();
           const distM = Math.round((Number(track.distKm) || 0) * 1000);
           const minutes = (track.durationSec != null && track.durationSec > 0) ? Math.max(1, Math.round(track.durationSec / 60)) : 0;
           const hr = track.avgHr != null ? track.avgHr : 0;
-          document.getElementById("wDist").value = distM || "";
-          document.getElementById("wMin").value = minutes || "";
-          document.getElementById("wHr").value = hr || "";
 
           const now = new Date();
           const pad = n => String(n).padStart(2, "0");
