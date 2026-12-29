@@ -3,7 +3,7 @@
  * - 같은 출처 이미지·아이콘: 캐시 우선 → 없으면 네트워크 후 캐시 저장
  * - 외부 출처(쿠팡·지도·OpenStreetMap 등) 요청은 가로채지 않음
  */
-const CACHE_NAME = "ipsujeon-shell-v2";
+const CACHE_NAME = "ipsujeon-shell-v3";
 
 const SHELL = [
   "index.html",
@@ -18,6 +18,8 @@ const SHELL = [
   "icons/favicon-32.png",
   "assets/mascot.png",
   "assets/backdrops/e3.jpg",
+  "assets/leaflet/leaflet.js",
+  "assets/leaflet/leaflet.css",
   "assets/gear/gloves.png",
   "assets/gear/smartphone.png",
   "assets/gear/striped-t-shirt.png",

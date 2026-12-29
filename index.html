@@ -13,6 +13,9 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<!-- OpenStreetMap 타일 지도 뷰어 (GPX 기록 화면 · 외부 CDN 없이 동봉 라이브러리) -->
+<link rel="stylesheet" href="assets/leaflet/leaflet.css" />
+<script src="assets/leaflet/leaflet.js"></script>
 <!-- GA4 익명 이용 통계 (개인식별정보 미전송) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-LR60K0FHC4"></script>
 <script>
@@ -1281,6 +1284,96 @@
     background: #fff; color: #0b5c7a; font-size: 11px; font-weight: 800; text-decoration: none;
   }
 
+  /* GPX 지도 카드 — OpenStreetMap + Leaflet · 기기 내 저장 (오션글래스) */
+  .gpx-card {
+    background:
+      radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.16), transparent 52%),
+      linear-gradient(160deg, rgba(255,255,255,0.96) 0%, rgba(232, 246, 250, 0.9) 100%);
+    border: 1px solid rgba(8, 145, 178, 0.18);
+    box-shadow: 0 8px 22px rgba(7, 36, 48, 0.06);
+  }
+  .gpx-head-chip {
+    flex-shrink: 0; font-size: 10.5px; font-weight: 800; color: #065b6b;
+    background: rgba(0, 124, 145, 0.10); border: 1px solid rgba(0, 124, 145, 0.20);
+    border-radius: 999px; padding: 3px 9px; white-space: nowrap;
+  }
+  .gpx-map-wrap {
+    position: relative; isolation: isolate; z-index: 0;
+    width: 100%; border-radius: 16px; overflow: hidden;
+    border: 1px solid rgba(8, 145, 178, 0.20);
+    background: linear-gradient(180deg, #dff3f8 0%, #f4fbfd 60%, #e9f7ec 100%);
+    margin-bottom: 8px;
+  }
+  .gpx-map { width: 100%; height: 230px; background: transparent; }
+  .gpx-map .leaflet-container { font-family: inherit; background: transparent; }
+  .gpx-map .leaflet-control-attribution { font-size: 9.5px; line-height: 1.3; background: rgba(255,255,255,0.84); color: #355664; padding: 1px 5px; border-radius: 6px 0 0 0; }
+  .gpx-map .leaflet-control-attribution a { color: #065b6b; font-weight: 700; }
+  .gpx-map .leaflet-bar a { width: 34px; height: 34px; line-height: 34px; color: #0b2c3b; }
+  .gpx-fallback {
+    display: none; padding: 12px 12px 10px; min-height: 230px;
+    background:
+      radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.24), transparent 52%),
+      linear-gradient(160deg, #e7f5fa 0%, #f7fcfd 100%);
+    color: #0b2c3b;
+  }
+  .gpx-fallback.show { display: block; }
+  .gpx-fallback-title { font-size: 12.5px; font-weight: 800; color: #065b6b; margin-bottom: 2px; }
+  .gpx-fallback-sub { font-size: 10.5px; color: var(--ink-muted); margin-bottom: 8px; line-height: 1.45; }
+  .gpx-fallback-list { margin: 0; padding: 0; list-style: none; font-size: 10.5px; line-height: 1.55; color: #0b2c3b; columns: 2; column-gap: 12px; }
+  .gpx-fallback-list li { break-inside: avoid; }
+  .gpx-fallback-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+  .gpx-fallback-track { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(11,44,59,0.18); font-size: 10.5px; font-weight: 700; color: #0b2c3b; line-height: 1.5; }
+  .gpx-pin { background: transparent; border: 0; }
+  .gpx-pin-dot {
+    display: flex; align-items: center; justify-content: center;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: #4f8fa3; border: 1.5px solid #ffffff; box-shadow: 0 1px 4px rgba(4, 30, 43, 0.35);
+    font-size: 8px; font-weight: 900; color: #ffffff; line-height: 1;
+  }
+  .gpx-pin-dot.rec { width: 18px; height: 18px; }
+  .gpx-pin-dot.swim { background: #007c91; }
+  .gpx-pin-dot.surf { background: #e85d2a; }
+  .gpx-pin-dot.sup { background: #c97a00; }
+  .gpx-pin-dot.se { width: 22px; height: 22px; font-size: 10px; border-width: 2.5px; box-shadow: 0 2px 6px rgba(4,30,43,0.45); }
+  .gpx-pin-dot.start { background: #0d9488; }
+  .gpx-pin-dot.end { background: #e85d2a; }
+  .gpx-legend { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 8px; }
+  .gpx-legend span { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 800; color: #355664; background: rgba(255,255,255,0.78); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; }
+  .gpx-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+  .gpx-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+  .gpx-stats[hidden] { display: none; }
+  .gpx-stat { background: rgba(255,255,255,0.84); border: 1px solid rgba(8,145,178,0.16); border-radius: 11px; padding: 7px 4px; text-align: center; min-width: 0; }
+  .gpx-stat b { display: block; font-size: 13px; font-weight: 900; color: #0b2c3b; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gpx-stat span { display: block; font-size: 9.5px; font-weight: 700; color: var(--ink-muted); margin-top: 1px; }
+  .gpx-stat.gpx-stat-name { grid-column: 1 / -1; text-align: left; padding: 7px 10px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .gpx-stat.gpx-stat-name b { font-size: 12px; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .gpx-stat.gpx-stat-name em { font-style: normal; font-size: 10px; font-weight: 700; color: var(--ink-muted); white-space: nowrap; }
+  .gpx-points { font-size: 10.5px; font-weight: 700; color: #355664; line-height: 1.45; margin: -2px 0 8px; }
+  .gpx-import-btn {
+    width: 100%; min-height: 46px; border: 0; border-radius: 12px;
+    background: linear-gradient(135deg, #0b7f96 0%, #0a5b73 100%);
+    color: #ffffff; font-family: inherit; font-size: 13.5px; font-weight: 800; letter-spacing: -0.01em;
+    cursor: pointer; box-shadow: 0 4px 12px rgba(0, 91, 115, 0.28);
+  }
+  .gpx-import-btn:active { transform: scale(0.985); }
+  .gpx-msg { min-height: 0; font-size: 11px; font-weight: 700; color: #065b6b; margin-top: 6px; line-height: 1.45; word-break: keep-all; }
+  .gpx-msg:empty { display: none; }
+  .gpx-msg.err { color: #b03a12; }
+  .gpx-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .gpx-track-row {
+    display: flex; align-items: center; gap: 8px;
+    border: 1px solid var(--line); border-radius: 11px; background: rgba(255,255,255,0.86);
+    padding: 6px 6px 6px 10px;
+  }
+  .gpx-track-row.active { border-color: rgba(0, 124, 145, 0.55); box-shadow: 0 0 0 2px rgba(0,124,145,0.12); }
+  .gpx-track-pick { flex: 1; min-width: 0; min-height: 40px; border: 0; background: transparent; text-align: left; font-family: inherit; cursor: pointer; padding: 2px 0; display: flex; flex-direction: column; justify-content: center; }
+  .gpx-track-name { font-size: 12px; font-weight: 800; color: #0b2c3b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gpx-track-meta { font-size: 10px; font-weight: 700; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  .gpx-del-btn { flex-shrink: 0; min-height: 36px; min-width: 46px; padding: 4px 9px; border-radius: 9px; border: 1px solid rgba(232, 93, 42, 0.32); background: #fff; color: #b03a12; font-family: inherit; font-size: 10.5px; font-weight: 800; cursor: pointer; }
+  .gpx-del-btn.confirm { background: var(--buoy); border-color: transparent; color: #fff; }
+  .gpx-empty { font-size: 11px; color: var(--ink-muted); text-align: center; padding: 9px 6px; border: 1px dashed rgba(11,44,59,0.16); border-radius: 11px; background: rgba(255,255,255,0.6); line-height: 1.5; }
+  .gpx-watch-help { margin: 8px 0 0; font-size: 10px; line-height: 1.5; color: var(--ink-muted); word-break: keep-all; }
+
   /* Opening Splash Popup: 입수전 - 3초 브리핑 (Unique Ocean Glass) */
   .splash-backdrop {
     position: fixed;
@@ -2323,6 +2416,35 @@
         <button type="button" class="my-data-btn" id="myExportLogBtn">로그 JSON 내보내기</button>
         <button type="button" class="my-data-btn" id="myExportJsonBtn">전체 백업 (JSON)</button>
       </div>
+    </div>
+
+    <div class="my-data-box gpx-card" id="gpxCard">
+      <div class="my-data-head">
+        <div class="my-data-title">🗺️ 해변 핀 · GPX 경로 지도</div>
+        <span class="gpx-head-chip" id="gpxTrackCount">경로 0개</span>
+      </div>
+      <p class="my-data-sub">기록된 해변 핀과 스마트워치 <strong>.gpx</strong> 경로를 이 기기에서만 읽어 그립니다. 파일·좌표는 서버나 GA4로 보내지 않습니다.</p>
+      <div class="gpx-map-wrap">
+        <div id="gpxMap" class="gpx-map" role="img" aria-label="해변 핀과 GPX 경로 지도"></div>
+        <div id="gpxFallback" class="gpx-fallback" role="status">
+          <div class="gpx-fallback-title">🗺️ 지도 연결 대기 · 좌표 요약 표시</div>
+          <div class="gpx-fallback-sub" id="gpxFallbackSub">지도 타일을 불러오지 못해 좌표 목록으로 대신 표시합니다.</div>
+          <ul class="gpx-fallback-list" id="gpxFallbackList"></ul>
+          <div class="gpx-fallback-track" id="gpxFallbackTrack"></div>
+        </div>
+      </div>
+      <div class="gpx-legend">
+        <span><i style="background:#007c91;"></i>바다수영</span>
+        <span><i style="background:#e85d2a;"></i>서핑</span>
+        <span><i style="background:#c97a00;"></i>SUP</span>
+        <span><i style="background:#4f8fa3;"></i>15개 해변</span>
+      </div>
+      <div class="gpx-stats" id="gpxStats" hidden></div>
+      <input type="file" id="gpxFileInput" accept=".gpx,application/gpx+xml,text/xml" style="display:none;" />
+      <button type="button" class="gpx-import-btn" id="gpxImportBtn">📂 스마트워치 GPX 불러오기</button>
+      <div class="gpx-msg" id="gpxMsg" aria-live="polite"></div>
+      <div class="gpx-list" id="gpxTrackList"></div>
+      <p class="gpx-watch-help">⌚ 내보내기 팁: 가민 Connect → 활동 → 내보내기(.gpx) · 삼성헬스 → 설정 → 데이터 내보내기 · 스트라바 → 설정 → 내 데이터 내보내기</p>
     </div>
 
     <div class="my-data-box danger">
@@ -3803,6 +3925,10 @@
       if (myMsg) myMsg.textContent = "";
       refreshMySheet();
       myBackdrop.classList.add("open");
+      refreshGpxSheet();
+      setTimeout(() => {
+        if (gpxMapReady) { try { gpxMap.invalidateSize(); drawGpxMap(); } catch {} }
+      }, 120);
     });
   }
   if (myCloseBtn && myBackdrop) {
@@ -3904,7 +4030,8 @@
         profile: profile || null,
         activityLog: loadActivityLog(),
         swimLogs,
-        customCourses: Array.isArray(courses) ? courses : []
+        customCourses: Array.isArray(courses) ? courses : [],
+        gpxTracks: loadGpxTracks()
       };
       const ok = downloadJson(`ipsujeon-backup-${stampNow()}.json`, payload);
       if (myMsg) myMsg.textContent = ok ? "기기 저장 데이터 전체를 JSON으로 내보냈습니다." : "내보내기에 실패했습니다.";
@@ -3993,7 +4120,484 @@
       if (sportEl) sportEl.value = "swim";
       refreshMyButton();
       refreshMySheet();
+      gpxActiveTrackId = null;
+      gpxPendingDeleteId = null;
+      refreshGpxSheet();
       if (myMsg) myMsg.textContent = "이 기기에 저장된 모든 데이터를 삭제했습니다.";
+    });
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // GPX 지도 (OpenStreetMap + Leaflet) · 스마트워치 .gpx 로컬 가져오기
+  //  · 위치(GPS)·건강 권한 요청 API 0건 — 파일 선택 → DOMParser 로컬 파싱만
+  //  · 서버·GA4 전송 0건 — localStorage(ipsujeon_gpx_tracks_v1) 기기 저장만
+  // ─────────────────────────────────────────────────────────────
+  const GPX_TRACKS_KEY = "ipsujeon_gpx_tracks_v1";
+  const GPX_MAX_POINTS = 480;   // 트랙당 최대 저장 포인트 (균등 샘플링)
+  const GPX_MAX_TRACKS = 30;    // 기기 저장 최대 트랙 수
+  const GPX_COLORS = { swim: "#007c91", surf: "#e85d2a", sup: "#c97a00" };
+  let gpxMap = null;
+  let gpxPinLayer = null;
+  let gpxTrackLayer = null;
+  let gpxMapReady = false;
+  let gpxTileOk = false;
+  let gpxTileErr = 0;
+  let gpxLibMissing = false;
+  let gpxActiveTrackId = null;
+  let gpxPendingDeleteId = null;
+  let gpxDeleteTimer = null;
+  let gpxWatchdog = null;
+
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const R = 6371.0088;
+    const toRad = d => (d * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+  }
+
+  function fmtGpxDuration(sec) {
+    if (sec == null || !isFinite(sec) || sec < 0) return "시간 정보 없음";
+    const s = Math.round(sec);
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const r = s % 60;
+    if (h > 0) return `${h}시간 ${String(m).padStart(2, "0")}분`;
+    if (m > 0) return `${m}분 ${String(r).padStart(2, "0")}초`;
+    return `${r}초`;
+  }
+  function fmtGpxClock(ts) {
+    if (!ts || !isFinite(ts)) return "시각 정보 없음";
+    const d = new Date(ts);
+    const pad = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function loadGpxTracks() {
+    try {
+      const raw = localStorage.getItem(GPX_TRACKS_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch { return []; }
+  }
+  function saveGpxTracks(arr) {
+    try { localStorage.setItem(GPX_TRACKS_KEY, JSON.stringify(arr)); return true; }
+    catch { return false; }
+  }
+
+  // .gpx 파일 텍스트 → 트랙 요약·경량화 포인트 (서버·권한 없이 브라우저 로컬 파싱만)
+  function parseGpxText(text, fileName) {
+    let doc;
+    try { doc = new DOMParser().parseFromString(String(text || ""), "application/xml"); }
+    catch { throw new Error("GPX 파일을 읽을 수 없어요."); }
+    if (!doc || (doc.getElementsByTagName && doc.getElementsByTagName("parsererror").length)) {
+      throw new Error("GPX(XML) 형식이 올바르지 않아요. 스마트워치에서 내보낸 .gpx 파일인지 확인해 주세요.");
+    }
+    const byLocal = name => {
+      let list = [];
+      try { list = Array.prototype.slice.call(doc.getElementsByTagNameNS("*", name) || []); } catch {}
+      if (!list.length) { try { list = Array.prototype.slice.call(doc.getElementsByTagName(name) || []); } catch {} }
+      return list;
+    };
+    const childByLocal = (parent, name) => {
+      if (!parent) return null;
+      const kids = parent.getElementsByTagName("*");
+      for (let i = 0; i < kids.length; i++) {
+        const ln = kids[i].localName || String(kids[i].nodeName || "").replace(/^.*:/, "");
+        if (ln === name) return kids[i];
+      }
+      return null;
+    };
+    let nodes = byLocal("trkpt");
+    if (!nodes.length) nodes = byLocal("rtept");
+    if (!nodes.length) nodes = byLocal("wpt");
+    if (!nodes.length) throw new Error("트랙 포인트(trkpt)가 없는 GPX 파일이에요.");
+
+    const raw = [];
+    for (let i = 0; i < nodes.length; i++) {
+      const p = nodes[i];
+      const lat = parseFloat(p.getAttribute("lat"));
+      const lng = parseFloat(p.getAttribute("lon"));
+      if (!isFinite(lat) || !isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) continue;
+      const tEl = childByLocal(p, "time");
+      const t = tEl ? Date.parse(String(tEl.textContent || "").trim()) : NaN;
+      const hrEl = childByLocal(p, "hr") || childByLocal(p, "heartrate");
+      let hr = hrEl ? parseInt(String(hrEl.textContent || "").trim(), 10) : NaN;
+      if (!(hr >= 30 && hr <= 250)) hr = null;
+      raw.push({ lat, lng, ts: isFinite(t) ? t : null, hr });
+    }
+    if (!raw.length) throw new Error("유효한 좌표가 있는 트랙 포인트가 없어요.");
+
+    let distKm = 0;
+    for (let i = 1; i < raw.length; i++) distKm += haversineKm(raw[i - 1].lat, raw[i - 1].lng, raw[i].lat, raw[i].lng);
+
+    let startTs = null, endTs = null;
+    for (let i = 0; i < raw.length; i++) {
+      if (raw[i].ts == null) continue;
+      if (startTs == null || raw[i].ts < startTs) startTs = raw[i].ts;
+      if (endTs == null || raw[i].ts > endTs) endTs = raw[i].ts;
+    }
+    const durationSec = (startTs != null && endTs != null && endTs >= startTs) ? Math.round((endTs - startTs) / 1000) : null;
+
+    let hrSum = 0, hrCount = 0, maxHr = null;
+    for (let i = 0; i < raw.length; i++) {
+      if (raw[i].hr == null) continue;
+      hrSum += raw[i].hr; hrCount += 1;
+      if (maxHr == null || raw[i].hr > maxHr) maxHr = raw[i].hr;
+    }
+    const avgHr = hrCount ? Math.round(hrSum / hrCount) : null;
+
+    // 균등 샘플링 (최대 GPX_MAX_POINTS 포인트 · 첫 점과 마지막 점 유지)
+    let sampled;
+    if (raw.length > GPX_MAX_POINTS) {
+      sampled = [];
+      const step = (raw.length - 1) / (GPX_MAX_POINTS - 1);
+      let lastIdx = -1;
+      for (let i = 0; i < GPX_MAX_POINTS; i++) {
+        const idx = Math.round(i * step);
+        if (idx === lastIdx) continue;
+        lastIdx = idx;
+        const p = raw[idx];
+        sampled.push([Number(p.lat.toFixed(5)), Number(p.lng.toFixed(5)), p.hr]);
+      }
+    } else {
+      sampled = raw.map(p => [Number(p.lat.toFixed(5)), Number(p.lng.toFixed(5)), p.hr]);
+    }
+
+    const trkEl = byLocal("trk")[0] || null;
+    const nameEl = childByLocal(trkEl, "name");
+    let name = nameEl ? String(nameEl.textContent || "").replace(/\s+/g, " ").trim() : "";
+    if (!name) name = String(fileName || "스마트워치 경로").replace(/\.gpx$/i, "").replace(/[_-]+/g, " ").trim() || "스마트워치 경로";
+    if (name.length > 40) name = name.slice(0, 40) + "…";
+
+    return {
+      id: "gpx_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name,
+      fileName: String(fileName || "watch.gpx").slice(0, 80),
+      importedAt: new Date().toISOString(),
+      startTs,
+      durationSec,
+      distKm: Math.round(distKm * 100) / 100,
+      avgHr,
+      maxHr,
+      rawCount: raw.length,
+      pointCount: sampled.length,
+      points: sampled
+    };
+  }
+
+  // 활동 로그·프로필·출수 기록에 나온 해변 → 종목별 색상 핀
+  function getRecordedBeachMap() {
+    const map = {};
+    const add = (id, sport) => {
+      if (!id) return;
+      const st = SPORT_LABEL[sport] ? sport : "swim";
+      if (!map[id]) map[id] = {};
+      map[id][st] = (map[id][st] || 0) + 1;
+    };
+    const beachByName = n => {
+      const key = String(n || "").trim();
+      if (!key) return null;
+      return BEACHES.find(b => b.name === key || b.fullName === key || (b.fullName && b.fullName.indexOf(key) === 0) || key.indexOf(b.name) === 0) || null;
+    };
+    let p = null;
+    try { p = loadMyProfile(); } catch {}
+    const profSport = (p && SPORT_LABEL[p.sport]) ? p.sport : (SPORT_LABEL[currentSport] ? currentSport : "swim");
+    if (p && p.homeBeach) {
+      const hb = beachByName(p.homeBeach);
+      if (hb) add(hb.id, profSport);
+    }
+    try {
+      const log = loadActivityLog();
+      for (let i = 0; i < log.length; i++) {
+        const r = log[i] || {};
+        if (r.beach) { add(r.beach, r.sport || profSport); continue; }
+        const txt = String(r.text || "");
+        for (let j = 0; j < BEACHES.length; j++) {
+          const b = BEACHES[j];
+          if (txt.indexOf(b.name) >= 0) { add(b.id, r.sport || profSport); break; }
+        }
+      }
+    } catch {}
+    try {
+      const rows = getSavedLogs();
+      for (let i = 0; i < rows.length; i++) {
+        const hb = beachByName(rows[i].beach);
+        if (hb) add(hb.id, rows[i].sport || profSport);
+      }
+    } catch {}
+    return map;
+  }
+  function primarySportOf(sportMap) {
+    if (!sportMap) return null;
+    let best = null;
+    ["swim", "surf", "sup"].forEach(s => { if (sportMap[s] && (!best || sportMap[s] > sportMap[best])) best = s; });
+    return best;
+  }
+
+  function setGpxMsg(text, isErr) {
+    const el = document.getElementById("gpxMsg");
+    if (!el) return;
+    el.textContent = text || "";
+    el.classList.toggle("err", !!isErr);
+  }
+
+  function showGpxFallback(reason) {
+    const fb = document.getElementById("gpxFallback");
+    const mapEl = document.getElementById("gpxMap");
+    const sub = document.getElementById("gpxFallbackSub");
+    if (!fb) return;
+    const subTxt = {
+      "no-lib": "이 화면에서는 지도 타일을 불러올 수 없어 좌표 목록으로 대신 표시합니다.",
+      "tile-fail": "지도 타일을 불러오지 못해 좌표 목록으로 대신 표시합니다.",
+      "tile-slow": "지도 연결 대기 중 · 좌표 목록으로 먼저 표시합니다.",
+      "init-fail": "지도를 초기화하지 못해 좌표 목록으로 대신 표시합니다."
+    }[reason] || "지도 타일을 불러오지 못해 좌표 목록으로 대신 표시합니다.";
+    if (sub) sub.textContent = subTxt;
+    fb.classList.add("show");
+    if (mapEl) mapEl.style.display = "none";
+    renderGpxFallback();
+  }
+  function hideGpxFallback() {
+    const fb = document.getElementById("gpxFallback");
+    const mapEl = document.getElementById("gpxMap");
+    if (fb) fb.classList.remove("show");
+    if (mapEl) mapEl.style.display = "";
+  }
+
+  // Leaflet + OpenStreetMap 타일 (미니앱처럼 외부 스크립트가 막힌 곳은 좌표 요약으로 대체)
+  function ensureGpxMap() {
+    const el = document.getElementById("gpxMap");
+    if (!el) return;
+    if (gpxMapReady) { try { gpxMap.invalidateSize(); } catch {} return; }
+    if (gpxLibMissing) return;
+    if (typeof window.L === "undefined" || !window.L.map) { gpxLibMissing = true; showGpxFallback("no-lib"); return; }
+    try {
+      const L = window.L;
+      gpxMap = L.map(el, { zoomControl: true, attributionControl: true, minZoom: 5, maxZoom: 18 });
+      gpxMap.setView([35.6, 127.8], 7);
+      const tiles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        subdomains: "abc",
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+      });
+      tiles.on("tileload", () => {
+        gpxTileOk = true;
+        hideGpxFallback();
+        try { gpxMap.invalidateSize(); } catch {}
+      });
+      tiles.on("tileerror", () => {
+        gpxTileErr += 1;
+        if (!gpxTileOk && gpxTileErr >= 3) showGpxFallback("tile-fail");
+      });
+      tiles.addTo(gpxMap);
+      gpxPinLayer = L.layerGroup().addTo(gpxMap);
+      gpxTrackLayer = L.layerGroup().addTo(gpxMap);
+      gpxMapReady = true;
+      clearTimeout(gpxWatchdog);
+      gpxWatchdog = setTimeout(() => { if (!gpxTileOk) showGpxFallback("tile-slow"); }, 7000);
+      setTimeout(() => { try { gpxMap.invalidateSize(); drawGpxMap(); } catch {} }, 80);
+    } catch (e) {
+      gpxMapReady = false; gpxMap = null; gpxLibMissing = true;
+      showGpxFallback("init-fail");
+    }
+  }
+
+  function drawGpxMap() {
+    if (!gpxMapReady || !gpxMap) return;
+    const L = window.L;
+    try {
+      gpxPinLayer.clearLayers();
+      gpxTrackLayer.clearLayers();
+      const recMap = getRecordedBeachMap();
+      const bounds = L.latLngBounds([]);
+      BEACHES.forEach(b => {
+        const rec = recMap[b.id];
+        const sport = primarySportOf(rec);
+        const size = rec ? 18 : 14;
+        const cls = rec ? `rec ${sport || "swim"}` : "";
+        const icon = L.divIcon({
+          className: "gpx-pin",
+          html: `<span class="gpx-pin-dot ${cls}" style="width:${size}px;height:${size}px;"></span>`,
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2]
+        });
+        const label = rec
+          ? `${b.name} · ${Object.keys(rec).map(s => SPORT_LABEL[s] || s).join("/")} 기록 ${Object.keys(rec).reduce((a, k) => a + rec[k], 0)}회`
+          : `${b.name} 해수욕장 (기록 없음)`;
+        const m = L.marker([b.lat, b.lng], { icon, title: b.name, keyboard: false, zIndexOffset: rec ? 300 : 0 });
+        m.bindTooltip(label, { direction: "top", offset: [0, -size / 2], opacity: 0.95 });
+        m.addTo(gpxPinLayer);
+        bounds.extend([b.lat, b.lng]);
+      });
+      const tracks = loadGpxTracks();
+      const active = tracks.find(t => t.id === gpxActiveTrackId) || null;
+      if (active && Array.isArray(active.points) && active.points.length) {
+        const latlngs = active.points.map(p => [p[0], p[1]]);
+        L.polyline(latlngs, { color: "#ffffff", weight: 8, opacity: 0.85, lineJoin: "round", lineCap: "round" }).addTo(gpxTrackLayer);
+        L.polyline(latlngs, { color: "#e85d2a", weight: 4, opacity: 0.95, lineJoin: "round", lineCap: "round" }).addTo(gpxTrackLayer);
+        const mk = (latlng, txt, cls, title) => L.marker(latlng, {
+          icon: L.divIcon({ className: "gpx-pin", html: `<span class="gpx-pin-dot se ${cls}" style="width:22px;height:22px;">${txt}</span>`, iconSize: [22, 22], iconAnchor: [11, 11] }),
+          title, keyboard: false, zIndexOffset: 600
+        }).addTo(gpxTrackLayer);
+        mk(latlngs[0], "S", "start", "시작 지점");
+        if (latlngs.length > 1) mk(latlngs[latlngs.length - 1], "E", "end", "종료 지점");
+        const tb = L.latLngBounds(latlngs);
+        if (tb.isValid()) gpxMap.fitBounds(tb, { padding: [30, 30], maxZoom: 16 });
+      } else if (bounds.isValid()) {
+        gpxMap.fitBounds(bounds, { padding: [20, 20], maxZoom: 11 });
+      }
+    } catch (e) {}
+  }
+
+  function renderGpxFallback(tracksArg) {
+    const listEl = document.getElementById("gpxFallbackList");
+    const trackEl = document.getElementById("gpxFallbackTrack");
+    if (!listEl || !trackEl) return;
+    const recMap = getRecordedBeachMap();
+    listEl.innerHTML = BEACHES.map(b => {
+      const rec = recMap[b.id];
+      const sport = primarySportOf(rec);
+      const color = rec ? (GPX_COLORS[sport] || "#007c91") : "#4f8fa3";
+      const label = rec ? `${b.name} (${Object.keys(rec).map(s => SPORT_LABEL[s] || s).join("/")})` : b.name;
+      return `<li><span class="gpx-fallback-dot" style="background:${color};"></span>${escHtml(label)}</li>`;
+    }).join("");
+    const tracks = tracksArg || loadGpxTracks();
+    const active = tracks.find(t => t.id === gpxActiveTrackId) || null;
+    if (active && Array.isArray(active.points) && active.points.length) {
+      const pts = active.points;
+      const s = pts[0], e = pts[pts.length - 1];
+      trackEl.innerHTML = `GPX 경로 · <strong>${escHtml(active.name)}</strong><br>시작 ${Number(s[0]).toFixed(4)}, ${Number(s[1]).toFixed(4)} → 종료 ${Number(e[0]).toFixed(4)}, ${Number(e[1]).toFixed(4)}<br>${Number(active.distKm || 0).toFixed(2)}km · ${escHtml(fmtGpxDuration(active.durationSec))}${active.avgHr != null ? ` · 평균 ${active.avgHr}bpm` : ""}`;
+    } else {
+      trackEl.textContent = "불러온 GPX 경로가 없습니다 · 15개 해변 핀만 표시 중";
+    }
+  }
+
+  function renderGpxTrackList(tracks) {
+    const listEl = document.getElementById("gpxTrackList");
+    const cntEl = document.getElementById("gpxTrackCount");
+    if (cntEl) cntEl.textContent = `경로 ${tracks.length}개`;
+    if (!listEl) return;
+    if (!tracks.length) {
+      listEl.innerHTML = `<div class="gpx-empty">아직 불러온 GPX 경로가 없어요.<br>스마트워치에서 내보낸 .gpx 파일을 불러오면 여기에 표시됩니다.</div>`;
+      return;
+    }
+    listEl.innerHTML = tracks.map(t => {
+      const active = t.id === gpxActiveTrackId;
+      const meta = `${Number(t.distKm || 0).toFixed(2)}km · ${fmtGpxDuration(t.durationSec)}${t.avgHr != null ? ` · 평균 ${t.avgHr}bpm` : ""} · ${fmtGpxClock(t.startTs || Date.parse(t.importedAt))}`;
+      const delArmed = gpxPendingDeleteId === t.id;
+      return `<div class="gpx-track-row${active ? " active" : ""}">
+        <button type="button" class="gpx-track-pick" data-id="${escHtml(t.id)}" aria-label="${escHtml(t.name)} 지도에 표시">
+          <span class="gpx-track-name">${active ? "📍 " : ""}${escHtml(t.name)}</span>
+          <span class="gpx-track-meta">${escHtml(meta)}</span>
+        </button>
+        <button type="button" class="gpx-del-btn${delArmed ? " confirm" : ""}" data-id="${escHtml(t.id)}">${delArmed ? "확인" : "삭제"}</button>
+      </div>`;
+    }).join("");
+  }
+
+  function renderGpxStats(tracks) {
+    const box = document.getElementById("gpxStats");
+    if (!box) return;
+    const active = tracks.find(t => t.id === gpxActiveTrackId) || null;
+    if (!active) { box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    const startTxt = active.startTs ? fmtGpxClock(active.startTs) : "시작 시각 없음";
+    const down = Number(active.rawCount) > Number(active.pointCount);
+    box.innerHTML = `
+      <div class="gpx-stat gpx-stat-name"><b>${escHtml(active.name)}</b><em>시작 ${escHtml(startTxt)}</em></div>
+      <div class="gpx-stat"><b>${Number(active.distKm || 0).toFixed(2)}km</b><span>총 거리</span></div>
+      <div class="gpx-stat"><b>${escHtml(fmtGpxDuration(active.durationSec))}</b><span>소요 시간</span></div>
+      <div class="gpx-stat"><b>${active.avgHr != null ? active.avgHr + "bpm" : "—"}</b><span>평균 심박</span></div>
+      <div class="gpx-stat"><b>${active.maxHr != null ? active.maxHr + "bpm" : "—"}</b><span>최고 심박</span></div>
+      <div class="gpx-stat gpx-stat-name"><b style="font-size:10.5px;font-weight:800;color:#355664;">포인트 ${Number(active.rawCount) || 0}개${down ? ` → ${Number(active.pointCount)}개로 경량 저장 (용량 보호)` : ""}</b></div>
+    `;
+  }
+
+  function refreshGpxSheet() {
+    const tracks = loadGpxTracks();
+    if (gpxActiveTrackId && !tracks.some(t => t.id === gpxActiveTrackId)) gpxActiveTrackId = null;
+    if (!gpxActiveTrackId && tracks.length) gpxActiveTrackId = tracks[0].id;
+    renderGpxTrackList(tracks);
+    renderGpxStats(tracks);
+    ensureGpxMap();
+    if (gpxMapReady) drawGpxMap();
+    renderGpxFallback(tracks);
+  }
+
+  const gpxImportBtn = document.getElementById("gpxImportBtn");
+  const gpxFileInput = document.getElementById("gpxFileInput");
+  const gpxTrackListEl = document.getElementById("gpxTrackList");
+
+  if (gpxImportBtn && gpxFileInput) {
+    gpxImportBtn.addEventListener("click", () => {
+      gpxPendingDeleteId = null;
+      try { gpxFileInput.value = ""; } catch {}
+      gpxFileInput.click();
+    });
+    gpxFileInput.addEventListener("change", () => {
+      const file = gpxFileInput.files && gpxFileInput.files[0];
+      if (!file) return;
+      if (file.size > 8 * 1024 * 1024) { setGpxMsg("파일이 너무 커요 · 8MB 이하 .gpx 파일을 선택해 주세요.", true); return; }
+      const reader = new FileReader();
+      reader.onerror = () => setGpxMsg("파일을 읽지 못했어요. 다시 시도해 주세요.", true);
+      reader.onload = () => {
+        try {
+          const track = parseGpxText(String(reader.result || ""), file.name || "watch.gpx");
+          const tracks = loadGpxTracks();
+          tracks.unshift(track);
+          while (tracks.length > GPX_MAX_TRACKS) tracks.pop();
+          if (!saveGpxTracks(tracks)) {
+            setGpxMsg("기기 저장 공간이 부족해 저장하지 못했어요. 오래된 경로를 삭제한 뒤 다시 시도해 주세요.", true);
+            return;
+          }
+          gpxActiveTrackId = track.id;
+          gpxPendingDeleteId = null;
+          refreshGpxSheet();
+          let m = `저장 완료 · ${track.name} · ${Number(track.distKm || 0).toFixed(2)}km · ${fmtGpxDuration(track.durationSec)}`;
+          if (track.avgHr != null) m += ` · 평균 ${track.avgHr}bpm`;
+          if (track.rawCount > track.pointCount) m += ` · 포인트 ${track.rawCount}개 → ${track.pointCount}개 자동 경량화`;
+          setGpxMsg(m, false);
+          logActivity("gpx", `GPX 경로 저장 · ${track.name} · ${Number(track.distKm || 0).toFixed(2)}km`);
+        } catch (err) {
+          setGpxMsg((err && err.message) || "GPX 파일을 읽을 수 없어요.", true);
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  if (gpxTrackListEl) {
+    gpxTrackListEl.addEventListener("click", (ev) => {
+      const tgt = ev.target && ev.target.closest ? ev.target : null;
+      if (!tgt) return;
+      const delBtn = tgt.closest(".gpx-del-btn");
+      if (delBtn) {
+        const id = delBtn.dataset.id;
+        clearTimeout(gpxDeleteTimer);
+        if (gpxPendingDeleteId !== id) {
+          gpxPendingDeleteId = id;
+          refreshGpxSheet();
+          gpxDeleteTimer = setTimeout(() => {
+            if (gpxPendingDeleteId === id) { gpxPendingDeleteId = null; refreshGpxSheet(); }
+          }, 3000);
+          return;
+        }
+        gpxPendingDeleteId = null;
+        const tracks = loadGpxTracks().filter(t => t.id !== id);
+        saveGpxTracks(tracks);
+        if (gpxActiveTrackId === id) gpxActiveTrackId = tracks.length ? tracks[0].id : null;
+        refreshGpxSheet();
+        setGpxMsg("GPX 경로를 삭제했습니다. (이 기기 저장소에서만 삭제)", false);
+        return;
+      }
+      const pick = tgt.closest(".gpx-track-pick");
+      if (pick) {
+        gpxActiveTrackId = pick.dataset.id;
+        gpxPendingDeleteId = null;
+        refreshGpxSheet();
+      }
     });
   }
 
