@@ -4225,7 +4225,10 @@
       const hrEl = childByLocal(p, "hr") || childByLocal(p, "heartrate");
       let hr = hrEl ? parseInt(String(hrEl.textContent || "").trim(), 10) : NaN;
       if (!(hr >= 30 && hr <= 250)) hr = null;
-      raw.push({ lat, lng, ts: isFinite(t) ? t : null, hr });
+      const eleEl = childByLocal(p, "ele");
+      let ele = eleEl ? parseFloat(String(eleEl.textContent || "").trim()) : NaN;
+      ele = isFinite(ele) ? Math.round(ele * 10) / 10 : null;
+      raw.push({ lat, lng, ts: isFinite(t) ? t : null, hr, ele });
     }
     if (!raw.length) throw new Error("유효한 좌표가 있는 트랙 포인트가 없어요.");
 
@@ -4241,7 +4244,12 @@
     const durationSec = (startTs != null && endTs != null && endTs >= startTs) ? Math.round((endTs - startTs) / 1000) : null;
 
     let hrSum = 0, hrCount = 0, maxHr = null;
+    let eleMin = null, eleMax = null;
     for (let i = 0; i < raw.length; i++) {
+      if (raw[i].ele != null) {
+        if (eleMin == null || raw[i].ele < eleMin) eleMin = raw[i].ele;
+        if (eleMax == null || raw[i].ele > eleMax) eleMax = raw[i].ele;
+      }
       if (raw[i].hr == null) continue;
       hrSum += raw[i].hr; hrCount += 1;
       if (maxHr == null || raw[i].hr > maxHr) maxHr = raw[i].hr;
@@ -4259,10 +4267,10 @@
         if (idx === lastIdx) continue;
         lastIdx = idx;
         const p = raw[idx];
-        sampled.push([Number(p.lat.toFixed(5)), Number(p.lng.toFixed(5)), p.hr]);
+        sampled.push([Number(p.lat.toFixed(5)), Number(p.lng.toFixed(5)), p.hr, p.ele]);
       }
     } else {
-      sampled = raw.map(p => [Number(p.lat.toFixed(5)), Number(p.lng.toFixed(5)), p.hr]);
+      sampled = raw.map(p => [Number(p.lat.toFixed(5)), Number(p.lng.toFixed(5)), p.hr, p.ele]);
     }
 
     const trkEl = byLocal("trk")[0] || null;
@@ -4281,6 +4289,8 @@
       distKm: Math.round(distKm * 100) / 100,
       avgHr,
       maxHr,
+      eleMin,
+      eleMax,
       rawCount: raw.length,
       pointCount: sampled.length,
       points: sampled
@@ -4511,7 +4521,7 @@
       <div class="gpx-stat"><b>${escHtml(fmtGpxDuration(active.durationSec))}</b><span>소요 시간</span></div>
       <div class="gpx-stat"><b>${active.avgHr != null ? active.avgHr + "bpm" : "—"}</b><span>평균 심박</span></div>
       <div class="gpx-stat"><b>${active.maxHr != null ? active.maxHr + "bpm" : "—"}</b><span>최고 심박</span></div>
-      <div class="gpx-stat gpx-stat-name"><b style="font-size:10.5px;font-weight:800;color:#355664;">포인트 ${Number(active.rawCount) || 0}개${down ? ` → ${Number(active.pointCount)}개로 경량 저장 (용량 보호)` : ""}</b></div>
+      <div class="gpx-stat gpx-stat-name"><b style="font-size:10.5px;font-weight:800;color:#355664;">포인트 ${Number(active.rawCount) || 0}개${down ? ` → ${Number(active.pointCount)}개로 경량 저장` : ""}${active.eleMin != null ? ` · 고도 ${active.eleMin}~${active.eleMax}m` : ""}</b></div>
     `;
   }
 
