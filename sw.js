@@ -5,7 +5,7 @@
  * - 같은 출처 이미지·아이콘·랭킹 모듈: 캐시 우선 → 없으면 네트워크 후 캐시 저장
  * - 외부 출처(쿠팡·지도·OpenStreetMap·Firebase 등) 요청은 가로채지 않음
  */
-const CACHE_NAME = "ipsujeon-shell-v23";
+const CACHE_NAME = "ipsujeon-shell-v24";
 const SHARE_CACHE_NAME = "ipsujeon-share-v1";
 const SHARE_CACHE_URL = "/__ipsujeon_shared_gpx__";
 const SHARE_MAX_BYTES = 8 * 1024 * 1024;
@@ -27,13 +27,21 @@ const SHELL = [
   "assets/backdrops/e3.jpg",
   "assets/leaflet/leaflet.js",
   "assets/leaflet/leaflet.css",
+  "assets/gear/antifog.png",
+  "assets/gear/boots.png",
+  "assets/gear/buoy.png",
+  "assets/gear/drybag.png",
   "assets/gear/gloves.png",
-  "assets/gear/smartphone.png",
-  "assets/gear/striped-t-shirt.png",
-  "assets/gear/sunglasses.png",
-  "assets/gear/surfboard.png",
-  "assets/gear/towels.png",
-  "assets/gear/water-bottle.png",
+  "assets/gear/leash.png",
+  "assets/gear/lifejacket-auto.png",
+  "assets/gear/lifejacket-belt.png",
+  "assets/gear/phonecase.png",
+  "assets/gear/poncho-micro.png",
+  "assets/gear/poncho-surf.png",
+  "assets/gear/rashguard.png",
+  "assets/gear/towel.png",
+  "assets/gear/wax-cold.png",
+  "assets/gear/wax-cool.png",
   "assets/gear/wetsuit.png",
   "assets/local/gmap-haeundae-food.jpg",
   "assets/local/gmap-haeundae-stay.jpg",
@@ -82,13 +90,6 @@ const SHELL = [
   "assets/local/gmap-hyeopjae-park.jpg",
   "local-festival.jpg",
   "local-gov24.jpg",
-  "local-gukbap.jpg",
-  "local-hotel-king.jpg",
-  "local-mealkit.jpg",
-  "local-oceanview.jpg",
-  "local-park.jpg",
-  "local-sauna.jpg",
-  "local-stay.jpg",
   "local-travel.jpg",
   "overseas-cebu.jpg",
   "overseas-danang.jpg",
