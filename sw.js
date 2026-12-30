@@ -5,7 +5,7 @@
  * - 같은 출처 이미지·아이콘·랭킹 모듈: 캐시 우선 → 없으면 네트워크 후 캐시 저장
  * - 외부 출처(쿠팡·지도·OpenStreetMap·Firebase 등) 요청은 가로채지 않음
  */
-const CACHE_NAME = "ipsujeon-shell-v20";
+const CACHE_NAME = "ipsujeon-shell-v21";
 const SHARE_CACHE_NAME = "ipsujeon-share-v1";
 const SHARE_CACHE_URL = "/__ipsujeon_shared_gpx__";
 const SHARE_MAX_BYTES = 8 * 1024 * 1024;
@@ -35,6 +35,9 @@ const SHELL = [
   "assets/gear/towels.png",
   "assets/gear/water-bottle.png",
   "assets/gear/wetsuit.png",
+  "assets/local/map-food.jpg",
+  "assets/local/map-stay.jpg",
+  "assets/local/map-park.jpg",
   "local-festival.jpg",
   "local-gov24.jpg",
   "local-gukbap.jpg",
